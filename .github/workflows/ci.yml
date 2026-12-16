@@ -14,6 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Docs hygiene gate (stdlib Python)
+        run: |
+          python3 scripts/check_docs.py --self-test
+          python3 scripts/check_docs.py
+
       - uses: dtolnay/rust-toolchain@1.100.0
         with:
           targets: wasm32-unknown-unknown
