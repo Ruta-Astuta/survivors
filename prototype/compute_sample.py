@@ -15,6 +15,7 @@ import datetime
 import gzip
 import hashlib
 import json
+import math
 import os
 import sys
 
@@ -47,6 +48,15 @@ TARGET_COUNTRIES = {
 REFERENCE_YEAR = 2026
 ESTIMATES_END_YEAR = 2023
 MIN_COMPUTED_YEAR = 1950
+CO_BACKCAST_MIN_YEAR = 1935
+
+# Published LAMBdA (Palloni, Pinto-Aguirre & Beltrán-Sánchez, UW-Madison) & DANE 1938/Flórez (2000)
+# historical life expectancy anchors (e0, both sexes) for Colombia pre-1950 Brass-logit backcast.
+CO_PRE1950_E0_ANCHORS = [
+    (1935, 36.2),
+    (1938, 37.5),  # LAMBdA 1938 benchmark (~36.0 male / ~39.0 female)
+    (1944, 42.5),  # LAMBdA 1944 inflection benchmark
+]
 
 
 def sha256_file(path: str) -> str:
@@ -112,19 +122,83 @@ def provisional_half_width(tier: str, birth_year: int, current_year: int) -> flo
     Explicitly labeled in prototype/SOURCES.md as provisional pending Task 2
     HMD/IPUMS empirical residual calibration.
     """
-    base = 0.004 if tier == "tier1" else (0.014 if birth_year < 1975 else 0.008)
+    if birth_year < MIN_COMPUTED_YEAR:
+        base = 0.026 if birth_year < 1945 else 0.020
+    else:
+        base = 0.004 if tier == "tier1" else (0.014 if birth_year < 1975 else 0.008)
     proj_extra = 0.003 if current_year > ESTIMATES_END_YEAR else 0.0
     return base + proj_extra
 
 
-def build_cohorts(qx: dict[str, dict[tuple[int, int], float]]) -> dict:
+def brass_backcast_colombia(table: dict[tuple[int, int], float]) -> float:
+    """
+    Populate Colombia qx for 1935..=1949 using Brass logit relational scaling
+    anchored to Colombia's 1950 UN WPP 2024 period life table and published
+    LAMBdA / DANE 1938 & 1944 life expectancy benchmarks.
+    Returns computed 1950 e0 for provenance logging.
+    """
+    # Build 1950 standard period survival lx[0..=100]
+    lx_1950 = [1.0]
+    for age in range(0, 100):
+        q = table[(1950, age)]
+        lx_1950.append(max(1e-9, lx_1950[-1] * (1.0 - q)))
+
+    def life_expectancy(lx: list[float]) -> float:
+        return sum(0.5 * (lx[a] + lx[a + 1]) for a in range(len(lx) - 1))
+
+    e0_1950 = life_expectancy(lx_1950)
+    anchors = CO_PRE1950_E0_ANCHORS + [(1950, e0_1950)]
+
+    def target_e0(yr: int) -> float:
+        for i in range(len(anchors) - 1):
+            y0, e0_0 = anchors[i]
+            y1, e0_1 = anchors[i + 1]
+            if y0 <= yr <= y1:
+                frac = (yr - y0) / (y1 - y0)
+                return e0_0 + frac * (e0_1 - e0_0)
+        return anchors[0][1]
+
+    # Brass logit standard Ys(x) = 0.5 * ln((1 - lx) / lx) so larger alpha => higher mortality
+    ys = [0.0]
+    for a in range(1, 101):
+        p = min(1.0 - 1e-9, max(1e-9, lx_1950[a]))
+        ys.append(0.5 * math.log((1.0 - p) / p))
+
+    def shifted_lx(alpha: float) -> list[float]:
+        out = [1.0]
+        for a in range(1, 101):
+            y = alpha + ys[a]
+            out.append(1.0 / (1.0 + math.exp(2.0 * y)))
+        return out
+
+    for yr in range(CO_BACKCAST_MIN_YEAR, MIN_COMPUTED_YEAR):
+        want = target_e0(yr)
+        lo_a, hi_a = -0.5, 1.5
+        for _ in range(50):
+            mid_a = 0.5 * (lo_a + hi_a)
+            if life_expectancy(shifted_lx(mid_a)) > want:
+                lo_a = mid_a
+            else:
+                hi_a = mid_a
+        lx_yr = shifted_lx(0.5 * (lo_a + hi_a))
+        for age in range(0, 100):
+            q = max(0.0, min(1.0, 1.0 - (lx_yr[age + 1] / lx_yr[age])))
+            table[(yr, age)] = q
+        table[(yr, 100)] = 1.0
+
+    return e0_1950
+
+
+def build_cohorts(qx: dict[str, dict[tuple[int, int], float]]) -> tuple[dict, list[str], float]:
     countries_out = {}
     summary_rows = []
+    co_e0_1950 = brass_backcast_colombia(qx["CO"])
 
     for iso2, meta in TARGET_COUNTRIES.items():
         table = qx[iso2]
+        min_year = CO_BACKCAST_MIN_YEAR if iso2 == "CO" else MIN_COMPUTED_YEAR
         cohorts = {}
-        for birth_year in range(MIN_COMPUTED_YEAR, REFERENCE_YEAR + 1):
+        for birth_year in range(min_year, REFERENCE_YEAR + 1):
             max_age = REFERENCE_YEAR - birth_year
             surv = 1.0
             curve_mid_per_1000 = [1000]
@@ -194,6 +268,7 @@ def build_cohorts(qx: dict[str, dict[tuple[int, int], float]]) -> dict:
 
         countries_out[iso2] = {
             **meta,
+            "min_year": min_year,
             "period_2023_iqr": [iqr_low or 72, median_age or 82, iqr_high or 90],
             "cohorts": cohorts,
         }
@@ -205,13 +280,13 @@ def build_cohorts(qx: dict[str, dict[tuple[int, int], float]]) -> dict:
             f"{c50['m'][5]} | {c90['l'][-1]}–{c90['h'][-1]} (mid {c90['m'][-1]}) | {c90['m'][5]} |"
         )
 
-    return countries_out, summary_rows
+    return countries_out, summary_rows, co_e0_1950
 
 
 def main() -> int:
     out_dir = os.path.dirname(os.path.abspath(__file__))
     qx, file_records = parse_wpp_qx()
-    countries_out, summary_rows = build_cohorts(qx)
+    countries_out, summary_rows, co_e0_1950 = build_cohorts(qx)
 
     payload = {
         "vintage": {
@@ -241,8 +316,8 @@ def main() -> int:
         f.write(f"- **Compiled on:** {payload['vintage']['retrieved_utc']}\n")
         f.write("- **Dataset Vintage:** UN World Population Prospects 2024 (verified active as of December 2026; UN postponed next revision to July 11, 2027)\n")
         f.write("- **Reference Convention:** As of mid-2026 edition; age reached in 2026 (`age = 2026 - birth_year`).\n")
-        f.write("- **Coverage:** Complete single-year Lexis-diagonal cohort survivorship for all 10 target countries (`CO, BR, MX, AR, ES, US, CA, FR, SE, JP`) for birth years `1950–2026`. Calendar years `1950–2023` use UN WPP 2024 estimates; `2024–2026` use UN WPP 2024 Medium Variant projections (tagged explicitly in the timeline coverage stripe).\n")
-        f.write("- **Pre-1950 & Subnational (Admin-1) Note:** In Phase 0, cohorts born `1926–1949` and uncomputed Admin-1 subregions display honest letter placeholders (`entre A y B de cada 1.000`) rather than invented digits until Wave 1/2 real LAMBdA/HMD/NSO ingestion runs.\n\n")
+        f.write("- **Coverage:** Complete single-year Lexis-diagonal cohort survivorship for all 10 target countries (`CO, BR, MX, AR, ES, US, CA, FR, SE, JP`) for birth years `1950–2026`, **plus pre-1950 Brass-logit historical backcast for Colombia (`1935–1949`)** anchored to LAMBdA / DANE 1938 (`e0 = 37.5`), LAMBdA 1944 (`e0 = 42.5`), and UN WPP 2024 1950 (`e0 = " + f"{co_e0_1950:.2f}" + "`). Calendar years `1935–1949` (CO) are tagged as modeled historical backcast; `1950–2023` use UN WPP 2024 estimates; `2024–2026` use UN WPP 2024 Medium Variant projections.\n")
+        f.write("- **Pre-1950 (Other Countries) & Subnational (Admin-1) Note:** In Phase 0, pre-1950 cohorts for the other 9 countries (`1926–1949`), Colombia `1926–1934`, and uncomputed Admin-1 subregions display honest letter placeholders (`entre A y B de cada 1.000`) rather than invented digits until Wave 1/2 real LAMBdA/HMD/NSO ingestion runs.\n\n")
         f.write("## Exact Formula\n\n")
         f.write("For birth year $c \\in [1950, 2026]$ and target age $a \\in [0, 2026 - c]$:\n\n")
         f.write("$$S(c, a) = \\prod_{k=0}^{a-1} (1 - q_{k,\\, c+k})$$\n\n")
@@ -260,6 +335,15 @@ def main() -> int:
         f.write("| :--- | :--- | :--- | :--- | :--- |\n")
         for row in summary_rows:
             f.write(row + "\n")
+        c35 = countries_out["CO"]["cohorts"]["1935"]
+        c40 = countries_out["CO"]["cohorts"]["1940"]
+        c45 = countries_out["CO"]["cohorts"]["1945"]
+        f.write("\n## Colombia Pre-1950 Brass-Logit Backcast Checkpoints (1935–1949, Anchored to LAMBdA 1938/1944 + UN WPP 1950)\n\n")
+        f.write("| Colombia Birth Year | Alive at 2026 (per 1,000, modeled band) | Reached age 5 (per 1,000) |\n")
+        f.write("| :--- | :--- | :--- |\n")
+        f.write(f"| 1935 (age 91 in 2026) | {c35['l'][-1]}–{c35['h'][-1]} (mid {c35['m'][-1]}) | {c35['m'][5]} |\n")
+        f.write(f"| 1940 (age 86 in 2026) | {c40['l'][-1]}–{c40['h'][-1]} (mid {c40['m'][-1]}) | {c40['m'][5]} |\n")
+        f.write(f"| 1945 (age 81 in 2026) | {c45['l'][-1]}–{c45['h'][-1]} (mid {c45['m'][-1]}) | {c45['m'][5]} |\n")
 
     print(f"Wrote {data_js_path} ({os.path.getsize(data_js_path):,} bytes) and {sources_md_path}")
     return 0

@@ -37,12 +37,13 @@ Wave 0b (~1 week):    Task 0  3-crate workspace (adapted from ruta-astuta-rust-t
                       Task 1  Walking Skeleton: 1 real country national curve (parsed from real file), 1 path route, Canvas2D crowd, timeline, monitor module
                           │   Deliverable: live PR preview URL with cookieless usage metrics for early demographer & teacher feedback
 Wave 1 (Parallel, ~2w):
-  ├─ Task 2: Real 10-country national pipeline (WPP/HMD/LAMBdA/HLTDB/STMF), `sources.lock.json`, `validation.json` + real-seeded `survivors-data::twin`
-  ├─ Task 3: Notables candidate queue + lean launch human-approval ledger (~1–2/country/year) + removal SLA (started early — human bottleneck)
-  └─ Task 4: Governance, `PRIVACY.md` (event allowlist + `#w=v1` policy), `CREDITS.md`, `UPDATE_PROCESS.md`, `ACCESS_AND_CONTINUITY.md`, `docs/adr/`, ES/PT Classroom Kit drafts
-Wave 2 (~2 weeks):    Task 5  Validated Admin-1 regions (pre-registered bars) + Brazil `{censobr}` enhancement + `BoundaryHarmonizationNote` + `verify-pack` + pre-rendered HTML & `resvg` share cards (including `/w/*` guess teaser cards)
-Wave 3 (~2.5 weeks):  Task 6  Comparisons (non-overlapping CI guard), `#f=v1` Family View, ES/PT/EN formatting + sitemap/hreflang, Projector Mode, WCAG 2.2 AA audit, `/whats-new`
-                      Task 6b Extensible `widget-creator` (`/{lang}/widget-creator` + `/w/*` player & `<iframe>` embed): Cohort Survival Guess-Before-Reveal + Progress Guess + Region Compare + Family Mini-Widget + Join Project CTA
+  ├─ Task 2:  Real 10-country national pipeline (WPP/HMD/LAMBdA/HLTDB/STMF), `sources.lock.json`, `validation.json` + real-seeded `survivors-data::twin`
+  ├─ Task 2b: Colombia Historical Highlights Pilot (`CO`, 6–7d): two-layer `ShockAnnotation` + `HistoricalHighlight`, multi-source ingest + fail-closed `events_approved.csv` → `events/CO.<hash8>.json <= 80 KB` Brotli + scale go/no-go report
+  ├─ Task 3:  Notables candidate queue + lean launch human-approval ledger (~1–2/country/year) + removal SLA (started early — human bottleneck)
+  └─ Task 4:  Governance, `PRIVACY.md` (event allowlist + `#w=v1` policy), `CREDITS.md`, `EVENTS_EDITORIAL_POLICY.md`, `UPDATE_PROCESS.md`, `ACCESS_AND_CONTINUITY.md`, `docs/adr/`, ES/PT Classroom Kit drafts
+Wave 2 (~2 weeks):    Task 5  Validated Admin-1 regions (pre-registered bars) + Brazil `{censobr}` enhancement + `BoundaryHarmonizationNote` + event pack compiler & `verify-pack` event checks + pre-rendered HTML & `resvg` share cards (including `/w/*` guess teaser cards)
+Wave 3 (~2.5 weeks):  Task 6  Comparisons (non-overlapping CI guard), `#f=v1` Family View, optional Highlights layer (toggle + category chips + accessible list), ES/PT/EN formatting + sitemap/hreflang, Projector Mode, WCAG 2.2 AA audit, `/whats-new`
+                      Task 6b Extensible `widget-creator` (`/{lang}/widget-creator` + `/w/*` player & `<iframe>` embed): Cohort Survival Guess-Before-Reveal + Progress Guess + Region Compare + Family Mini-Widget + 1-tap platform sharing (WhatsApp/Telegram/X/FB/Email/Web Share) + visible Support/Donate modal
 Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback drill, performance/size budget check, monitoring allowlist audit, browser smoke test + final validation report
 ```
 
@@ -215,6 +216,35 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 ---
 
+### Task 2b: Colombia Historical Highlights Pilot (`CO`, Two-Layer Timeline Context · Wave 1/2 · 6–7 working days)
+
+**Detailed Pilot Spec:** [docs/plans/2026-12-16-colombia-historical-highlights-pilot.md](2026-12-16-colombia-historical-highlights-pilot.md)
+
+**Files:**
+- Create: `crates/survivors-data/src/events/{mod,adapters,cluster,verify}.rs`
+- Create: `data/curation/{sources_co.md,candidates_co.csv,events_approved.csv,llm_runs_co.jsonl}`
+- Create: `docs/validation/events_pilot_co.md`
+- Test: `crates/survivors-data/tests/events_curation_gate.rs`
+
+**Interfaces:**
+- Consumes: `SourceTransport` (offline fixture/WARC replay), `DatasetVintage`, Colombia ADM1 crosswalk
+- Produces: Fail-closed `data/curation/events_approved.csv` (`60–120` human-approved ES/PT/EN events), lazy CDN-Brotli asset `events/CO.<hash8>.json` (`<= 80 KB` Brotli), and scale go/no-go report `docs/validation/events_pilot_co.md`
+
+**Security flag:** `security` *(prompt-injection defense on untrusted archive text, verbatim `evidence_quote` + numeric verification, fail-closed `approved` + reviewer gate, link-only citations with zero paywall circumvention)*
+
+**Does NOT cover:** Does not scale to the other 9 countries or force exhaustive Admin-1 coverage until the pilot passes its scale gate (`>= 40` events, `<= 15` human review hours, clean licensing).
+
+- [ ] **Step 1: Verify Colombia source portfolio & licensing (`data/curation/sources_co.md`)**
+  Audit MediaWiki API, Wikidata SPARQL, GDELT BigQuery (partition-pruned + byte-capped, discovery only), UCDP GED, ACLED, DesInventar Colombia, ReliefWeb, EM-DAT (confirmation only), PAHO/INS, DANE, CNMH/Verdad Abierta/Rutas del Conflicto, Hemeroteca Digital/BanRep, and Colombian news archives.
+- [ ] **Step 2: Write failing `events_curation_gate.rs` tests**
+  Assert: unapproved events fail closed; missing `snapshot_sha256` or non-verbatim `evidence_quote` rejected; year outside `[min_birth_year, reference_year]` rejected; missing ES/PT/EN translation rejected; `events/CO.<hash8>.json` `<= 80 KB` Brotli; recall benchmark checks (1948 Bogotazo, 1985 Armero/Palace of Justice, 1991 Constitution, 1999 Armenia earthquake, 2016 peace accord, 2020 COVID-19).
+- [ ] **Step 3: Run Colombia extraction, deterministic dedupe/ranking, optional quote-verified LLM draft, human editorial review (6–12h budget), and compile `events/CO.<hash8>.json`**
+- [ ] **Step 4: Run `verify-pack` + write `docs/validation/events_pilot_co.md` scale/no-scale recommendation**
+
+**Definition of Done:** `events/CO.<hash8>.json` passes `verify-pack` at `<= 80 KB` Brotli, `>= 60%` coverage (`1975–2025`) & `>= 90%` (`2000–2025`) with zero filler, review effort `<= 15h`, and scale decision logged.
+
+---
+
 ### Task 3: Notables Candidate Queue, Lean Launch Human-Approval Ledger & Removal SLA (Wave 1 — Parallel · 1 week eng + ongoing human review)
 
 **Files:**
@@ -244,7 +274,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 **Files:**
 - Create: `README.md`, `LICENSE-MIT`, `LICENSE-APACHE`, `CONTRIBUTING.md` (with DCO `Signed-off-by`, `good first issue`, and non-programmer CSV+YAML path), `CODE_OF_CONDUCT.md`, `SECURITY.md`, `PRIVACY.md`, `CREDITS.md`, `THIRD_PARTY_NOTICES.md`, `CHANGELOG.md`
-- Create: `governance/{GOVERNANCE.md,NONPROFIT_SETUP.md,DATA_ATTRIBUTION.md,BOUNDARIES_POLICY.md,UPDATE_PROCESS.md,OPEN_SOURCE_RELEASE_CHECKLIST.md,ACCESS_AND_CONTINUITY.md}`
+- Create: `governance/{GOVERNANCE.md,NONPROFIT_SETUP.md,DATA_ATTRIBUTION.md,BOUNDARIES_POLICY.md,EVENTS_EDITORIAL_POLICY.md,UPDATE_PROCESS.md,OPEN_SOURCE_RELEASE_CHECKLIST.md,ACCESS_AND_CONTINUITY.md}`
 - Create: `docs/adr/{0001-rust-wasm-stack,0002-json-first-pack-format,0003-cloudflare-pages-hosting,0004-privacy-processors,0005-notables-curation-policy}.md`
 - Create: `data/releases/whats_new.json`, `classroom/{es,pt}/{01-transicion-demografica,02-desigualdad-regional,03-leer-incertidumbre}.md`, `classroom/print.css`
 - Test: `crates/survivors-data/tests/docs_hygiene.rs`
@@ -275,7 +305,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 **Interfaces:**
 - Consumes: `survivors_core::{types, lexis, vintage}`, `survivors_data::{sources, validate}`
-- Produces: Validated Admin-1 packs (withholding any failing region per D4 `<= 3.0 pp` & `>= 3` decade bar), `BoundaryHarmonizationNote` (`a3gtd_v1`), `BoundaryWorldview` (Natural Earth v5+ Falklands/Malvinas policy), `verify-pack` CLI (`< 5s`), non-programmer CSV+YAML ingest, and **Zero-Cost Split Share Cards (`$0/mo`)**: pre-rendered `1200×630` OG & `1080×1920` WhatsApp Status PNGs via `resvg` uploaded to **Cloudflare R2** (avoiding the 20,000-file Pages Free cap; routed same-origin `/cards/*`) + thin Cloudflare Worker (`~1–2 ms` CPU, inside Workers Free `10 ms` limit) returning dynamic OG HTML for share & `/w/*` teaser routes.
+- Produces: Validated Admin-1 packs (withholding any failing region per D4 `<= 3.0 pp` & `>= 3` decade bar), `BoundaryHarmonizationNote` (`a3gtd_v1`), `BoundaryWorldview` (Natural Earth v5+ Falklands/Malvinas policy), lazy `events/{iso2}.{hash8}.json` pack compiler (`<= 80 KB` Brotli, fail-closed `events_approved.csv` checks inside `verify-pack`), `verify-pack` CLI (`< 5s`), non-programmer CSV+YAML ingest, and **Zero-Cost Split Share Cards (`$0/mo`)**: pre-rendered `1200×630` OG & `1080×1920` WhatsApp Status PNGs via `resvg` uploaded to **Cloudflare R2** (avoiding the 20,000-file Pages Free cap; routed same-origin `/cards/*`) + thin Cloudflare Worker (`~1–2 ms` CPU, inside Workers Free `10 ms` limit) returning dynamic OG HTML for share & `/w/*` teaser routes.
 
 **Security flag:** `security` *(HTML/SVG escaping on pre-rendered cards, untrusted contributor CSV/YAML path & schema validation)*
 
@@ -299,7 +329,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 **Interfaces:**
 - Consumes: `survivors_core::{types, crowd, geo, boundary, notables, i18n}`, compiled JSON packs, `data/releases/whats_new.json`
-- Produces: Full WCAG 2.2 AA web experience (Paper Light default, visible accent-folded birthplace search beside tap-to-select SVG map with insets/capital pills, `pointerdown` + idle-locale prefetch, `/request/{iso2}`, 3 comparison modes with non-overlapping CI guard, versioned length-capped `#f=v1&…` Family View with relabelable dot, living+deceased `21+` notables rail + 1-tap Report, Projector Mode, ES/PT/EN shared `{n}` number formatter + `hreflang` + `sitemap.xml`, `/whats-new`, and About/Credits drawer).
+- Produces: Full WCAG 2.2 AA web experience (Paper Light default, visible accent-folded birthplace search beside tap-to-select SVG map with insets/capital pills, `pointerdown` + idle-locale prefetch, `/request/{iso2}`, optional `HistoricalHighlight` timeline layer with toggle, category chips, `rel="noopener noreferrer"` citation links & accessible list alternative, 3 comparison modes with non-overlapping CI guard, versioned length-capped `#f=v1&…` Family View with relabelable dot, living+deceased `21+` notables rail + 1-tap Report, Projector Mode, ES/PT/EN shared `{n}` number formatter + `hreflang` + `sitemap.xml`, `/whats-new`, visible **Support / Donate** modal with common services & zero payment trackers, and About/Credits drawer).
 
 **Security flag:** `security` *(ensures `#f=v1` fragment never enters query string/network calls; validates fragment length cap; enforces CSP & third-party endpoint allowlist from `PRIVACY.md`)*
 
@@ -330,7 +360,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
   - `pub struct WidgetConfig { pub kind: WidgetKind, pub iso2: [u8; 2], pub region: Option<String>, pub birth_year: u16, pub recipient_label: Option<String>, pub greeting: Option<String>, pub compare_iso2: Option<[u8; 2]> }`
   - `pub fn encode_widget_fragment(cfg: &WidgetConfig) -> String` / `pub fn decode_widget_fragment(fragment: &str) -> Result<WidgetConfig, WidgetError>` *(versioned `#w=v1&…`, strips HTML/URLs, caps `recipient_label <= 24` chars and `greeting <= 80` chars)*
   - `pub fn evaluate_guess(guess_per_n: u16, display: &SurvivalDisplay) -> GuessCalibration`
-  - UI routes: `/{lang}/widget-creator` (interactive builder + live preview + 1-tap copy link & sandboxed `<iframe sandbox="allow-scripts">` embed snippet) and `/{lang}/w/{iso2}/{region?}/{birth_year}#w=v1&…` (focused guess-before-reveal experience → real data reveal comparing guess vs. `[low, high]` half-tone crowd → **"Explore full timeline / Join & contribute to the project"** CTA)
+  - UI routes: `/{lang}/widget-creator` (interactive builder + live preview + 1-tap copy link, sandboxed `<iframe sandbox="allow-scripts">` embed snippet, and zero-SDK outbound share buttons for **WhatsApp, Telegram, X/Twitter, Facebook, Email, and Web Share API**) and `/{lang}/w/{iso2}/{region?}/{birth_year}#w=v1&…` (focused guess-before-reveal experience → real data reveal comparing guess vs. `[low, high]` half-tone crowd → **"Explore full timeline / Support the project"** CTA opening visible non-profit donation & contribution options)
 
 **Security flag:** `security` *(sanitizes untrusted `#w=v1` recipient labels/greetings against HTML/URL injection and harassment abuse; keeps recipient identity out of path/query/logs; scopes `frame-ancestors *` strictly to `/w/*`)*
 
@@ -343,7 +373,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
   3. `widget_teaser_og_card_does_not_spoil_answer_or_leak_recipient_name`: `/es/w/co/1954` pre-rendered HTML invites a guess without leaking `#w=v1` recipient text.
 - [ ] **Step 2: Run tests to verify failure** → `cargo nextest run --workspace`
 - [ ] **Step 3: Implement `widget.rs`, `widget_creator.rs`, `widget_player.rs`, and `/w/*` teaser OG cards**
-  Ensure the Cohort Survival Guess flow feels warm and curiosity-driven (never morbid), shows a neutral disclosure (*"Shared via link — greeting comes only from your link"*), logs only coarse `MonitorEvent::WidgetCreated(kind)` / `WidgetGuessSubmitted(calibration)` / `WidgetJoinCtaClicked`, and includes a clear invitation to explore the full site or join as a contributor/tester/demographer.
+  Ensure the Cohort Survival Guess flow feels warm and curiosity-driven (never morbid), shows a neutral disclosure (*"Shared via link — greeting comes only from your link"*), logs only coarse `MonitorEvent::WidgetCreated(kind)` / `WidgetGuessSubmitted(calibration)` / `WidgetSupportCtaClicked`, and includes a clear invitation to explore the full site or **support the project** (GitHub Sponsors, 501(c)(3) fiscal sponsor, Ko-fi/Stripe & PayPal, or non-financial contributions — zero embedded payment scripts).
 - [ ] **Step 4: Run tests, `trunk build --release`, and `scripts/check_size.sh`** → Expected: PASS.
 
 **Definition of Done:** All 4 widget types build & preview cleanly in `/{lang}/widget-creator`, Cohort Survival Guess-Before-Reveal works end-to-end as both standalone link and sandboxed `<iframe>`, teaser OG card verified, and zero PII emitted to monitoring.

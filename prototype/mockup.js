@@ -65,7 +65,9 @@
       starFootnote: `* Hoy (${REF_YEAR}): los años ${EST_END + 1}–${REF_YEAR} corresponden a proyecciones oficiales de variante media de la ONU (WPP 2024), ya que los datos observados concluyen en ${EST_END}.`,
       timelineReadout: (yr, age, lo, hi, scale) =>
         `${yr} (${age} años): entre ${fmt(lo, "es")} y ${fmt(hi, "es")} de cada ${fmt(scale, "es")}`,
-      covSummary: (estYrs, projYrs) => `${estYrs} años estimados · ${projYrs} años proyectados (${EST_END + 1}–${REF_YEAR})`,
+      covSummary: (modYrs, estYrs, projYrs) =>
+        `${modYrs > 0 ? `${modYrs} años modelados históricos · ` : ""}${estYrs} años estimados · ${projYrs} años proyectados (${EST_END + 1}–${REF_YEAR})`,
+      cmpUnavailable: (place, yr) => `${place} aún no tiene datos compilados para ${yr} en este prototipo (disponible a partir de 1950; Colombia desde 1935).`,
       fbQMap: "¿Fue fácil encontrar tu lugar de nacimiento?",
       fbBtnMap: "Opinar sobre el mapa",
       fbBtnCrowd: "Opinar sobre los puntos",
@@ -81,6 +83,21 @@
       wcPreviewBtn: "Probar como destinatario",
       wcCopyLink: "Copiar enlace (#w=v1)",
       wcCopyIframe: "Copiar <iframe>",
+      wcShareLbl: "Compartir directo en:",
+      wcShareMail: "Correo",
+      wcShareNative: "Compartir…",
+      supportBtn: "Apoyar el proyecto",
+      supportFooterBtn: "Apoyar / Donar al proyecto",
+      supportTitle: "Apoya este proyecto abierto y sin fines de lucro",
+      supportClose: "Cerrar",
+      supportIntro: "Este proyecto es gratuito, sin anuncios ni rastreadores, y publica sus datos y código abiertamente. Puedes apoyarlo con una donación voluntaria o colaborando en la comunidad:",
+      supportTax: "Transparencia: no cargamos scripts de pasarelas de pago en esta página. Los botones abren el servicio externo solo cuando haces clic. La deducción fiscal depende del país del patrocinador (un 501(c)(3) estadounidense aplica únicamente en Estados Unidos).",
+      supCards: [
+        ["GitHub Sponsors", "Aporte mensual o único sin comisiones para proyectos abiertos."],
+        ["Patrocinador fiscal 501(c)(3) (en trámite)", "Cuenta pública transparente (Code for Science & Society / HCB). Deducible solo en EE. UU."],
+        ["Ko-fi / Tarjeta (Stripe & PayPal)", "Donación rápida con tarjeta o PayPal (enlace definitivo en configuración previa al lanzamiento)."],
+        ["Apoyo sin dinero (Datos, traducciones y pruebas)", "Comparte datos censales en CSV, revisa traducciones ES/PT/EN o prueba el prototipo."],
+      ],
       copyFamLink: "Copiar enlace familiar (#f=v1)",
       cmpPlace: "Mismo año, otro país",
       cmpTime: "30 años antes",
@@ -157,7 +174,9 @@
       starFootnote: `* Hoje (${REF_YEAR}): os anos de ${EST_END + 1}–${REF_YEAR} correspondem a projeções oficiais de variante média da ONU (WPP 2024), pois os dados observados encerram em ${EST_END}.`,
       timelineReadout: (yr, age, lo, hi, scale) =>
         `${yr} (${age} anos): entre ${fmt(lo, "pt")} e ${fmt(hi, "pt")} de cada ${fmt(scale, "pt")}`,
-      covSummary: (estYrs, projYrs) => `${estYrs} anos estimados · ${projYrs} anos projetados (${EST_END + 1}–${REF_YEAR})`,
+      covSummary: (modYrs, estYrs, projYrs) =>
+        `${modYrs > 0 ? `${modYrs} anos modelados históricos · ` : ""}${estYrs} anos estimados · ${projYrs} anos projetados (${EST_END + 1}–${REF_YEAR})`,
+      cmpUnavailable: (place, yr) => `${place} ainda não tem dados compilados para ${yr} neste protótipo (disponível a partir de 1950; Colômbia desde 1935).`,
       fbQMap: "Foi fácil encontrar seu lugar de nascimento?",
       fbBtnMap: "Opinar sobre o mapa",
       fbBtnCrowd: "Opinar sobre os pontos",
@@ -173,6 +192,21 @@
       wcPreviewBtn: "Testar como destinatário",
       wcCopyLink: "Copiar link (#w=v1)",
       wcCopyIframe: "Copiar <iframe>",
+      wcShareLbl: "Compartilhar direto em:",
+      wcShareMail: "E-mail",
+      wcShareNative: "Compartilhar…",
+      supportBtn: "Apoiar o projeto",
+      supportFooterBtn: "Apoiar / Doar ao projeto",
+      supportTitle: "Apoie este projeto aberto e sem fins lucrativos",
+      supportClose: "Fechar",
+      supportIntro: "Este projeto é gratuito, sem anúncios ou rastreadores, e publica seus dados e código abertamente. Você pode apoiar com uma doação voluntária ou colaborando na comunidade:",
+      supportTax: "Transparência: não carregamos scripts de pagamento nesta página. Os botões abrem o serviço externo apenas ao clicar. A dedução fiscal depende do país do patrocinador (um 501(c)(3) dos EUA aplica-se apenas nos EUA).",
+      supCards: [
+        ["GitHub Sponsors", "Apoio mensal ou único sem taxas para projetos abertos."],
+        ["Patrocinador fiscal 501(c)(3) (em trâmite)", "Conta pública transparente (Code for Science & Society / HCB). Dedutível apenas nos EUA."],
+        ["Ko-fi / Cartão (Stripe & PayPal)", "Doação rápida com cartão ou PayPal (link definitivo em configuração antes do lançamento)."],
+        ["Apoio sem dinheiro (Dados, traduções e testes)", "Compartilhe dados censitários em CSV, revise traduções ES/PT/EN ou teste o protótipo."],
+      ],
       copyFamLink: "Copiar link familiar (#f=v1)",
       cmpPlace: "Mesmo ano, outro país",
       cmpTime: "30 anos antes",
@@ -249,7 +283,9 @@
       starFootnote: `* Today (${REF_YEAR}): years ${EST_END + 1}–${REF_YEAR} are official UN medium-variant projections (WPP 2024), as observed estimates end in ${EST_END}.`,
       timelineReadout: (yr, age, lo, hi, scale) =>
         `${yr} (age ${age}): between ${fmt(lo, "en")} and ${fmt(hi, "en")} of every ${fmt(scale, "en")}`,
-      covSummary: (estYrs, projYrs) => `${estYrs} estimated yrs · ${projYrs} projected yrs (${EST_END + 1}–${REF_YEAR})`,
+      covSummary: (modYrs, estYrs, projYrs) =>
+        `${modYrs > 0 ? `${modYrs} modeled historical yrs · ` : ""}${estYrs} estimated yrs · ${projYrs} projected yrs (${EST_END + 1}–${REF_YEAR})`,
+      cmpUnavailable: (place, yr) => `${place} does not yet have compiled data for ${yr} in this prototype (available from 1950; Colombia from 1935).`,
       fbQMap: "Was it easy to find your birthplace?",
       fbBtnMap: "Feedback on map",
       fbBtnCrowd: "Feedback on dots",
@@ -265,6 +301,21 @@
       wcPreviewBtn: "Preview as recipient",
       wcCopyLink: "Copy link (#w=v1)",
       wcCopyIframe: "Copy <iframe>",
+      wcShareLbl: "Share directly on:",
+      wcShareMail: "Email",
+      wcShareNative: "Share…",
+      supportBtn: "Support the project",
+      supportFooterBtn: "Support / Donate to the project",
+      supportTitle: "Support this open-source, non-profit project",
+      supportClose: "Close",
+      supportIntro: "This project is free, ad-free, tracker-free, and publishes its data and code openly. You can support it with a voluntary donation or by contributing to the community:",
+      supportTax: "Transparency: we never load payment gateway scripts on this page. Buttons open the external service only when clicked. Tax deductibility depends on the fiscal sponsor's jurisdiction (a US 501(c)(3) applies in the US only).",
+      supCards: [
+        ["GitHub Sponsors", "Recurring or one-time zero-fee support for open-source maintainers."],
+        ["501(c)(3) Fiscal Sponsor (in progress)", "Public transparent ledger (Code for Science & Society / HCB). Tax-deductible in the US only."],
+        ["Ko-fi / Card (Stripe & PayPal)", "Quick card or PayPal contribution (final campaign link being configured before launch)."],
+        ["Non-financial support (Data, translations & QA)", "Submit census tables in CSV, review ES/PT/EN copy, or run usability tests."],
+      ],
       copyFamLink: "Copy family link (#f=v1)",
       cmpPlace: "Same year, another place",
       cmpTime: "30 years earlier",
@@ -467,13 +518,18 @@
     return `#w=v1&${p.toString()}`;
   }
 
+  function countryMinYear(iso2) {
+    const c = DATA.countries[iso2];
+    return c && typeof c.min_year === "number" ? c.min_year : MIN_COMPUTED;
+  }
+
   function decodeWidgetHash(hash) {
     if (!hash || !hash.startsWith("#w=v1&")) return null;
     const p = new URLSearchParams(hash.slice(6));
     const kind = p.get("k") === "progress" ? "progress" : "guess";
     const iso2 = (p.get("c") || "").toUpperCase();
     const yr = parseInt(p.get("y") || "", 10);
-    if (!DATA.countries[iso2] || isNaN(yr) || yr < MIN_COMPUTED || yr > 2025) return null;
+    if (!DATA.countries[iso2] || isNaN(yr) || yr < countryMinYear(iso2) || yr > 2025) return null;
     return {
       kind,
       country: iso2,
@@ -501,13 +557,13 @@
   }
 
   function getCohort(iso2, year) {
-    if (year < MIN_COMPUTED || year > REF_YEAR) return null;
+    if (year < countryMinYear(iso2) || year > REF_YEAR) return null;
     const c = DATA.countries[iso2];
     return c && c.cohorts[String(year)] ? c.cohorts[String(year)] : null;
   }
 
   function isComputedView() {
-    return state.regionIdx === 0 && state.birthYear >= MIN_COMPUTED && state.birthYear <= REF_YEAR;
+    return state.regionIdx === 0 && state.birthYear >= countryMinYear(state.country) && state.birthYear <= REF_YEAR;
   }
 
   function scaleVal(per1000, scale) {
@@ -864,10 +920,24 @@
       ribbon.setAttribute("fill-opacity", "0.28");
       svg.appendChild(ribbon);
 
-      // Observed solid segment (birthYear..=2023)
-      if (estEndAge > 0) {
-        let obsD = `M ${xOf(0)} ${yOf(coh.m[0])}`;
-        for (let a = 1; a <= estEndAge; a++) obsD += ` L ${xOf(a)} ${yOf(coh.m[a])}`;
+      // Modeled pre-1950 backcast segment (e.g. Colombia 1935..=1949)
+      const obsStartAge = Math.max(0, Math.min(maxAge, MIN_COMPUTED - state.birthYear));
+      if (obsStartAge > 0) {
+        let modD = `M ${xOf(0)} ${yOf(coh.m[0])}`;
+        for (let a = 1; a <= obsStartAge; a++) modD += ` L ${xOf(a)} ${yOf(coh.m[a])}`;
+        const modPath = document.createElementNS(ns, "path");
+        modPath.setAttribute("d", modD);
+        modPath.setAttribute("fill", "none");
+        modPath.setAttribute("stroke", "var(--model-stripe)");
+        modPath.setAttribute("stroke-width", "2.6");
+        modPath.setAttribute("stroke-dasharray", "4 3");
+        svg.appendChild(modPath);
+      }
+
+      // Observed solid segment (max(birthYear, 1950)..=2023)
+      if (estEndAge > obsStartAge) {
+        let obsD = `M ${xOf(obsStartAge)} ${yOf(coh.m[obsStartAge])}`;
+        for (let a = obsStartAge + 1; a <= estEndAge; a++) obsD += ` L ${xOf(a)} ${yOf(coh.m[a])}`;
         const obsPath = document.createElementNS(ns, "path");
         obsPath.setAttribute("d", obsD);
         obsPath.setAttribute("fill", "none");
@@ -1017,7 +1087,7 @@
     addSeg(projYrs, "stripe-proj");
     document.getElementById("coverage-summary").textContent =
       isComputedView()
-        ? tr.covSummary(estYrs, projYrs)
+        ? tr.covSummary(pre1950Yrs, estYrs, projYrs)
         : `Pendiente de validación regional/histórica`;
 
     // Sourced shock pills
@@ -1073,17 +1143,20 @@
         } else {
           verdict.textContent = tr.overlapMsg;
         }
+      } else {
+        verdict.textContent = tr.cmpUnavailable(countryName(targetIso), state.birthYear);
       }
     } else {
       // 30 years earlier at same childhood age (age 5 or scrubbed age)
-      const earlierYear = Math.max(MIN_COMPUTED, state.birthYear - 30);
+      const minYr = countryMinYear(state.country);
+      const earlierYear = Math.max(minYr, state.birthYear - 30);
       const cmpAge = Math.min(5, state.scrubAge, REF_YEAR - state.birthYear);
       const earlierCoh = getCohort(state.country, earlierYear);
       leftTitle = `${countryName(state.country)} (${state.birthYear}, edad ${cmpAge})`;
       rightTitle = `${countryName(state.country)} (${earlierYear}, edad ${cmpAge})`;
       lLo = coh.l[cmpAge];
       lHi = coh.h[cmpAge];
-      if (earlierCoh) {
+      if (earlierCoh && earlierYear < state.birthYear) {
         rLo = earlierCoh.l[cmpAge];
         rHi = earlierCoh.h[cmpAge];
         if (rHi < lLo) {
@@ -1097,6 +1170,8 @@
         } else {
           verdict.textContent = tr.overlapMsg;
         }
+      } else {
+        verdict.textContent = tr.cmpUnavailable(countryName(state.country), state.birthYear - 30);
       }
     }
 
@@ -1329,6 +1404,20 @@
     document.getElementById("wc-preview-btn").textContent = tr.wcPreviewBtn;
     document.getElementById("wc-copy-link-btn").textContent = tr.wcCopyLink;
     document.getElementById("wc-copy-iframe-btn").textContent = tr.wcCopyIframe;
+    document.getElementById("wc-share-lbl").textContent = tr.wcShareLbl;
+    document.getElementById("wc-share-mail").textContent = tr.wcShareMail;
+    document.getElementById("wc-share-native").textContent = tr.wcShareNative;
+    document.getElementById("header-support-btn").textContent = tr.supportBtn;
+    document.getElementById("wp-support-btn").textContent = tr.supportBtn;
+    document.getElementById("footer-support-btn").textContent = tr.supportFooterBtn;
+    document.getElementById("support-dialog-title").textContent = tr.supportTitle;
+    document.getElementById("close-support-btn").textContent = tr.supportClose;
+    document.getElementById("support-intro").textContent = tr.supportIntro;
+    document.getElementById("support-tax-note").textContent = tr.supportTax;
+    tr.supCards.forEach(([title, desc], idx) => {
+      document.getElementById(`sup-c${idx + 1}-title`).textContent = title;
+      document.getElementById(`sup-c${idx + 1}-desc`).textContent = desc;
+    });
     document.getElementById("copy-family-link").textContent = tr.copyFamLink;
     document.getElementById("subject-label-input").value = state.subjectLabel;
     document.getElementById("cmp-btn-place").textContent = tr.cmpPlace;
@@ -1474,7 +1563,21 @@
     } else {
       greetEl.hidden = true;
     }
-    document.getElementById("wc-preview-question").textContent = widgetQuestionText(cfg);
+    const qText = widgetQuestionText(cfg);
+    document.getElementById("wc-preview-question").textContent = qText;
+
+    // Platform direct-share links (pure standard intent URLs, zero third-party SDKs)
+    const shareText = cleanTo ? `${cleanTo}: ${qText}` : qText;
+    const encodedUrl = encodeURIComponent(shareUrl);
+    const encodedText = encodeURIComponent(shareText);
+    const encodedBoth = encodeURIComponent(`${shareText}\n${shareUrl}`);
+    document.getElementById("wc-share-wa").href = `https://wa.me/?text=${encodedBoth}`;
+    document.getElementById("wc-share-tg").href = `https://t.me/share/url?url=${encodedUrl}&text=${encodedText}`;
+    document.getElementById("wc-share-x").href = `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`;
+    document.getElementById("wc-share-fb").href = `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`;
+    document.getElementById("wc-share-mail").href = `mailto:?subject=${encodeURIComponent(document.getElementById("brand-title").textContent)}&body=${encodedBoth}`;
+    const nativeBtn = document.getElementById("wc-share-native");
+    nativeBtn.hidden = !(navigator.share && typeof navigator.share === "function");
   }
 
   function renderWidgetPlayer() {
@@ -1642,7 +1745,7 @@
       state.widgetCreator.kind = document.getElementById("wc-kind").value;
       state.widgetCreator.country = document.getElementById("wc-country").value;
       const yr = Number(document.getElementById("wc-year").value);
-      if (!isNaN(yr)) state.widgetCreator.year = Math.max(MIN_COMPUTED, Math.min(2025, yr));
+      if (!isNaN(yr)) state.widgetCreator.year = Math.max(countryMinYear(state.widgetCreator.country), Math.min(2025, yr));
       state.widgetCreator.to = document.getElementById("wc-to").value;
       state.widgetCreator.msg = document.getElementById("wc-msg").value;
       renderWidgetCreator();
@@ -1741,8 +1844,21 @@
       renderAll();
     });
 
-    document.getElementById("wp-join-link").addEventListener("click", () => {
-      track("widget_join_cta_clicked");
+    const supportDialog = document.getElementById("support-dialog");
+    document.querySelectorAll("[data-open-support]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        track("widget_join_cta_clicked");
+        supportDialog.showModal();
+      });
+    });
+    document.getElementById("close-support-btn").addEventListener("click", () => supportDialog.close());
+    document.getElementById("wc-share-native").addEventListener("click", () => {
+      syncWidgetCreator();
+      const url = document.getElementById("wc-generated-url").value;
+      const text = document.getElementById("wc-preview-question").textContent;
+      if (navigator.share) {
+        navigator.share({ title: document.getElementById("brand-title").textContent, text, url }).catch(() => {});
+      }
     });
 
     // Visible birthplace search (accent-folded)
@@ -1805,8 +1921,7 @@
         "Voto registrado localmente en el prototipo (no se envió ningún dato a internet).";
     });
     document.getElementById("req-sponsor-btn").addEventListener("click", () => {
-      document.getElementById("request-feedback").textContent =
-        "En la versión publicada, este botón abrirá la página transparente de nuestro patrocinador fiscal 501(c)(3).";
+      supportDialog.showModal();
     });
     document.getElementById("req-csv-btn").addEventListener("click", () => {
       document.getElementById("request-feedback").textContent =

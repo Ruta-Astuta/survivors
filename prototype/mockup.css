@@ -297,6 +297,47 @@
     color: oklch(0.99 0 0);
     border-color: var(--alive);
   }
+  .btn-support {
+    min-height: 44px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-weight: 700;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--subject);
+    background: color-mix(in oklch, var(--subject) 18%, var(--surface-raised));
+    color: var(--ink);
+  }
+  .share-platforms { display: grid; gap: 0.4rem; padding-top: 0.35rem; border-top: 1px dashed var(--border); }
+  .share-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .share-pill {
+    min-height: 38px;
+    padding: 0.35rem 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface-subtle);
+    color: var(--ink);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .share-pill:hover { border-color: var(--alive); background: var(--alive-soft); }
+  .support-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+  .support-card {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.8rem 0.9rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 0.9rem;
+  }
+  .support-card:hover { border-color: var(--alive); background: var(--alive-soft); }
+  .support-card span { font-size: 0.82rem; color: var(--ink-muted); }
   .btn-ghost {
     border-color: var(--border);
     background: var(--surface-subtle);
@@ -982,7 +1023,8 @@
     .family-visual-grid,
     .notables-groups,
     .wc-grid,
-    .wc-row-2 {
+    .wc-row-2,
+    .support-grid {
       grid-template-columns: 1fr;
     }
     .wp-bar-row { grid-template-columns: 1fr auto; }

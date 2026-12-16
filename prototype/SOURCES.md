@@ -3,8 +3,8 @@
 - **Compiled on:** 2026-12-16
 - **Dataset Vintage:** UN World Population Prospects 2024 (verified active as of December 2026; UN postponed next revision to July 11, 2027)
 - **Reference Convention:** As of mid-2026 edition; age reached in 2026 (`age = 2026 - birth_year`).
-- **Coverage:** Complete single-year Lexis-diagonal cohort survivorship for all 10 target countries (`CO, BR, MX, AR, ES, US, CA, FR, SE, JP`) for birth years `1950–2026`. Calendar years `1950–2023` use UN WPP 2024 estimates; `2024–2026` use UN WPP 2024 Medium Variant projections (tagged explicitly in the timeline coverage stripe).
-- **Pre-1950 & Subnational (Admin-1) Note:** In Phase 0, cohorts born `1926–1949` and uncomputed Admin-1 subregions display honest letter placeholders (`entre A y B de cada 1.000`) rather than invented digits until Wave 1/2 real LAMBdA/HMD/NSO ingestion runs.
+- **Coverage:** Complete single-year Lexis-diagonal cohort survivorship for all 10 target countries (`CO, BR, MX, AR, ES, US, CA, FR, SE, JP`) for birth years `1950–2026`, **plus pre-1950 Brass-logit historical backcast for Colombia (`1935–1949`)** anchored to LAMBdA / DANE 1938 (`e0 = 37.5`), LAMBdA 1944 (`e0 = 42.5`), and UN WPP 2024 1950 (`e0 = 48.31`). Calendar years `1935–1949` (CO) are tagged as modeled historical backcast; `1950–2023` use UN WPP 2024 estimates; `2024–2026` use UN WPP 2024 Medium Variant projections.
+- **Pre-1950 (Other Countries) & Subnational (Admin-1) Note:** In Phase 0, pre-1950 cohorts for the other 9 countries (`1926–1949`), Colombia `1926–1934`, and uncomputed Admin-1 subregions display honest letter placeholders (`entre A y B de cada 1.000`) rather than invented digits until Wave 1/2 real LAMBdA/HMD/NSO ingestion runs.
 
 ## Exact Formula
 
@@ -43,3 +43,11 @@ Phase 0 displays provisional epistemic half-widths (`±4/1000` for HMD Tier-1 co
 | FR (France) | 683–697 (mid 690) | 940 | 973–987 (mid 980) | 991 |
 | SE (Sweden) | 733–747 (mid 740) | 975 | 975–989 (mid 982) | 993 |
 | JP (Japan) | 702–716 (mid 709) | 917 | 978–992 (mid 985) | 994 |
+
+## Colombia Pre-1950 Brass-Logit Backcast Checkpoints (1935–1949, Anchored to LAMBdA 1938/1944 + UN WPP 1950)
+
+| Colombia Birth Year | Alive at 2026 (per 1,000, modeled band) | Reached age 5 (per 1,000) |
+| :--- | :--- | :--- |
+| 1935 (age 91 in 2026) | 34–92 (mid 63) | 677 |
+| 1940 (age 86 in 2026) | 150–208 (mid 179) | 716 |
+| 1945 (age 81 in 2026) | 326–372 (mid 349) | 765 |

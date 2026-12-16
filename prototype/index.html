@@ -52,6 +52,7 @@
         <span id="edition-badge" class="edition-badge">Datos a 2026</span>
       </div>
       <div class="utility-controls" role="group" aria-label="Idioma y apariencia">
+        <button type="button" id="header-support-btn" class="btn-support" data-open-support="1">Apoyar el proyecto</button>
         <div class="segmented" role="group" aria-label="Idioma">
           <button type="button" class="seg-btn" data-lang="es" aria-pressed="true">ES</button>
           <button type="button" class="seg-btn" data-lang="pt" aria-pressed="false">PT</button>
@@ -125,13 +126,7 @@
         <div class="wp-cta-row">
           <button type="button" id="wp-explore-btn" class="btn-primary">Explorar la línea del tiempo completa</button>
           <button type="button" id="wp-create-own-btn" class="btn-secondary">Crear una pregunta para alguien más</button>
-          <a
-            id="wp-join-link"
-            class="btn-ghost wp-join-link"
-            href="https://github.com/Ruta-Astuta/survivors#how-you-can-join--contribute-today"
-            target="_blank"
-            rel="noopener noreferrer"
-          >Unirme al proyecto abierto</a>
+          <button type="button" id="wp-support-btn" class="btn-support" data-open-support="1">Apoyar el proyecto</button>
           <button type="button" class="fb-trigger-btn" data-feedback-surface="widget_player">Opinar sobre esta tarjeta</button>
         </div>
       </div>
@@ -169,6 +164,7 @@
               class="year-slider"
             />
             <div class="era-presets" role="group" aria-label="Años frecuentes">
+              <button type="button" class="chip-btn" data-preset-year="1938">1938</button>
               <button type="button" class="chip-btn" data-preset-year="1950">1950</button>
               <button type="button" class="chip-btn" data-preset-year="1965">1965</button>
               <button type="button" class="chip-btn" data-preset-year="1980">1980</button>
@@ -380,7 +376,7 @@
 
         <form id="family-add-form" class="family-form">
           <input type="text" id="fam-label" placeholder="Ej. Mamá, Abuela" maxlength="18" required />
-          <input type="number" id="fam-year" min="1950" max="2025" value="1975" required aria-label="Año de nacimiento" />
+          <input type="number" id="fam-year" min="1935" max="2025" value="1975" required aria-label="Año de nacimiento" />
           <select id="fam-country" aria-label="País"></select>
           <button type="submit" class="btn-primary" id="fam-add-btn">Agregar persona</button>
         </form>
@@ -438,7 +434,7 @@
       <!-- TAB 4: Extensible Widget Creator (#w=v1) -->
       <div id="panel-widget" role="tabpanel" aria-labelledby="tab-widget" class="tab-panel" hidden>
         <p id="wc-intro" class="body-measure">
-          Crea una tarjeta interactiva para enviársela a una persona conocida (o incrustarla en un aula o artículo). Primero le pregunta su intuición sobre cuántos de su generación siguen aquí, luego revela los datos reales de la ONU y la invita a explorar o sumarse al proyecto. El nombre y saludo viajan solo en el fragmento del enlace (<code>#w=v1</code>), nunca se envían a un servidor.
+          Crea una tarjeta interactiva para enviársela a una persona conocida (o incrustarla en un aula o artículo). Primero le pregunta su intuición sobre cuántos de su generación siguen aquí, luego revela los datos reales de la ONU y la invita a explorar o apoyar el proyecto. El nombre y saludo viajan solo en el fragmento del enlace (<code>#w=v1</code>), nunca se envían a un servidor.
         </p>
 
         <div class="wc-grid">
@@ -457,7 +453,7 @@
               </label>
               <label class="wc-field">
                 <span id="wc-lbl-year">Año de nacimiento</span>
-                <input type="number" id="wc-year" min="1950" max="2025" value="1954" required />
+                <input type="number" id="wc-year" min="1935" max="2025" value="1954" required />
               </label>
             </div>
             <label class="wc-field">
@@ -474,6 +470,17 @@
               <button type="button" id="wc-copy-iframe-btn" class="btn-ghost">Copiar &lt;iframe&gt;</button>
               <button type="button" id="fb-btn-widget" class="fb-trigger-btn" data-feedback-surface="widget_creator">Opinar sobre el creador</button>
             </div>
+            <div class="share-platforms" role="group" aria-label="Compartir widget en plataformas">
+              <span id="wc-share-lbl" class="subtle-note">Compartir directo en:</span>
+              <div class="share-row">
+                <button type="button" id="wc-share-native" class="share-pill" hidden>Compartir…</button>
+                <a id="wc-share-wa" class="share-pill" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+                <a id="wc-share-tg" class="share-pill" target="_blank" rel="noopener noreferrer">Telegram</a>
+                <a id="wc-share-x" class="share-pill" target="_blank" rel="noopener noreferrer">X / Twitter</a>
+                <a id="wc-share-fb" class="share-pill" target="_blank" rel="noopener noreferrer">Facebook</a>
+                <a id="wc-share-mail" class="share-pill">Correo</a>
+              </div>
+            </div>
             <p id="wc-status" class="subtle-note" role="status"></p>
           </form>
 
@@ -481,7 +488,7 @@
             <span class="wa-eyebrow" id="wc-preview-eyebrow">Vista previa de la pregunta que recibirá</span>
             <p id="wc-preview-greeting" class="wp-greeting" hidden></p>
             <h4 id="wc-preview-question" class="wc-preview-q"></h4>
-            <p class="subtle-note" id="wc-preview-hint">El destinatario moverá un control con su estimación antes de revelar la cifra real y el botón para unirse al proyecto.</p>
+            <p class="subtle-note" id="wc-preview-hint">El destinatario moverá un control con su estimación antes de revelar la cifra real y el botón para apoyar el proyecto.</p>
             <label class="wc-field">
               <span class="subtle-note">Enlace generado (solo cliente):</span>
               <input type="text" id="wc-generated-url" readonly class="wc-url-box" />
@@ -501,11 +508,46 @@
         Datos: UN World Population Prospects 2024 (Naciones Unidas) · Prototipo local Fase 0 sin rastreadores ni envíos externos.
       </p>
       <div class="footer-fb-row">
+        <button type="button" id="footer-support-btn" class="btn-support" data-open-support="1">Apoyar / Donar al proyecto</button>
         <button type="button" id="fb-btn-general" class="btn-secondary" data-feedback-surface="general">Enviar comentario general del prototipo</button>
         <button type="button" id="download-session-fb-btn" class="btn-ghost" hidden>Descargar notas de sesión (.jsonl)</button>
       </div>
     </div>
   </footer>
+
+  <!-- Support / Donation Dialog (Common Services, Zero Embedded Payment Trackers) -->
+  <dialog id="support-dialog" class="info-dialog" aria-labelledby="support-dialog-title">
+    <div class="dialog-head">
+      <h2 id="support-dialog-title">Apoya este proyecto abierto y sin fines de lucro</h2>
+      <button type="button" id="close-support-btn" class="btn-secondary">Cerrar</button>
+    </div>
+    <div class="dialog-body">
+      <p id="support-intro">
+        Este proyecto es gratuito, sin anuncios ni rastreadores, y publica sus datos y código abiertamente. Puedes apoyarlo con una donación voluntaria o colaborando en la comunidad:
+      </p>
+      <div class="support-grid">
+        <a class="support-card" href="https://github.com/sponsors/Ruta-Astuta" target="_blank" rel="noopener noreferrer">
+          <strong id="sup-c1-title">GitHub Sponsors</strong>
+          <span id="sup-c1-desc">Aporte mensual o único sin comisiones para proyectos abiertos.</span>
+        </a>
+        <a class="support-card" href="https://github.com/Ruta-Astuta/survivors/blob/main/governance/NONPROFIT_SETUP.md" target="_blank" rel="noopener noreferrer">
+          <strong id="sup-c2-title">Patrocinador fiscal 501(c)(3) (en trámite)</strong>
+          <span id="sup-c2-desc">Cuenta pública transparente (Code for Science &amp; Society / HCB). Deducible solo en EE. UU.</span>
+        </a>
+        <a class="support-card" href="https://ko-fi.com/" target="_blank" rel="noopener noreferrer">
+          <strong id="sup-c3-title">Ko-fi / Tarjeta (Stripe &amp; PayPal)</strong>
+          <span id="sup-c3-desc">Donación rápida con tarjeta o PayPal (enlace definitivo en configuración previa al lanzamiento).</span>
+        </a>
+        <a class="support-card" href="https://github.com/Ruta-Astuta/survivors#how-you-can-join--contribute-today" target="_blank" rel="noopener noreferrer">
+          <strong id="sup-c4-title">Apoyo sin dinero (Datos, traducciones y pruebas)</strong>
+          <span id="sup-c4-desc">Comparte datos censales en CSV, revisa traducciones ES/PT/EN o prueba el prototipo.</span>
+        </a>
+      </div>
+      <p id="support-tax-note" class="subtle-note">
+        Transparencia: no cargamos scripts de pasarelas de pago en esta página. Los botones abren el servicio externo solo cuando haces clic. La deducción fiscal depende del país del patrocinador (un 501(c)(3) estadounidense aplica únicamente en Estados Unidos).
+      </p>
+    </div>
+  </dialog>
 
   <!-- Provenance & Formula Dialog -->
   <dialog id="sources-dialog" class="info-dialog" aria-labelledby="dialog-title">
