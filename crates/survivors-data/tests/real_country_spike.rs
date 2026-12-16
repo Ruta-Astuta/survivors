@@ -4,7 +4,9 @@
 use std::path::PathBuf;
 
 use survivors_core::lexis::format_survival_display;
-use survivors_core::types::{BirthDataQuality, CellSource, DotScale};
+use survivors_core::types::{
+    BirthDataQuality, DataStatus, DotScale, Geography, PACK_SCHEMA_VERSION, PctPoints,
+};
 use survivors_core::vintage::DatasetVintage;
 use survivors_data::hmd_check::{HmdCohortRow, check_hmd_cohort_accuracy};
 use survivors_data::ingest_real::{
@@ -50,9 +52,17 @@ fn real_colombia_wpp2024_slice_matches_verified_checkpoints() {
         Err(e) => panic!("failed to build real CO pack: {e}"),
     };
 
+    assert_eq!(pack.schema_version, PACK_SCHEMA_VERSION);
     assert_eq!(pack.iso2, "CO");
     // 1935..=2026 inclusive = 92 cohorts
     assert_eq!(pack.cohorts.len(), 92);
+    assert!(
+        pack.cohorts
+            .iter()
+            .flat_map(|c| c.cells.iter())
+            .all(|cell| cell.geography == Geography::National),
+        "national CO curve must never be labeled regional"
+    );
 
     let find_display = |birth_year: u16, age: usize| {
         let coh = pack
@@ -65,14 +75,14 @@ fn real_colombia_wpp2024_slice_matches_verified_checkpoints() {
             .get(age)
             .unwrap_or_else(|| panic!("missing age {age} for cohort {birth_year}"));
         (
-            cell.source,
+            cell.data_status,
             format_survival_display(cell, DotScale::Thousand, None, BirthDataQuality::Unreliable),
         )
     };
 
     // Verified UN WPP 2024 Colombia checkpoints from prototype/SOURCES.md
-    let (src_1950_76, d_1950_76) = find_display(1950, 76);
-    assert_eq!(src_1950_76, CellSource::UnProjection);
+    let (status_1950_76, d_1950_76) = find_display(1950, 76);
+    assert_eq!(status_1950_76, DataStatus::Projection);
     assert_eq!(d_1950_76.per_n_mid, 493);
     assert_eq!(d_1950_76.per_n_low, 476);
     assert_eq!(d_1950_76.per_n_high, 510);
@@ -89,12 +99,22 @@ fn real_colombia_wpp2024_slice_matches_verified_checkpoints() {
     assert_eq!(d_1990_5.per_n_mid, 965);
 
     // Verified Colombia pre-1950 Brass-logit backcast checkpoint (born 1935, age 91 in 2026)
-    let (src_1935_0, _) = find_display(1935, 0);
-    assert_eq!(src_1935_0, CellSource::ModeledBackcast);
+    let (status_1935_0, _) = find_display(1935, 0);
+    assert_eq!(status_1935_0, DataStatus::Backcast);
     let (_, d_1935_91) = find_display(1935, 91);
     assert_eq!(d_1935_91.per_n_mid, 63);
     assert_eq!(d_1935_91.per_n_low, 34);
     assert_eq!(d_1935_91.per_n_high, 92);
+
+    // Pinned provenance requirements.
+    let (status_1949_age1, _) = find_display(1949, 1);
+    assert_eq!(status_1949_age1, DataStatus::Backcast);
+    let (status_2023_age1, _) = find_display(2023, 1);
+    assert_eq!(status_2023_age1, DataStatus::ModelEstimate);
+    let (status_2023_age2, _) = find_display(2023, 2);
+    assert_eq!(status_2023_age2, DataStatus::Projection);
+    let (status_2022_age3, _) = find_display(2022, 3);
+    assert_eq!(status_2022_age3, DataStatus::Projection);
 }
 
 #[test]
@@ -125,7 +145,13 @@ fn hmd_cohort_check_enforces_half_percentage_point_threshold() {
         .find(|c| c.birth_year == 1950)
         .unwrap_or_else(|| panic!("missing 1950 cohort"));
 
-    // Within 0.2 pp passes the pre-registered <= 0.5 pp HMD bar
+    let threshold = match PctPoints::new(0.5) {
+        Ok(v) => v,
+        Err(e) => panic!("invalid threshold: {e}"),
+    };
+    let last_age = u16::try_from(coh_1950.cells.len().saturating_sub(1)).unwrap_or(u16::MAX);
+
+    // Within 0.2 pp passes the pre-registered <= 0.5 pp HMD bar across full declared span
     let passing_hmd: Vec<HmdCohortRow> = coh_1950
         .cells
         .iter()
@@ -135,16 +161,17 @@ fn hmd_cohort_check_enforces_half_percentage_point_threshold() {
             lx_per_100k: (f64::from(cell.s_mid) * 100_000.0 + 200.0).clamp(0.0, 100_000.0),
         })
         .collect();
-    let pass_res = check_hmd_cohort_accuracy(coh_1950, &passing_hmd, 0.5);
+    let pass_res = check_hmd_cohort_accuracy(coh_1950, &passing_hmd, threshold, 0..=last_age);
     assert!(pass_res.passed);
-    assert!(pass_res.max_abs_error_pp <= 0.5);
+    assert_eq!(pass_res.compared_ages, coh_1950.cells.len());
+    assert!(pass_res.max_abs_error_pp.is_some_and(|e| e.as_f64() <= 0.5));
 
-    // Deviation of 1.2 pp must FAIL CLOSED
+    // Deviation of 1.5 pp must FAIL CLOSED
     let mut failing_hmd = passing_hmd;
     failing_hmd[50].lx_per_100k = (failing_hmd[50].lx_per_100k - 1_500.0).max(0.0);
-    let fail_res = check_hmd_cohort_accuracy(coh_1950, &failing_hmd, 0.5);
+    let fail_res = check_hmd_cohort_accuracy(coh_1950, &failing_hmd, threshold, 0..=last_age);
     assert!(!fail_res.passed);
-    assert!(fail_res.max_abs_error_pp > 0.5);
+    assert!(fail_res.max_abs_error_pp.is_some_and(|e| e.as_f64() > 0.5));
 }
 
 #[test]

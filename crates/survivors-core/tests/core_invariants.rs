@@ -3,12 +3,19 @@
 
 use proptest::prelude::*;
 use survivors_core::crowd::{DotKind, build_crowd_frame};
-use survivors_core::i18n::{data_as_of_label, format_int_locale, format_scrub_readout};
-use survivors_core::lexis::{compute_lexis_cohort, format_survival_display};
+use survivors_core::i18n::{
+    data_as_of_label, format_int_locale, format_provenance_label, format_scrub_readout,
+    provisional_band_note,
+};
+use survivors_core::lexis::{
+    RateScenarios, compute_lexis_cohort, compute_lexis_cohort_scenarios, format_survival_display,
+};
 use survivors_core::monitor::{GuessCalibration, MonitorEvent, TabKind, ThemeMode, WidgetKind};
 use survivors_core::notables::{ApprovedNotablePeer, NotableStatus, filter_cohort_notables};
 use survivors_core::route::{Lang, Route, parse_route};
-use survivors_core::types::{BirthDataQuality, CellSource, CoreError, DotScale, SurvivalCell};
+use survivors_core::types::{
+    BirthDataQuality, CoreError, DataStatus, DotScale, Geography, PctPoints, Prob, SurvivalCell,
+};
 use survivors_core::vintage::DatasetVintage;
 
 fn sample_vintage() -> DatasetVintage {
@@ -20,6 +27,20 @@ fn sample_vintage() -> DatasetVintage {
     }
 }
 
+fn prob(value: f64) -> Prob {
+    match Prob::new(value) {
+        Ok(p) => p,
+        Err(e) => panic!("test probability {value} invalid: {e}"),
+    }
+}
+
+fn pct(value: f64) -> PctPoints {
+    match PctPoints::new(value) {
+        Ok(p) => p,
+        Err(e) => panic!("test percentage points {value} invalid: {e}"),
+    }
+}
+
 #[test]
 fn lexis_cohort_is_monotonic_and_tags_projection_from_vintage() {
     let vintage = DatasetVintage {
@@ -28,9 +49,16 @@ fn lexis_cohort_is_monotonic_and_tags_projection_from_vintage() {
         reference_year: 2024,
         min_birth_year: 1950,
     };
-    // Birth year 2019 -> ages 0 (2019), 1 (2020), 2 (2021), 3 (2022 proj), 4 (2023 proj), 5 (2024 proj)
+    // Rate q(k, c+k) comes from calendar year c+k: birth 2019 rates are 2019..2023.
     let qx = vec![0.02, 0.005, 0.004, 0.003, 0.002];
-    let cells = match compute_lexis_cohort(2019, &qx, 0.01, &vintage, true, 1950) {
+    let cells = match compute_lexis_cohort(
+        2019,
+        &qx,
+        prob(0.01),
+        &vintage,
+        Geography::RegionalDirect,
+        1950,
+    ) {
         Ok(c) => c,
         Err(e) => panic!("expected valid cohort, got {e}"),
     };
@@ -40,47 +68,342 @@ fn lexis_cohort_is_monotonic_and_tags_projection_from_vintage() {
         assert!(w[1].s_mid <= w[0].s_mid + 1e-6);
         assert!(w[0].s_low <= w[0].s_mid && w[0].s_mid <= w[0].s_high);
     }
-    assert_eq!(cells[0].source, CellSource::DirectRegional);
-    assert_eq!(cells[2].source, CellSource::DirectRegional); // 2021 <= estimates_end_year
-    assert_eq!(cells[3].source, CellSource::UnProjection); // 2022 > estimates_end_year
-    assert_eq!(cells[5].source, CellSource::UnProjection);
+    assert_eq!(cells[0].geography, Geography::RegionalDirect);
+    assert_eq!(cells[0].data_status, DataStatus::ModelEstimate);
+    // Cell at age 3 uses rate years 2019..=2021 (all <= estimates_end_year=2021).
+    assert_eq!(cells[2].data_status, DataStatus::ModelEstimate);
+    assert_eq!(cells[3].data_status, DataStatus::ModelEstimate);
+    // Cell at age 4 uses rate year 2022 (first projection year).
+    assert_eq!(cells[4].data_status, DataStatus::Projection);
+    assert_eq!(cells[5].data_status, DataStatus::Projection);
 }
 
 #[test]
-fn lexis_cohort_tags_modeled_backcast_before_cutoff_year() {
+fn lexis_cohort_carries_weakest_backcast_status_along_history() {
     let vintage = sample_vintage();
     let qx = vec![0.05; 15]; // 1945 -> 1960
-    let cells = match compute_lexis_cohort(1945, &qx, 0.02, &vintage, false, 1950) {
+    let cells =
+        match compute_lexis_cohort(1945, &qx, prob(0.02), &vintage, Geography::National, 1950) {
+            Ok(c) => c,
+            Err(e) => panic!("expected valid cohort, got {e}"),
+        };
+    assert_eq!(cells[0].data_status, DataStatus::Backcast); // 1945
+    assert_eq!(cells[4].data_status, DataStatus::Backcast); // rate years 1945..=1948
+    // Rate year 1950 enters at age 6, but the weakest status along history stays Backcast.
+    assert_eq!(cells[6].data_status, DataStatus::Backcast);
+    assert_eq!(cells[15].data_status, DataStatus::Backcast);
+    assert!(cells.iter().all(|c| c.geography == Geography::National));
+
+    let all_estimates = match compute_lexis_cohort(
+        1950,
+        &[0.01; 5],
+        prob(0.02),
+        &vintage,
+        Geography::National,
+        1950,
+    ) {
         Ok(c) => c,
         Err(e) => panic!("expected valid cohort, got {e}"),
     };
-    assert_eq!(cells[0].source, CellSource::ModeledBackcast); // 1945
-    assert_eq!(cells[4].source, CellSource::ModeledBackcast); // 1949
-    assert_eq!(cells[5].source, CellSource::NationalScaledRegional); // 1950
+    assert!(
+        all_estimates
+            .iter()
+            .all(|c| c.data_status == DataStatus::ModelEstimate)
+    );
 }
 
 #[test]
 fn lexis_cohort_rejects_non_finite_or_out_of_range_qx_fail_closed() {
     let vintage = sample_vintage();
     assert!(matches!(
-        compute_lexis_cohort(2020, &[f64::NAN], 0.01, &vintage, true, 1950),
+        compute_lexis_cohort(
+            2020,
+            &[f64::NAN],
+            prob(0.01),
+            &vintage,
+            Geography::National,
+            1950
+        ),
         Err(CoreError::InvalidRate { .. })
     ));
     assert!(matches!(
-        compute_lexis_cohort(2020, &[f64::INFINITY], 0.01, &vintage, true, 1950),
+        compute_lexis_cohort(
+            2020,
+            &[f64::INFINITY],
+            prob(0.01),
+            &vintage,
+            Geography::National,
+            1950
+        ),
         Err(CoreError::InvalidRate { .. })
     ));
     assert!(matches!(
-        compute_lexis_cohort(2020, &[-0.001], 0.01, &vintage, true, 1950),
+        compute_lexis_cohort(
+            2020,
+            &[-0.001],
+            prob(0.01),
+            &vintage,
+            Geography::National,
+            1950
+        ),
         Err(CoreError::InvalidRate { .. })
     ));
     assert!(matches!(
-        compute_lexis_cohort(2020, &[1.01], 0.01, &vintage, true, 1950),
+        compute_lexis_cohort(
+            2020,
+            &[1.01],
+            prob(0.01),
+            &vintage,
+            Geography::National,
+            1950
+        ),
         Err(CoreError::InvalidRate { .. })
     ));
     assert!(matches!(
-        compute_lexis_cohort(2020, &[0.01], f64::NAN, &vintage, true, 1950),
-        Err(CoreError::InvalidHalfWidth)
+        Prob::new(f64::NAN),
+        Err(CoreError::InvalidProb { .. })
+    ));
+    assert!(matches!(
+        Prob::new(-0.001),
+        Err(CoreError::InvalidProb { .. })
+    ));
+    assert!(matches!(
+        Prob::new(1.01),
+        Err(CoreError::InvalidProb { .. })
+    ));
+}
+
+#[test]
+fn prob_and_pct_points_validate_fail_closed_and_serialize_as_numbers() {
+    let p = prob(0.014);
+    assert!((p.as_f64() - 0.014).abs() < 1e-12);
+    assert_eq!(prob(0.0), Prob::ZERO);
+    assert!(Prob::new(f64::INFINITY).is_err());
+
+    let pp = pct(0.5);
+    assert!((pp.as_f64() - 0.5).abs() < 1e-12);
+    assert_eq!(pct(0.0), PctPoints::ZERO);
+    assert!(matches!(
+        PctPoints::new(-0.1),
+        Err(CoreError::InvalidPctPoints { .. })
+    ));
+    assert!(matches!(
+        PctPoints::new(f64::NAN),
+        Err(CoreError::InvalidPctPoints { .. })
+    ));
+
+    // 0.493 vs 0.488 is 0.5 percentage points, not 0.005.
+    let diff = prob(0.493).abs_diff_pct_points(prob(0.488));
+    assert!((diff.as_f64() - 0.5).abs() < 1e-9);
+
+    assert_eq!(serde_json::to_string(&p).unwrap_or_default(), "0.014");
+    assert_eq!(serde_json::to_string(&pp).unwrap_or_default(), "0.5");
+    assert!(serde_json::from_str::<Prob>("1.5").is_err());
+    assert!(serde_json::from_str::<PctPoints>("-0.1").is_err());
+    assert_eq!(
+        serde_json::from_str::<Prob>("0.25").unwrap_or(Prob::ZERO),
+        prob(0.25)
+    );
+    assert_eq!(
+        serde_json::from_str::<PctPoints>("0.5").unwrap_or(PctPoints::ZERO),
+        pct(0.5)
+    );
+}
+
+#[test]
+fn data_status_weakest_ordering_is_documented_and_strict() {
+    use DataStatus::{Backcast, ModelEstimate, Projection, Registered};
+    assert!(Registered.strength() > ModelEstimate.strength());
+    assert!(ModelEstimate.strength() > Backcast.strength());
+    assert!(Backcast.strength() > Projection.strength());
+    assert_eq!(Registered.weakest(ModelEstimate), ModelEstimate);
+    assert_eq!(ModelEstimate.weakest(Backcast), Backcast);
+    assert_eq!(Backcast.weakest(Projection), Projection);
+    assert_eq!(Registered.weakest(Projection), Projection);
+    assert_eq!(Backcast.weakest(Backcast), Backcast);
+}
+
+#[test]
+fn provenance_tags_each_rate_by_its_own_year() {
+    let vintage = sample_vintage(); // estimates_end_year = 2023, min_birth_year = 1935
+
+    // Colombian 1949 cohort: age 1 uses the 1949 rate (calendar year c + k), which is Backcast.
+    let cells_1949 = match compute_lexis_cohort(
+        1949,
+        &[0.13, 0.03, 0.02],
+        prob(0.02),
+        &vintage,
+        Geography::National,
+        1950,
+    ) {
+        Ok(c) => c,
+        Err(e) => panic!("expected valid cohort, got {e}"),
+    };
+    assert_eq!(cells_1949[1].data_status, DataStatus::Backcast);
+    assert_eq!(cells_1949[2].data_status, DataStatus::Backcast);
+    assert_eq!(cells_1949[3].data_status, DataStatus::Backcast);
+
+    // 2023 cohort: age 1 uses 2023 rate (ModelEstimate); age 2 uses 2024 rate (Projection).
+    let cells_2023 = match compute_lexis_cohort(
+        2023,
+        &[0.01, 0.01, 0.01],
+        prob(0.008),
+        &vintage,
+        Geography::National,
+        1950,
+    ) {
+        Ok(c) => c,
+        Err(e) => panic!("expected valid cohort, got {e}"),
+    };
+    assert_eq!(cells_2023[1].data_status, DataStatus::ModelEstimate);
+    assert_eq!(cells_2023[2].data_status, DataStatus::Projection);
+    assert_eq!(cells_2023[3].data_status, DataStatus::Projection);
+
+    // 2022 cohort: age 3 uses rates 2022, 2023, 2024 -> first projection at age 3, not age 2.
+    let cells_2022 = match compute_lexis_cohort(
+        2022,
+        &[0.01, 0.01, 0.01],
+        prob(0.008),
+        &vintage,
+        Geography::National,
+        1950,
+    ) {
+        Ok(c) => c,
+        Err(e) => panic!("expected valid cohort, got {e}"),
+    };
+    assert_eq!(cells_2022[2].data_status, DataStatus::ModelEstimate);
+    assert_eq!(cells_2022[3].data_status, DataStatus::Projection);
+}
+
+#[test]
+fn national_curve_never_labeled_regional() {
+    let vintage = sample_vintage();
+    let cells = match compute_lexis_cohort(
+        1980,
+        &[0.01; 10],
+        prob(0.008),
+        &vintage,
+        Geography::National,
+        1950,
+    ) {
+        Ok(c) => c,
+        Err(e) => panic!("expected valid cohort, got {e}"),
+    };
+    assert!(!cells.is_empty());
+    assert!(cells.iter().all(|c| c.geography == Geography::National));
+    assert!(
+        cells
+            .iter()
+            .all(|c| c.geography != Geography::RegionalDirect
+                && c.geography != Geography::RegionalScaled)
+    );
+    assert_eq!(
+        format_provenance_label(Lang::En, Geography::National, DataStatus::Backcast),
+        "National · backcast"
+    );
+    assert!(provisional_band_note(Lang::Es).contains("provisional"));
+}
+
+#[test]
+fn scenario_bands_keep_losses_and_gaps_consistent() {
+    let vintage = sample_vintage();
+    let n = 10_usize;
+    let scenarios = RateScenarios {
+        low: vec![0.01; n],
+        mid: vec![0.02; n],
+        high: vec![0.03; n],
+    };
+    let cells =
+        match compute_lexis_cohort_scenarios(1990, &scenarios, &vintage, Geography::National, 1950)
+        {
+            Ok(c) => c,
+            Err(e) => panic!("expected valid scenarios, got {e}"),
+        };
+    assert_eq!(cells.len(), n + 1);
+
+    // Each bound column is one complete scenario: s_low <- high q, s_mid <- mid q, s_high <- low q.
+    for (age, cell) in cells.iter().enumerate() {
+        let k = age as i32;
+        let low_mortality = 0.99_f64.powi(k) as f32;
+        let mid = 0.98_f64.powi(k) as f32;
+        let high_mortality = 0.97_f64.powi(k) as f32;
+        assert!((cell.s_high - low_mortality).abs() < 1e-5);
+        assert!((cell.s_mid - mid).abs() < 1e-5);
+        assert!((cell.s_low - high_mortality).abs() < 1e-5);
+        assert!(cell.s_low <= cell.s_mid && cell.s_mid <= cell.s_high);
+    }
+    assert!(
+        cells
+            .iter()
+            .all(|c| c.data_status == DataStatus::ModelEstimate
+                && c.geography == Geography::National)
+    );
+
+    // Band losses telescope exactly within each scenario and order low <= mid <= high (mortality).
+    let (from_age, to_age) = (2_usize, 7_usize);
+    let loss_low_mortality = f64::from(cells[from_age].s_high) - f64::from(cells[to_age].s_high);
+    let loss_mid = f64::from(cells[from_age].s_mid) - f64::from(cells[to_age].s_mid);
+    let loss_high_mortality = f64::from(cells[from_age].s_low) - f64::from(cells[to_age].s_low);
+    assert!(loss_low_mortality <= loss_mid + 1e-6);
+    assert!(loss_mid <= loss_high_mortality + 1e-6);
+    for col in [
+        |c: &SurvivalCell| f64::from(c.s_low),
+        |c: &SurvivalCell| f64::from(c.s_mid),
+        |c: &SurvivalCell| f64::from(c.s_high),
+    ] {
+        let summed: f64 = (from_age..to_age)
+            .map(|age| col(&cells[age]) - col(&cells[age + 1]))
+            .sum();
+        let span = col(&cells[from_age]) - col(&cells[to_age]);
+        assert!((summed - span).abs() < 1e-6);
+    }
+
+    // Cross-cohort gap within one scenario stays consistent with per-age losses.
+    let mut next = scenarios.clone();
+    next.low.iter_mut().for_each(|q| *q += 0.001);
+    next.mid.iter_mut().for_each(|q| *q += 0.001);
+    next.high.iter_mut().for_each(|q| *q += 0.001);
+    let cells_1991 =
+        match compute_lexis_cohort_scenarios(1991, &next, &vintage, Geography::National, 1950) {
+            Ok(c) => c,
+            Err(e) => panic!("expected valid scenarios, got {e}"),
+        };
+    let gap_at_5 = f64::from(cells[5].s_mid) - f64::from(cells_1991[5].s_mid);
+    let summed_gap: f64 = (1..=5)
+        .map(|age| {
+            (f64::from(cells[age].s_mid) - f64::from(cells[age - 1].s_mid))
+                - (f64::from(cells_1991[age].s_mid) - f64::from(cells_1991[age - 1].s_mid))
+        })
+        .sum();
+    assert!((gap_at_5 - summed_gap).abs() < 1e-5);
+
+    // Crossed or malformed scenarios fail closed.
+    let crossed = RateScenarios {
+        low: vec![0.03, 0.01],
+        mid: vec![0.02, 0.01],
+        high: vec![0.04, 0.03],
+    };
+    assert!(matches!(
+        compute_lexis_cohort_scenarios(1990, &crossed, &vintage, Geography::National, 1950),
+        Err(CoreError::InvalidScenario { age: 0, .. })
+    ));
+    let mismatched = RateScenarios {
+        low: vec![0.01],
+        mid: vec![0.01, 0.01],
+        high: vec![0.01],
+    };
+    assert!(matches!(
+        compute_lexis_cohort_scenarios(1990, &mismatched, &vintage, Geography::National, 1950),
+        Err(CoreError::InvalidScenario { .. })
+    ));
+    let bad_rate = RateScenarios {
+        low: vec![1.2],
+        mid: vec![1.2],
+        high: vec![1.2],
+    };
+    assert!(matches!(
+        compute_lexis_cohort_scenarios(1990, &bad_rate, &vintage, Geography::National, 1950),
+        Err(CoreError::InvalidRate { .. })
     ));
 }
 
@@ -90,7 +413,8 @@ fn display_hides_headcount_when_births_unreliable() {
         s_low: 0.476,
         s_mid: 0.493,
         s_high: 0.510,
-        source: CellSource::NationalScaledRegional,
+        geography: Geography::National,
+        data_status: DataStatus::ModelEstimate,
     };
     let unreliable = format_survival_display(
         &cell,
@@ -119,7 +443,8 @@ fn crowd_frame_conserves_exact_dot_count() {
         s_low: 0.476,
         s_mid: 0.493,
         s_high: 0.510,
-        source: CellSource::DirectRegional,
+        geography: Geography::National,
+        data_status: DataStatus::Registered,
     };
     let display = format_survival_display(
         &cell,
@@ -308,7 +633,8 @@ fn display_fails_closed_on_non_finite_cell_bounds() {
         s_low: f32::NAN,
         s_mid: 0.5,
         s_high: 0.6,
-        source: CellSource::DirectRegional,
+        geography: Geography::National,
+        data_status: DataStatus::ModelEstimate,
     };
     let d_nan = format_survival_display(
         &nan_cell,
@@ -322,7 +648,8 @@ fn display_fails_closed_on_non_finite_cell_bounds() {
         s_low: 0.4,
         s_mid: 0.5,
         s_high: f32::INFINITY,
-        source: CellSource::DirectRegional,
+        geography: Geography::National,
+        data_status: DataStatus::ModelEstimate,
     };
     let d_inf = format_survival_display(
         &inf_cell,
@@ -339,7 +666,8 @@ fn scrub_readout_labels_exact_scrubbed_year_and_age() {
         s_low: 0.799,
         s_mid: 0.813,
         s_high: 0.827,
-        source: CellSource::NationalScaledRegional,
+        geography: Geography::National,
+        data_status: DataStatus::ModelEstimate,
     };
     let display = format_survival_display(
         &cell,
@@ -365,7 +693,17 @@ proptest! {
             reference_year: 2026,
             min_birth_year: 1926,
         };
-        let cells = compute_lexis_cohort(1950, &qx, half_width, &vintage, true, 1950);
+        let Ok(hw) = Prob::new(half_width) else {
+            return Err(proptest::test_runner::TestCaseError::fail("invalid half width"));
+        };
+        let cells = compute_lexis_cohort(
+            1950,
+            &qx,
+            hw,
+            &vintage,
+            Geography::RegionalScaled,
+            1950,
+        );
         prop_assert!(cells.is_ok());
         if let Ok(cells) = cells {
             prop_assert_eq!(cells.len(), qx.len() + 1);
