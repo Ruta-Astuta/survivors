@@ -1,7 +1,7 @@
 # Science Gate — Pre-Registered Methods Draft & Status
 
-> **STATUS: DRAFT — pending demographer sign-off.**
-> **HMD ESP/USA reference run is BLOCKED on missing HMD credentials on this host.** (Probe 2026-12-17: HMD's public data index loads, but every actual data download tested redirects to `/Account/Login`; credentials or user-downloaded `ESP.zip`/`USA.zip` are required. See §6.)
+> **STATUS: METHODS SIGNED OFF 2026-12-17 (see §7 answers); HMD ESP/USA reference run IN PROGRESS / pending results.**
+> **HMD credentials were provided locally on 2026-12-17** (stored only in gitignored `.env`; never committed); Gate S Part 2 runs the real ESP/USA downloads and checks. Until results are recorded here, Gate S is not passed and bands remain provisional.
 > No empirical band calibration has been performed or claimed; the displayed uncertainty bands
 > are still the hand-set **provisional** constants, explicitly labelled "provisional" in the web
 > UI. ADRs 0006 and 0007 are **open TODOs**, not decided.
@@ -179,3 +179,23 @@ Proposed defaults in brackets; the expert may confirm all or amend any item. No 
 6. **Splice rules & anchors:** is the 1935 `e0 = 36.2` anchor acceptable (needs a citable source) or should pre-1935 Colombia be dropped/another anchor used? Colombia's Brass interpolation gives infant mortality ~170→127 per 1,000 across 1944–1950 vs ~127→112 in 1950–55 (WPP); should we smooth/cap the backcast slope against LAMBdA's 1945–1955 series? [default: keep backcast only with a pinned anchor citation; check/cap slope against LAMBdA; record splice rule in `splice.rs` and `sources.lock.json`.]
 7. **Intercensal & Admin-1 validation method:** national non-HMD residual `≤ 2.5 pp` and Admin-1 `≥ 3` anchor decades & `≤ 3.0 pp` are thresholds only. Which age bands (children vs low-emigration adult bands), census-coverage correction source, age-heaping treatment (Whipple/Myers; no smoothing without sign-off), emigration adjustment, and boundary-lineage handling do you approve? [default: propose after your guidance; do not run before sign-off.]
 8. **Provenance ordering:** strongest→weakest `Registered > ModelEstimate > Backcast > Projection`; displayed survival carries the weakest status along the cohort's history so far. [default: keep as implemented; confirm Backcast vs Projection ordering.]
+
+
+---
+
+## 7b. Demographer sign-off answers (recorded 2026-12-17)
+
+Project sponsor acting as demographer reviewer answered the §7 questions in writing on 2026-12-17. **Status: SIGNED OFF (conditional only on the empirical HMD run producing results as pre-registered; no tolerance widening).**
+
+| # | Question | Decision |
+| :--- | :--- | :--- |
+| 1 | HMD Lexis-triangle identity & `a_x` | **Approved** as proposed: `D_c(x)=Upper(x,c+x)+Lower(x,c+x+1)`, `E_c(x)` likewise, `q_c(x)=D/(E+0.5·D)` (`a_x=0.5` uniform). |
+| 2 | HMD reference provenance label | **Yes**: HMD reference cells tagged `Registered`; WPP estimates remain `ModelEstimate`. |
+| 3 | Declared comparison age span for `≤ 0.5 pp` | **Yes**: `0..=min(90, L_hmd − c − 1, reference_year − c)` per cohort from `min_birth_year`; no post-hoc tolerance widening. |
+| 4 | Diagonal approximation (ADR 0006) | **Approved, and may differ by country**: choose `q(k,c+k)` vs adjacent-year average `½(q(k,c+k)+q(k,c+k+1))` per country based on measured residual against the HMD reference. |
+| 5 | Empirical band calibration | **Yes, use residual quantiles** as proposed: low/high rate scenarios from WPP-vs-HMD residuals by age band × era on the 6 HMD countries (10th/90th quantiles, bands `0, 1–4, 5–14, 15–44, 45–64, 65–84, 85+`, eras pre-1950/1950–74/1975–99/2000–23), Brass backcasts bounded by LAMBdA/DANE/HLTDB spread, projections calibrated separately; report residual plots before finalizing bands. |
+| 6 | Splices & 1935 anchor | **Accept the 1935 anchor (with citation) and maintain the current steepness** (no cap/smoothing against LAMBdA 1945–55; document the choice in the splice rule). |
+| 7 | Intercensal & Admin-1 validation | **Yes, use the proposed method** (national non-HMD `≤ 2.5 pp`; Admin-1 `≥ 3` anchor decades and `≤ 3.0 pp`; thresholds pre-registered), and **document the details in footnotes** in this file (age bands, coverage correction source, age-heaping treatment, emigration handling, boundary-lineage rule). |
+| 8 | Provenance ordering | **Confirmed**: strongest→weakest `Registered > ModelEstimate > Backcast > Projection`; displayed value carries the weakest status along the cohort history so far. |
+
+Advisor identity/date: project sponsor acting as demographer reviewer, 2026-12-17 (email on file locally; not reproduced in repo).
