@@ -1,0 +1,6 @@
+# Cloudflare Pages SPA fallback & default locale redirect
+# Note: Cloudflare Pages `_redirects` does not support Netlify `Language=` predicates;
+# `survivors-web` auto-detects `navigator.language` on load (and production locale routing
+# uses Cloudflare Redirect Rules / pre-rendered `/es`, `/pt`, `/en` entry points).
+/   /es/          302
+/*  /index.html   200

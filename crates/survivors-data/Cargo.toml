@@ -1,0 +1,17 @@
+[package]
+name = "survivors-data"
+edition.workspace = true
+license.workspace = true
+version.workspace = true
+repository.workspace = true
+description = "Native offline data ingestion, HMD/UN WPP validation, and pack compiler for Survivors"
+
+[dependencies]
+survivors-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+flate2.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true

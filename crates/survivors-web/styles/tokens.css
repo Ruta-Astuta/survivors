@@ -1,0 +1,82 @@
+/* Survivors Paper Light default tokens (WCAG 2.2 AA) */
+:root {
+  --bg: #f8f6f1;
+  --surface: #ffffff;
+  --ink: #1b242c;
+  --ink-muted: #52606d;
+  --border: #ddd8ce;
+  --alive: #1d6b68;
+  --subject: #c4681c;
+  --departed: #d2d6da;
+  --proj-stripe: #c4681c;
+  --model-stripe: #7d8994;
+}
+
+[data-theme="dark"] {
+  --bg: #12171c;
+  --surface: #1b232a;
+  --ink: #f1f5f8;
+  --ink-muted: #a6b4c2;
+  --border: #2c3844;
+  --alive: #4db3ae;
+  --subject: #f09a4e;
+  --departed: #3a4652;
+  --proj-stripe: #f09a4e;
+  --model-stripe: #8c9aa8;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.55;
+}
+.container { max-width: 1120px; margin: 0 auto; padding: 1.25rem; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+.headline { font-size: clamp(1.5rem, 2.5vw, 2.25rem); line-height: 1.2; margin: 0 0 0.5rem; }
+.badge {
+  display: inline-block;
+  font-size: 0.85rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+}
+.controls { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; margin-bottom: 1rem; }
+.btn {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+.btn[aria-pressed="true"] {
+  background: var(--alive);
+  color: #ffffff;
+  border-color: var(--alive);
+}
+.btn:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--subject);
+  outline-offset: 2px;
+}
+.stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.25rem; }
+canvas { width: 100%; height: auto; display: block; border-radius: 8px; }
+svg.timeline { width: 100%; height: auto; display: block; }
+svg.stripe-svg { width: 100%; height: 10px; display: block; border-radius: 999px; overflow: hidden; margin-top: 0.5rem; }
+.stripe-model { fill: var(--model-stripe); }
+.stripe-est { fill: var(--alive); }
+.stripe-proj { fill: var(--proj-stripe); }
+.footnote { font-size: 0.88rem; color: var(--ink-muted); margin-top: 0.6rem; }
+table.a11y-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.92rem; }
+table.a11y-table th, table.a11y-table td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); }

@@ -148,11 +148,11 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 **Does NOT cover:** Does not install Kani, PMD, or custom `xtask` crates in v1 public CI.
 
-- [ ] **Step 1: Initialize git repo, pinned stable + `wasm32-unknown-unknown` toolchain, and 3-crate workspace**
+- [x] **Step 1: Initialize git repo, pinned stable + `wasm32-unknown-unknown` toolchain, and 3-crate workspace**
   Configure root `Cargo.toml` (`edition = "2024"`, `unsafe_code = "forbid"`, `unwrap_used = "deny"`, `expect_used = "deny"`, `todo = "deny"`, `unimplemented = "deny"`), commit `Cargo.lock`, add `deny.toml` (restricting `survivors-core` & `survivors-web` while allowing `clap` & `ureq` in native `survivors-data`).
-- [ ] **Step 2: Add CI, Cloudflare Pages / Workers Static Assets deploy preview, Dependabot, issue/PR templates, `.env.example`, and `scripts/check_size.sh`**
+- [x] **Step 2: Add CI, Cloudflare Pages / Workers Static Assets deploy preview, Dependabot, issue/PR templates, `.env.example`, and `scripts/check_size.sh`**
   Configure `_headers` (`default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cache-Control: public, max-age=300, must-revalidate, no-transform` on `/*.html`, immutable 1-year cache on `/assets/*` & `/packs/*`, plus a scoped `/w/*` override permitting `frame-ancestors *` without `X-Frame-Options: DENY` for `<iframe>` embeds). Keep Cloudflare Web Analytics **disabled** (use Cloudflare Edge Traffic Analytics only). Measure Brotli wire size on the **`trunk build --release` `dist/*_bg.wasm`** output (not raw un-optimized `target/` `.wasm`) in `scripts/check_size.sh` (`<= 300 KB`).
-- [ ] **Step 3: Verify full clean CI check locally**
+- [x] **Step 3: Verify full clean CI check locally**
   Run: `cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo nextest run --workspace && cargo deny check`
   Expected: PASS (exit 0).
 
@@ -186,13 +186,13 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 **Does NOT cover:** Does not yet include all 10 countries, Admin-1 regions, comparisons, or Family View.
 
-- [ ] **Step 1: Write failing tests (`core_invariants.rs` + `real_country_spike.rs`)**
+- [x] **Step 1: Write failing tests (`core_invariants.rs` + `real_country_spike.rs`)**
   Assert: monotonic Lexis survivorship, `estimates_end_year` projection tagging from `DatasetVintage` (zero hardcoded years), `display_hides_headcount_when_births_unreliable`, integer-only display, `notable_requires_approved_status`, `monitor_event_enum_cannot_serialize_pii` (fixed allowlist strings, zero free-text fields), and real HMD 1-country national curve within `<= 0.5 pp` of HMD `bltcoh_1x1`.
-- [ ] **Step 2: Run tests to verify failure**
+- [x] **Step 2: Run tests to verify failure**
   Run: `cargo nextest run --workspace` → Expected: FAIL.
-- [ ] **Step 3: Implement `survivors-core`, real 1-country loader in `survivors-data`, and minimal Leptos walking skeleton in `survivors-web`**
+- [x] **Step 3: Implement `survivors-core`, real 1-country loader in `survivors-data`, and minimal Leptos walking skeleton in `survivors-web`**
   Serve CDN-Brotli JSON (per D10); render headline (`"Datos a <reference_year>"`), Canvas2D crowd (using Phase 0 default dot scale) + accessible text/table fallback, and scrubbable timeline with coverage stripe.
-- [ ] **Step 4: Run tests, `trunk build --release`, and `scripts/check_size.sh`**
+- [x] **Step 4: Run tests, `trunk build --release`, and `scripts/check_size.sh`**
   Expected: PASS; `survivors_web.wasm.br <= 300 KB`; deploy preview live for demographer & teacher feedback.
 
 **Definition of Done:** Live preview URL showing 1 real HMD-verified country (`<= 0.5 pp`), green CI, zero warnings, `sources.lock.json` committed for the spike file.

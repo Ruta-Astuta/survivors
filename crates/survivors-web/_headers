@@ -1,0 +1,30 @@
+# Survivors — Strict Zero-Third-Party Security & Caching (Cloudflare Pages)
+# Keep Cloudflare Web Analytics DISABLED; use Cloudflare Edge Traffic Analytics only.
+# Trunk's post_build hook externalizes the WASM module bootstrapper into `/boot.<hash8>.js`
+# so `script-src 'self' 'wasm-unsafe-eval'` works with zero `'unsafe-inline'`.
+
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Cache-Control: public, max-age=300, must-revalidate, no-transform
+
+/w/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors *
+
+/*/w/*
+  ! Content-Security-Policy
+  ! X-Frame-Options
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors *
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Unhashed walking-skeleton pack uses short revalidated cache until Task 2/5 switches
+# to content-hashed `/packs/{iso2}.{hash8}.json` via `manifest.json`.
+/packs/*
+  Cache-Control: public, max-age=300, must-revalidate

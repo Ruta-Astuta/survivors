@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-16",
+  "vintage": {
+    "wpp_vintage": "UN WPP 2024",
+    "estimates_end_year": 2023,
+    "reference_year": 2026,
+    "min_birth_year": 1935
+  },
+  "sources": [
+    {
+      "id": "un_wpp_2024_lt_both_1950_2023",
+      "publisher": "United Nations Population Division",
+      "vintage": "WPP 2024",
+      "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Life_Table_Complete_Medium_Both_1950-2023.csv.gz",
+      "retrieved_date": "2026-12-16",
+      "bytes": 200036668,
+      "sha256": "7ad8748f4dec567dcfd74fb7161a369e09f6501489c49bce1cd0572c16484058",
+      "license": "UN open data attribution"
+    },
+    {
+      "id": "un_wpp_2024_lt_both_2024_2100",
+      "publisher": "United Nations Population Division",
+      "vintage": "WPP 2024",
+      "url": "https://population.un.org/wpp/assets/Excel%20Files/1_Indicator%20(Standard)/CSV_FILES/WPP2024_Life_Table_Complete_Medium_Both_2024-2100.csv.gz",
+      "retrieved_date": "2026-12-16",
+      "bytes": 203785578,
+      "sha256": "ca2977c727b77a27548673d82cf065fe10e87162a3e31af5eaa811ea507ce390",
+      "license": "UN open data attribution"
+    }
+  ]
+}

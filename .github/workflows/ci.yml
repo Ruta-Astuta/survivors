@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@1.100.0
+        with:
+          targets: wasm32-unknown-unknown
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install brotli & tooling
+        run: |
+          sudo apt-get update && sudo apt-get install -y brotli
+          cargo install --locked cargo-nextest cargo-deny trunk
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (-D warnings)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Workspace tests (nextest)
+        run: cargo nextest run --workspace
+
+      - name: License & dependency policy (cargo-deny)
+        run: cargo deny check
+
+      - name: Build WASM release (Trunk)
+        working-directory: crates/survivors-web
+        run: trunk build --release
+
+      - name: Check Brotli WASM wire-size budget (<= 300 KB)
+        run: ./scripts/check_size.sh crates/survivors-web/dist
+
+      - name: Python scripts & hook tests
+        run: |
+          python3 scripts/test_review_feedback.py
+          python3 scripts/test_externalize_trunk_bootstrap.py
