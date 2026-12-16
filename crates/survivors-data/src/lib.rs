@@ -5,3 +5,4 @@ pub mod hmd_check;
 pub mod hmd_reference;
 pub mod hmd_run;
 pub mod ingest_real;
+pub mod notables;

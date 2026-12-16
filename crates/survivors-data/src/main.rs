@@ -2,7 +2,8 @@
 #![forbid(unsafe_code)]
 
 use std::env;
-use std::path::PathBuf;
+use std::io::Read;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use survivors_core::vintage::DatasetVintage;
@@ -10,11 +11,126 @@ use survivors_data::hmd_run::{check_hmd_country, load_wpp_qx, parse_hmd_lexis_pa
 use survivors_data::ingest_real::{
     CountrySpec, build_country_pack_from_wpp_files, parse_sources_lock, write_country_pack_atomic,
 };
+use survivors_data::notables::{
+    build_candidate_queue, compile_approved, render_compiled_json, write_candidates_csv,
+};
 
 fn usage() {
     eprintln!(
-        "Usage:\n  survivors-data build-co-pack <wpp_csv_or_gz> <out_json>\n  survivors-data verify-lock <sources.lock.json>\n  survivors-data hmd-cohort-check <iso2> <deaths_lexis.txt> <exposures_lexis.txt> <sources.lock.json> <wpp_csv_or_gz>..."
+        "Usage:\n  survivors-data build-co-pack <wpp_csv_or_gz> <out_json>\n  survivors-data verify-lock <sources.lock.json>\n  survivors-data hmd-cohort-check <iso2> <deaths_lexis.txt> <exposures_lexis.txt> <sources.lock.json> <wpp_csv_or_gz>...\n  survivors-data notables candidate-queue <sparql_json_or_-> <out_csv> [--lockfile sources.lock.json] [--per-country 2]\n  survivors-data notables compile-approved <ledger_csv> <candidates_csv> <out_json> [--lockfile sources.lock.json]"
     );
+}
+
+struct NotablesArgs {
+    positionals: Vec<String>,
+    lockfile: String,
+    per_country: usize,
+}
+
+fn parse_notables_args(args: &[String]) -> Result<NotablesArgs, String> {
+    let mut positionals = Vec::new();
+    let mut lockfile = "sources.lock.json".to_string();
+    let mut per_country = 2_usize;
+    let mut index = 0;
+    while index < args.len() {
+        match args[index].as_str() {
+            "--lockfile" => {
+                index += 1;
+                let value = args
+                    .get(index)
+                    .ok_or_else(|| "missing value for --lockfile".to_string())?;
+                lockfile = value.clone();
+            }
+            "--per-country" => {
+                index += 1;
+                let value = args
+                    .get(index)
+                    .ok_or_else(|| "missing value for --per-country".to_string())?;
+                per_country = value
+                    .parse::<usize>()
+                    .map_err(|_| format!("invalid --per-country value: {value:?}"))?;
+            }
+            other if other.starts_with("--") => {
+                return Err(format!("unknown flag: {other}"));
+            }
+            other => positionals.push(other.to_string()),
+        }
+        index += 1;
+    }
+    Ok(NotablesArgs {
+        positionals,
+        lockfile,
+        per_country,
+    })
+}
+
+fn load_vintage(lockfile: &str) -> Result<DatasetVintage, String> {
+    parse_sources_lock(Path::new(lockfile))
+        .map(|lock| lock.vintage)
+        .map_err(|e| format!("failed to load lockfile {lockfile}: {e}"))
+}
+
+fn run_notables(args: &[String]) -> Result<String, String> {
+    let subcommand = args
+        .first()
+        .map(String::as_str)
+        .ok_or_else(|| "missing notables subcommand".to_string())?;
+    let parsed = parse_notables_args(args.get(1..).unwrap_or(&[]))?;
+    match subcommand {
+        "candidate-queue" => {
+            let (input, out) = match parsed.positionals.as_slice() {
+                [input, out] => (input.as_str(), out.as_str()),
+                _ => {
+                    return Err("candidate-queue expects <sparql_json_or_-> <out_csv>".to_string());
+                }
+            };
+            let json = if input == "-" {
+                let mut buffer = String::new();
+                std::io::stdin()
+                    .read_to_string(&mut buffer)
+                    .map_err(|e| format!("failed to read stdin: {e}"))?;
+                buffer
+            } else {
+                std::fs::read_to_string(input)
+                    .map_err(|e| format!("failed to read {input}: {e}"))?
+            };
+            let vintage = load_vintage(&parsed.lockfile)?;
+            let candidates = build_candidate_queue(&json, &vintage, parsed.per_country)
+                .map_err(|e| format!("candidate-queue failed: {e}"))?;
+            let csv = write_candidates_csv(&candidates);
+            std::fs::write(out, csv).map_err(|e| format!("failed to write {out}: {e}"))?;
+            Ok(format!(
+                "Wrote {} pending unapproved candidates -> {out}",
+                candidates.len()
+            ))
+        }
+        "compile-approved" => {
+            let (ledger_path, candidates_path, out) = match parsed.positionals.as_slice() {
+                [ledger, candidates, out] => (ledger.as_str(), candidates.as_str(), out.as_str()),
+                _ => {
+                    return Err(
+                        "compile-approved expects <ledger_csv> <candidates_csv> <out_json>"
+                            .to_string(),
+                    );
+                }
+            };
+            let ledger = std::fs::read_to_string(ledger_path)
+                .map_err(|e| format!("failed to read {ledger_path}: {e}"))?;
+            let candidates = std::fs::read_to_string(candidates_path)
+                .map_err(|e| format!("failed to read {candidates_path}: {e}"))?;
+            let vintage = load_vintage(&parsed.lockfile)?;
+            let peers = compile_approved(&ledger, &candidates, &vintage)
+                .map_err(|e| format!("compile-approved failed: {e}"))?;
+            let json = render_compiled_json(&peers)
+                .map_err(|e| format!("compile-approved serialization failed: {e}"))?;
+            std::fs::write(out, json).map_err(|e| format!("failed to write {out}: {e}"))?;
+            Ok(format!(
+                "Wrote {} explicitly approved peers -> {out}",
+                peers.len()
+            ))
+        }
+        other => Err(format!("unknown notables subcommand: {other}")),
+    }
 }
 
 fn main() -> ExitCode {
@@ -109,6 +225,20 @@ fn main() -> ExitCode {
                 }
                 Err(e) => {
                     eprintln!("hmd-cohort-check failed: {e}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        Some("notables") => {
+            let rest: Vec<String> = args.get(2..).map(<[String]>::to_vec).unwrap_or_default();
+            match run_notables(&rest) {
+                Ok(message) => {
+                    println!("{message}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("notables failed: {e}");
+                    usage();
                     ExitCode::FAILURE
                 }
             }
