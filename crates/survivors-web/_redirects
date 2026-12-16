@@ -1,0 +1,5 @@
+# Cloudflare Pages locale redirects & SPA fallback
+/  /pt/  302  Language=pt
+/  /en/  302  Language=en
+/  /es/  302
+/* /index.html 200
