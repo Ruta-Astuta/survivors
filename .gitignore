@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Isolated git worktrees
+.worktrees/
+
 # OS & editor artifacts
 .DS_Store
 Thumbs.db
