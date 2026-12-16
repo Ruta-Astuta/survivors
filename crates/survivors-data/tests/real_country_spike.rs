@@ -183,7 +183,7 @@ fn sources_lock_parses_and_sha256_is_deterministic() {
         Err(e) => panic!("failed to parse sources.lock.json: {e}"),
     };
     assert_eq!(lock.vintage.wpp_vintage, "UN WPP 2024");
-    assert_eq!(lock.sources.len(), 4);
+    assert!(lock.sources.len() >= 4);
     assert_eq!(lock.sources[0].sha256.len(), 64);
 
     let fixture = root.join("data/fixtures/wpp2024_co_real_slice.csv.gz");

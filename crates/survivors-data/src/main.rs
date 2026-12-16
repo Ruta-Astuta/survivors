@@ -12,10 +12,11 @@ use survivors_data::hmd_run::{
 use survivors_data::ingest_real::{
     CountrySpec, build_country_pack_from_wpp_files, parse_sources_lock, write_country_pack_atomic,
 };
+use survivors_data::wpp_early::{WppEarlyLife, check_hmd_early_age_corrected};
 
 fn usage() {
     eprintln!(
-        "Usage:\n  survivors-data build-co-pack <wpp_csv_or_gz> <out_json>\n  survivors-data verify-lock <sources.lock.json>\n  survivors-data hmd-cohort-check <iso2> <deaths_lexis.txt> <exposures_lexis.txt> <sources.lock.json> <wpp_csv_or_gz>...\n  survivors-data hmd-period-diagnostic <iso2> <bltper_1x1.txt> <deaths_lexis.txt> <exposures_lexis.txt> <sources.lock.json>"
+        "Usage:\n  survivors-data build-co-pack <wpp_csv_or_gz> <out_json>\n  survivors-data verify-lock <sources.lock.json>\n  survivors-data hmd-cohort-check <iso2> <deaths_lexis.txt> <exposures_lexis.txt> <sources.lock.json> <wpp_csv_or_gz>...\n  survivors-data hmd-period-diagnostic <iso2> <bltper_1x1.txt> <deaths_lexis.txt> <exposures_lexis.txt> <sources.lock.json>\n  survivors-data hmd-early-age-diagnostic <iso2> <deaths_lexis.txt> <exposures_lexis.txt> <sources.lock.json> <wpp_deaths_1950_2023.csv.gz> <wpp_deaths_2024_2100.csv.gz> <wpp_exposure_1950_2023.csv.gz> <wpp_exposure_2024_2100.csv.gz> <wpp_indicators_medium.csv.gz> <wpp_lt_1950_2023.csv.gz> <wpp_lt_2024_2100.csv.gz>"
     );
 }
 
@@ -159,6 +160,68 @@ fn main() -> ExitCode {
                 }
                 Err(e) => {
                     eprintln!("hmd-period-diagnostic failed: {e}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        Some("hmd-early-age-diagnostic") => {
+            if args.len() < 13 {
+                usage();
+                return ExitCode::from(2);
+            }
+            let iso2 = &args[2];
+            let run = || -> Result<String, survivors_data::ingest_real::DataError> {
+                let deaths = std::fs::read_to_string(&args[3])?;
+                let exposures = std::fs::read_to_string(&args[4])?;
+                let lock = parse_sources_lock(&PathBuf::from(&args[5]))?;
+                let observations = parse_hmd_lexis_pair(&deaths, &exposures)?;
+                let last_hmd_year = observations
+                    .iter()
+                    .map(|cell| cell.calendar_year)
+                    .max()
+                    .ok_or(
+                        survivors_data::ingest_real::DataError::InvalidHmdPeriodRow { line: 1 },
+                    )?;
+                let early_deaths = vec![PathBuf::from(&args[6]), PathBuf::from(&args[7])];
+                let early_exposure = vec![PathBuf::from(&args[8]), PathBuf::from(&args[9])];
+                let indicators = PathBuf::from(&args[10]);
+                let lt_files = vec![PathBuf::from(&args[11]), PathBuf::from(&args[12])];
+                let base_qx = load_wpp_qx(iso2, &lt_files, &lock.vintage)?;
+                let early = WppEarlyLife::load(
+                    iso2,
+                    &early_deaths,
+                    &early_exposure,
+                    &indicators,
+                    last_hmd_year,
+                )?;
+                let mut diagnostic_vintage = lock.vintage.clone();
+                diagnostic_vintage.min_birth_year = survivors_data::ingest_real::UN_WPP_START_YEAR;
+                diagnostic_vintage.reference_year = last_hmd_year;
+                let report = check_hmd_early_age_corrected(
+                    iso2,
+                    &observations,
+                    &base_qx,
+                    &early,
+                    &diagnostic_vintage,
+                    last_hmd_year,
+                )?;
+                let payload = serde_json::json!({
+                    "driver": "wpp_2024_early_cohort_correction",
+                    "status": "experimental_pending_demographer_review",
+                    "iso2": iso2,
+                    "last_hmd_year": last_hmd_year,
+                    "report": report,
+                });
+                serde_json::to_string_pretty(&payload)
+                    .map_err(survivors_data::ingest_real::DataError::from)
+            };
+            match run() {
+                Ok(json) => {
+                    println!("{json}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("hmd-early-age-diagnostic failed: {e}");
                     ExitCode::FAILURE
                 }
             }

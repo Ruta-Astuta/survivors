@@ -1,0 +1,1310 @@
+{
+  "driver": "wpp_2024_early_cohort_correction",
+  "iso2": "US",
+  "last_hmd_year": 2024,
+  "report": {
+    "adjacent_average": {
+      "compared_cohorts": 74,
+      "failing_cohorts": [
+        {
+          "birth_year": 1950,
+          "max_abs_error_pp": 0.5031049251556396,
+          "max_error_age": 73
+        }
+      ],
+      "max_abs_error_pp": 0.5031049251556396,
+      "max_error_age": 73,
+      "max_error_birth_year": 1950,
+      "passed": false,
+      "passing_cohorts": 73
+    },
+    "cohorts": [
+      {
+        "adjacent_average": {
+          "compared_ages": 74,
+          "max_abs_error_pp": 0.5031049251556396,
+          "max_error_age": 73,
+          "passed": false
+        },
+        "age_span_end": 73,
+        "age_span_start": 0,
+        "birth_year": 1950,
+        "single_year": {
+          "compared_ages": 74,
+          "max_abs_error_pp": 0.526130199432373,
+          "max_error_age": 73,
+          "passed": false
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 73,
+          "max_abs_error_pp": 0.19918084144592285,
+          "max_error_age": 69,
+          "passed": true
+        },
+        "age_span_end": 72,
+        "age_span_start": 0,
+        "birth_year": 1951,
+        "single_year": {
+          "compared_ages": 73,
+          "max_abs_error_pp": 0.08310079574584961,
+          "max_error_age": 72,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 72,
+          "max_abs_error_pp": 0.1166224479675293,
+          "max_error_age": 68,
+          "passed": true
+        },
+        "age_span_end": 71,
+        "age_span_start": 0,
+        "birth_year": 1952,
+        "single_year": {
+          "compared_ages": 72,
+          "max_abs_error_pp": 0.12812018394470215,
+          "max_error_age": 71,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 71,
+          "max_abs_error_pp": 0.2895057201385498,
+          "max_error_age": 68,
+          "passed": true
+        },
+        "age_span_end": 70,
+        "age_span_start": 0,
+        "birth_year": 1953,
+        "single_year": {
+          "compared_ages": 71,
+          "max_abs_error_pp": 0.2919614315032959,
+          "max_error_age": 70,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 70,
+          "max_abs_error_pp": 0.1597583293914795,
+          "max_error_age": 67,
+          "passed": true
+        },
+        "age_span_end": 69,
+        "age_span_start": 0,
+        "birth_year": 1954,
+        "single_year": {
+          "compared_ages": 70,
+          "max_abs_error_pp": 0.15073418617248535,
+          "max_error_age": 69,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 69,
+          "max_abs_error_pp": 0.2528965473175049,
+          "max_error_age": 66,
+          "passed": true
+        },
+        "age_span_end": 68,
+        "age_span_start": 0,
+        "birth_year": 1955,
+        "single_year": {
+          "compared_ages": 69,
+          "max_abs_error_pp": 0.2512931823730469,
+          "max_error_age": 68,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 68,
+          "max_abs_error_pp": 0.13094544410705566,
+          "max_error_age": 65,
+          "passed": true
+        },
+        "age_span_end": 67,
+        "age_span_start": 0,
+        "birth_year": 1956,
+        "single_year": {
+          "compared_ages": 68,
+          "max_abs_error_pp": 0.07178783416748047,
+          "max_error_age": 63,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 67,
+          "max_abs_error_pp": 0.05249381065368652,
+          "max_error_age": 64,
+          "passed": true
+        },
+        "age_span_end": 66,
+        "age_span_start": 0,
+        "birth_year": 1957,
+        "single_year": {
+          "compared_ages": 67,
+          "max_abs_error_pp": 0.08698105812072754,
+          "max_error_age": 66,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 66,
+          "max_abs_error_pp": 0.35573840141296387,
+          "max_error_age": 63,
+          "passed": true
+        },
+        "age_span_end": 65,
+        "age_span_start": 0,
+        "birth_year": 1958,
+        "single_year": {
+          "compared_ages": 66,
+          "max_abs_error_pp": 0.4178285598754883,
+          "max_error_age": 65,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 65,
+          "max_abs_error_pp": 0.12289881706237793,
+          "max_error_age": 62,
+          "passed": true
+        },
+        "age_span_end": 64,
+        "age_span_start": 0,
+        "birth_year": 1959,
+        "single_year": {
+          "compared_ages": 65,
+          "max_abs_error_pp": 0.1304030418395996,
+          "max_error_age": 64,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 64,
+          "max_abs_error_pp": 0.16198158264160156,
+          "max_error_age": 63,
+          "passed": true
+        },
+        "age_span_end": 63,
+        "age_span_start": 0,
+        "birth_year": 1960,
+        "single_year": {
+          "compared_ages": 64,
+          "max_abs_error_pp": 0.24811625480651855,
+          "max_error_age": 63,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 63,
+          "max_abs_error_pp": 0.1022636890411377,
+          "max_error_age": 62,
+          "passed": true
+        },
+        "age_span_end": 62,
+        "age_span_start": 0,
+        "birth_year": 1961,
+        "single_year": {
+          "compared_ages": 63,
+          "max_abs_error_pp": 0.16186833381652832,
+          "max_error_age": 62,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 62,
+          "max_abs_error_pp": 0.06650090217590332,
+          "max_error_age": 61,
+          "passed": true
+        },
+        "age_span_end": 61,
+        "age_span_start": 0,
+        "birth_year": 1962,
+        "single_year": {
+          "compared_ages": 62,
+          "max_abs_error_pp": 0.151824951171875,
+          "max_error_age": 61,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 61,
+          "max_abs_error_pp": 0.1369774341583252,
+          "max_error_age": 60,
+          "passed": true
+        },
+        "age_span_end": 60,
+        "age_span_start": 0,
+        "birth_year": 1963,
+        "single_year": {
+          "compared_ages": 61,
+          "max_abs_error_pp": 0.21086931228637695,
+          "max_error_age": 60,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 60,
+          "max_abs_error_pp": 0.08535385131835938,
+          "max_error_age": 51,
+          "passed": true
+        },
+        "age_span_end": 59,
+        "age_span_start": 0,
+        "birth_year": 1964,
+        "single_year": {
+          "compared_ages": 60,
+          "max_abs_error_pp": 0.11006593704223633,
+          "max_error_age": 59,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 59,
+          "max_abs_error_pp": 0.11351704597473145,
+          "max_error_age": 58,
+          "passed": true
+        },
+        "age_span_end": 58,
+        "age_span_start": 0,
+        "birth_year": 1965,
+        "single_year": {
+          "compared_ages": 59,
+          "max_abs_error_pp": 0.19534826278686523,
+          "max_error_age": 58,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 58,
+          "max_abs_error_pp": 0.07467269897460938,
+          "max_error_age": 23,
+          "passed": true
+        },
+        "age_span_end": 57,
+        "age_span_start": 0,
+        "birth_year": 1966,
+        "single_year": {
+          "compared_ages": 58,
+          "max_abs_error_pp": 0.1371920108795166,
+          "max_error_age": 57,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 57,
+          "max_abs_error_pp": 0.06253719329833984,
+          "max_error_age": 56,
+          "passed": true
+        },
+        "age_span_end": 56,
+        "age_span_start": 0,
+        "birth_year": 1967,
+        "single_year": {
+          "compared_ages": 57,
+          "max_abs_error_pp": 0.10985136032104492,
+          "max_error_age": 56,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 56,
+          "max_abs_error_pp": 0.05885958671569824,
+          "max_error_age": 55,
+          "passed": true
+        },
+        "age_span_end": 55,
+        "age_span_start": 0,
+        "birth_year": 1968,
+        "single_year": {
+          "compared_ages": 56,
+          "max_abs_error_pp": 0.13886690139770508,
+          "max_error_age": 55,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 55,
+          "max_abs_error_pp": 0.07020235061645508,
+          "max_error_age": 54,
+          "passed": true
+        },
+        "age_span_end": 54,
+        "age_span_start": 0,
+        "birth_year": 1969,
+        "single_year": {
+          "compared_ages": 55,
+          "max_abs_error_pp": 0.08072853088378906,
+          "max_error_age": 54,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 54,
+          "max_abs_error_pp": 0.07244348526000977,
+          "max_error_age": 1,
+          "passed": true
+        },
+        "age_span_end": 53,
+        "age_span_start": 0,
+        "birth_year": 1970,
+        "single_year": {
+          "compared_ages": 54,
+          "max_abs_error_pp": 0.10120868682861328,
+          "max_error_age": 51,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 53,
+          "max_abs_error_pp": 0.07745027542114258,
+          "max_error_age": 1,
+          "passed": true
+        },
+        "age_span_end": 52,
+        "age_span_start": 0,
+        "birth_year": 1971,
+        "single_year": {
+          "compared_ages": 53,
+          "max_abs_error_pp": 0.10307431221008301,
+          "max_error_age": 50,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 52,
+          "max_abs_error_pp": 0.07728934288024902,
+          "max_error_age": 21,
+          "passed": true
+        },
+        "age_span_end": 51,
+        "age_span_start": 0,
+        "birth_year": 1972,
+        "single_year": {
+          "compared_ages": 52,
+          "max_abs_error_pp": 0.08921027183532715,
+          "max_error_age": 49,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 51,
+          "max_abs_error_pp": 0.037354230880737305,
+          "max_error_age": 18,
+          "passed": true
+        },
+        "age_span_end": 50,
+        "age_span_start": 0,
+        "birth_year": 1973,
+        "single_year": {
+          "compared_ages": 51,
+          "max_abs_error_pp": 0.0372469425201416,
+          "max_error_age": 1,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 50,
+          "max_abs_error_pp": 0.04214644432067871,
+          "max_error_age": 49,
+          "passed": true
+        },
+        "age_span_end": 49,
+        "age_span_start": 0,
+        "birth_year": 1974,
+        "single_year": {
+          "compared_ages": 50,
+          "max_abs_error_pp": 0.06248950958251953,
+          "max_error_age": 47,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 49,
+          "max_abs_error_pp": 0.05468130111694336,
+          "max_error_age": 48,
+          "passed": true
+        },
+        "age_span_end": 48,
+        "age_span_start": 0,
+        "birth_year": 1975,
+        "single_year": {
+          "compared_ages": 49,
+          "max_abs_error_pp": 0.0716865062713623,
+          "max_error_age": 46,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 48,
+          "max_abs_error_pp": 0.03673434257507324,
+          "max_error_age": 45,
+          "passed": true
+        },
+        "age_span_end": 47,
+        "age_span_start": 0,
+        "birth_year": 1976,
+        "single_year": {
+          "compared_ages": 48,
+          "max_abs_error_pp": 0.039511919021606445,
+          "max_error_age": 45,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 47,
+          "max_abs_error_pp": 0.11382699012756348,
+          "max_error_age": 46,
+          "passed": true
+        },
+        "age_span_end": 46,
+        "age_span_start": 0,
+        "birth_year": 1977,
+        "single_year": {
+          "compared_ages": 47,
+          "max_abs_error_pp": 0.1253187656402588,
+          "max_error_age": 46,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 46,
+          "max_abs_error_pp": 0.049424171447753906,
+          "max_error_age": 45,
+          "passed": true
+        },
+        "age_span_end": 45,
+        "age_span_start": 0,
+        "birth_year": 1978,
+        "single_year": {
+          "compared_ages": 46,
+          "max_abs_error_pp": 0.05671381950378418,
+          "max_error_age": 45,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 45,
+          "max_abs_error_pp": 0.05010366439819336,
+          "max_error_age": 44,
+          "passed": true
+        },
+        "age_span_end": 44,
+        "age_span_start": 0,
+        "birth_year": 1979,
+        "single_year": {
+          "compared_ages": 45,
+          "max_abs_error_pp": 0.057625770568847656,
+          "max_error_age": 44,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 44,
+          "max_abs_error_pp": 0.06768107414245605,
+          "max_error_age": 43,
+          "passed": true
+        },
+        "age_span_end": 43,
+        "age_span_start": 0,
+        "birth_year": 1980,
+        "single_year": {
+          "compared_ages": 44,
+          "max_abs_error_pp": 0.05078315734863281,
+          "max_error_age": 43,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 43,
+          "max_abs_error_pp": 0.06061196327209473,
+          "max_error_age": 42,
+          "passed": true
+        },
+        "age_span_end": 42,
+        "age_span_start": 0,
+        "birth_year": 1981,
+        "single_year": {
+          "compared_ages": 43,
+          "max_abs_error_pp": 0.05943775177001953,
+          "max_error_age": 42,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 42,
+          "max_abs_error_pp": 0.06573796272277832,
+          "max_error_age": 41,
+          "passed": true
+        },
+        "age_span_end": 41,
+        "age_span_start": 0,
+        "birth_year": 1982,
+        "single_year": {
+          "compared_ages": 42,
+          "max_abs_error_pp": 0.07976293563842773,
+          "max_error_age": 41,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 41,
+          "max_abs_error_pp": 0.05289316177368164,
+          "max_error_age": 40,
+          "passed": true
+        },
+        "age_span_end": 40,
+        "age_span_start": 0,
+        "birth_year": 1983,
+        "single_year": {
+          "compared_ages": 41,
+          "max_abs_error_pp": 0.038111209869384766,
+          "max_error_age": 40,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 40,
+          "max_abs_error_pp": 0.03229975700378418,
+          "max_error_age": 39,
+          "passed": true
+        },
+        "age_span_end": 39,
+        "age_span_start": 0,
+        "birth_year": 1984,
+        "single_year": {
+          "compared_ages": 40,
+          "max_abs_error_pp": 0.035196542739868164,
+          "max_error_age": 39,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 39,
+          "max_abs_error_pp": 0.06744861602783203,
+          "max_error_age": 38,
+          "passed": true
+        },
+        "age_span_end": 38,
+        "age_span_start": 0,
+        "birth_year": 1985,
+        "single_year": {
+          "compared_ages": 39,
+          "max_abs_error_pp": 0.07247328758239746,
+          "max_error_age": 38,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 38,
+          "max_abs_error_pp": 0.05214214324951172,
+          "max_error_age": 37,
+          "passed": true
+        },
+        "age_span_end": 37,
+        "age_span_start": 0,
+        "birth_year": 1986,
+        "single_year": {
+          "compared_ages": 38,
+          "max_abs_error_pp": 0.03159046173095703,
+          "max_error_age": 37,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 37,
+          "max_abs_error_pp": 0.04812479019165039,
+          "max_error_age": 36,
+          "passed": true
+        },
+        "age_span_end": 36,
+        "age_span_start": 0,
+        "birth_year": 1987,
+        "single_year": {
+          "compared_ages": 37,
+          "max_abs_error_pp": 0.06137490272521973,
+          "max_error_age": 36,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 36,
+          "max_abs_error_pp": 0.04228949546813965,
+          "max_error_age": 35,
+          "passed": true
+        },
+        "age_span_end": 35,
+        "age_span_start": 0,
+        "birth_year": 1988,
+        "single_year": {
+          "compared_ages": 36,
+          "max_abs_error_pp": 0.03693103790283203,
+          "max_error_age": 25,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 35,
+          "max_abs_error_pp": 0.0702977180480957,
+          "max_error_age": 34,
+          "passed": true
+        },
+        "age_span_end": 34,
+        "age_span_start": 0,
+        "birth_year": 1989,
+        "single_year": {
+          "compared_ages": 35,
+          "max_abs_error_pp": 0.05783438682556152,
+          "max_error_age": 34,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 34,
+          "max_abs_error_pp": 0.07075071334838867,
+          "max_error_age": 33,
+          "passed": true
+        },
+        "age_span_end": 33,
+        "age_span_start": 0,
+        "birth_year": 1990,
+        "single_year": {
+          "compared_ages": 34,
+          "max_abs_error_pp": 0.060564279556274414,
+          "max_error_age": 33,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 33,
+          "max_abs_error_pp": 0.059354305267333984,
+          "max_error_age": 32,
+          "passed": true
+        },
+        "age_span_end": 32,
+        "age_span_start": 0,
+        "birth_year": 1991,
+        "single_year": {
+          "compared_ages": 33,
+          "max_abs_error_pp": 0.05113482475280762,
+          "max_error_age": 32,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 32,
+          "max_abs_error_pp": 0.05397796630859375,
+          "max_error_age": 31,
+          "passed": true
+        },
+        "age_span_end": 31,
+        "age_span_start": 0,
+        "birth_year": 1992,
+        "single_year": {
+          "compared_ages": 32,
+          "max_abs_error_pp": 0.043195486068725586,
+          "max_error_age": 31,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 31,
+          "max_abs_error_pp": 0.03635287284851074,
+          "max_error_age": 30,
+          "passed": true
+        },
+        "age_span_end": 30,
+        "age_span_start": 0,
+        "birth_year": 1993,
+        "single_year": {
+          "compared_ages": 31,
+          "max_abs_error_pp": 0.02612471580505371,
+          "max_error_age": 30,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 30,
+          "max_abs_error_pp": 0.027936697006225586,
+          "max_error_age": 29,
+          "passed": true
+        },
+        "age_span_end": 29,
+        "age_span_start": 0,
+        "birth_year": 1994,
+        "single_year": {
+          "compared_ages": 30,
+          "max_abs_error_pp": 0.020557641983032227,
+          "max_error_age": 27,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 29,
+          "max_abs_error_pp": 0.011497735977172852,
+          "max_error_age": 15,
+          "passed": true
+        },
+        "age_span_end": 28,
+        "age_span_start": 0,
+        "birth_year": 1995,
+        "single_year": {
+          "compared_ages": 29,
+          "max_abs_error_pp": 0.014740228652954102,
+          "max_error_age": 26,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 28,
+          "max_abs_error_pp": 0.02319812774658203,
+          "max_error_age": 26,
+          "passed": true
+        },
+        "age_span_end": 27,
+        "age_span_start": 0,
+        "birth_year": 1996,
+        "single_year": {
+          "compared_ages": 28,
+          "max_abs_error_pp": 0.018012523651123047,
+          "max_error_age": 27,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 27,
+          "max_abs_error_pp": 0.0371396541595459,
+          "max_error_age": 26,
+          "passed": true
+        },
+        "age_span_end": 26,
+        "age_span_start": 0,
+        "birth_year": 1997,
+        "single_year": {
+          "compared_ages": 27,
+          "max_abs_error_pp": 0.037539005279541016,
+          "max_error_age": 26,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 26,
+          "max_abs_error_pp": 0.025159120559692383,
+          "max_error_age": 25,
+          "passed": true
+        },
+        "age_span_end": 25,
+        "age_span_start": 0,
+        "birth_year": 1998,
+        "single_year": {
+          "compared_ages": 26,
+          "max_abs_error_pp": 0.03272294998168945,
+          "max_error_age": 25,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 25,
+          "max_abs_error_pp": 0.0355839729309082,
+          "max_error_age": 24,
+          "passed": true
+        },
+        "age_span_end": 24,
+        "age_span_start": 0,
+        "birth_year": 1999,
+        "single_year": {
+          "compared_ages": 25,
+          "max_abs_error_pp": 0.042498111724853516,
+          "max_error_age": 24,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 24,
+          "max_abs_error_pp": 0.0276029109954834,
+          "max_error_age": 23,
+          "passed": true
+        },
+        "age_span_end": 23,
+        "age_span_start": 0,
+        "birth_year": 2000,
+        "single_year": {
+          "compared_ages": 24,
+          "max_abs_error_pp": 0.02472996711730957,
+          "max_error_age": 23,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 23,
+          "max_abs_error_pp": 0.03234148025512695,
+          "max_error_age": 22,
+          "passed": true
+        },
+        "age_span_end": 22,
+        "age_span_start": 0,
+        "birth_year": 2001,
+        "single_year": {
+          "compared_ages": 23,
+          "max_abs_error_pp": 0.041234493255615234,
+          "max_error_age": 22,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 22,
+          "max_abs_error_pp": 0.011146068572998047,
+          "max_error_age": 19,
+          "passed": true
+        },
+        "age_span_end": 21,
+        "age_span_start": 0,
+        "birth_year": 2002,
+        "single_year": {
+          "compared_ages": 22,
+          "max_abs_error_pp": 0.014042854309082031,
+          "max_error_age": 21,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 21,
+          "max_abs_error_pp": 0.007861852645874023,
+          "max_error_age": 20,
+          "passed": true
+        },
+        "age_span_end": 20,
+        "age_span_start": 0,
+        "birth_year": 2003,
+        "single_year": {
+          "compared_ages": 21,
+          "max_abs_error_pp": 0.003331899642944336,
+          "max_error_age": 18,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 20,
+          "max_abs_error_pp": 0.009256601333618164,
+          "max_error_age": 19,
+          "passed": true
+        },
+        "age_span_end": 19,
+        "age_span_start": 0,
+        "birth_year": 2004,
+        "single_year": {
+          "compared_ages": 20,
+          "max_abs_error_pp": 0.0037491321563720703,
+          "max_error_age": 15,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 19,
+          "max_abs_error_pp": 0.011467933654785156,
+          "max_error_age": 18,
+          "passed": true
+        },
+        "age_span_end": 18,
+        "age_span_start": 0,
+        "birth_year": 2005,
+        "single_year": {
+          "compared_ages": 19,
+          "max_abs_error_pp": 0.005507469177246094,
+          "max_error_age": 18,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 18,
+          "max_abs_error_pp": 0.010085105895996094,
+          "max_error_age": 17,
+          "passed": true
+        },
+        "age_span_end": 17,
+        "age_span_start": 0,
+        "birth_year": 2006,
+        "single_year": {
+          "compared_ages": 18,
+          "max_abs_error_pp": 0.008594989776611328,
+          "max_error_age": 17,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 17,
+          "max_abs_error_pp": 0.01849532127380371,
+          "max_error_age": 16,
+          "passed": true
+        },
+        "age_span_end": 16,
+        "age_span_start": 0,
+        "birth_year": 2007,
+        "single_year": {
+          "compared_ages": 17,
+          "max_abs_error_pp": 0.014984607696533203,
+          "max_error_age": 16,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 16,
+          "max_abs_error_pp": 0.023889541625976562,
+          "max_error_age": 15,
+          "passed": true
+        },
+        "age_span_end": 15,
+        "age_span_start": 0,
+        "birth_year": 2008,
+        "single_year": {
+          "compared_ages": 16,
+          "max_abs_error_pp": 0.022542476654052734,
+          "max_error_age": 15,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 15,
+          "max_abs_error_pp": 0.02549886703491211,
+          "max_error_age": 14,
+          "passed": true
+        },
+        "age_span_end": 14,
+        "age_span_start": 0,
+        "birth_year": 2009,
+        "single_year": {
+          "compared_ages": 15,
+          "max_abs_error_pp": 0.023680925369262695,
+          "max_error_age": 14,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 14,
+          "max_abs_error_pp": 0.007319450378417969,
+          "max_error_age": 13,
+          "passed": true
+        },
+        "age_span_end": 13,
+        "age_span_start": 0,
+        "birth_year": 2010,
+        "single_year": {
+          "compared_ages": 14,
+          "max_abs_error_pp": 0.006479024887084961,
+          "max_error_age": 2,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 13,
+          "max_abs_error_pp": 0.010710954666137695,
+          "max_error_age": 12,
+          "passed": true
+        },
+        "age_span_end": 12,
+        "age_span_start": 0,
+        "birth_year": 2011,
+        "single_year": {
+          "compared_ages": 13,
+          "max_abs_error_pp": 0.010281801223754883,
+          "max_error_age": 12,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 12,
+          "max_abs_error_pp": 0.016623735427856445,
+          "max_error_age": 11,
+          "passed": true
+        },
+        "age_span_end": 11,
+        "age_span_start": 0,
+        "birth_year": 2012,
+        "single_year": {
+          "compared_ages": 12,
+          "max_abs_error_pp": 0.017243623733520508,
+          "max_error_age": 11,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 11,
+          "max_abs_error_pp": 0.02161860466003418,
+          "max_error_age": 10,
+          "passed": true
+        },
+        "age_span_end": 10,
+        "age_span_start": 0,
+        "birth_year": 2013,
+        "single_year": {
+          "compared_ages": 11,
+          "max_abs_error_pp": 0.020748376846313477,
+          "max_error_age": 10,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 10,
+          "max_abs_error_pp": 0.027126073837280273,
+          "max_error_age": 9,
+          "passed": true
+        },
+        "age_span_end": 9,
+        "age_span_start": 0,
+        "birth_year": 2014,
+        "single_year": {
+          "compared_ages": 10,
+          "max_abs_error_pp": 0.027263164520263672,
+          "max_error_age": 9,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 9,
+          "max_abs_error_pp": 0.034356117248535156,
+          "max_error_age": 8,
+          "passed": true
+        },
+        "age_span_end": 8,
+        "age_span_start": 0,
+        "birth_year": 2015,
+        "single_year": {
+          "compared_ages": 9,
+          "max_abs_error_pp": 0.03389716148376465,
+          "max_error_age": 8,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 8,
+          "max_abs_error_pp": 0.04271864891052246,
+          "max_error_age": 7,
+          "passed": true
+        },
+        "age_span_end": 7,
+        "age_span_start": 0,
+        "birth_year": 2016,
+        "single_year": {
+          "compared_ages": 8,
+          "max_abs_error_pp": 0.04200935363769531,
+          "max_error_age": 7,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 7,
+          "max_abs_error_pp": 0.051343441009521484,
+          "max_error_age": 6,
+          "passed": true
+        },
+        "age_span_end": 6,
+        "age_span_start": 0,
+        "birth_year": 2017,
+        "single_year": {
+          "compared_ages": 7,
+          "max_abs_error_pp": 0.05115866661071777,
+          "max_error_age": 6,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 6,
+          "max_abs_error_pp": 0.05128979682922363,
+          "max_error_age": 5,
+          "passed": true
+        },
+        "age_span_end": 5,
+        "age_span_start": 0,
+        "birth_year": 2018,
+        "single_year": {
+          "compared_ages": 6,
+          "max_abs_error_pp": 0.05128979682922363,
+          "max_error_age": 5,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 5,
+          "max_abs_error_pp": 0.041103363037109375,
+          "max_error_age": 4,
+          "passed": true
+        },
+        "age_span_end": 4,
+        "age_span_start": 0,
+        "birth_year": 2019,
+        "single_year": {
+          "compared_ages": 5,
+          "max_abs_error_pp": 0.041103363037109375,
+          "max_error_age": 4,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 4,
+          "max_abs_error_pp": 0.00629425048828125,
+          "max_error_age": 1,
+          "passed": true
+        },
+        "age_span_end": 3,
+        "age_span_start": 0,
+        "birth_year": 2020,
+        "single_year": {
+          "compared_ages": 4,
+          "max_abs_error_pp": 0.00629425048828125,
+          "max_error_age": 1,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 3,
+          "max_abs_error_pp": 0.01004934310913086,
+          "max_error_age": 2,
+          "passed": true
+        },
+        "age_span_end": 2,
+        "age_span_start": 0,
+        "birth_year": 2021,
+        "single_year": {
+          "compared_ages": 3,
+          "max_abs_error_pp": 0.01004934310913086,
+          "max_error_age": 2,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 2,
+          "max_abs_error_pp": 0.022208690643310547,
+          "max_error_age": 1,
+          "passed": true
+        },
+        "age_span_end": 1,
+        "age_span_start": 0,
+        "birth_year": 2022,
+        "single_year": {
+          "compared_ages": 2,
+          "max_abs_error_pp": 0.022208690643310547,
+          "max_error_age": 1,
+          "passed": true
+        }
+      },
+      {
+        "adjacent_average": {
+          "compared_ages": 1,
+          "max_abs_error_pp": 0.0,
+          "max_error_age": 0,
+          "passed": true
+        },
+        "age_span_end": 0,
+        "age_span_start": 0,
+        "birth_year": 2023,
+        "single_year": {
+          "compared_ages": 1,
+          "max_abs_error_pp": 0.0,
+          "max_error_age": 0,
+          "passed": true
+        }
+      }
+    ],
+    "compared_cohorts": 74,
+    "correction_ages": "0..=4",
+    "excluded_cohorts": [
+      {
+        "birth_year": 2024,
+        "reason": "no comparable age: L_hmd - c - 1 < 0 (L_hmd = 2024)"
+      }
+    ],
+    "iso2": "US",
+    "last_hmd_year": 2024,
+    "method": "WPP births-weighted Lexis split of single-age deaths/exposure; q=D/(E+0.5D); ages>=5 keep WPP period diagonal",
+    "single_year": {
+      "compared_cohorts": 74,
+      "failing_cohorts": [
+        {
+          "birth_year": 1950,
+          "max_abs_error_pp": 0.526130199432373,
+          "max_error_age": 73
+        }
+      ],
+      "max_abs_error_pp": 0.526130199432373,
+      "max_error_age": 73,
+      "max_error_birth_year": 1950,
+      "passed": false,
+      "passing_cohorts": 73
+    },
+    "threshold_pp": 0.5
+  },
+  "status": "experimental_pending_demographer_review"
+}

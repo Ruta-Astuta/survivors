@@ -714,9 +714,18 @@
   I18N.en.themeLinearAria = "Linear style (dark SaaS)";
   I18N.en.themeShadcnAria = "shadcn/ui style (light zinc)";
   I18N.en.themeClaudeAria = "Claude style (warm paper)";
+  I18N.es.timelineHighlightsTitle = "Contexto histórico de tu generación";
+  I18N.pt.timelineHighlightsTitle = "Contexto histórico da sua geração";
+  I18N.en.timelineHighlightsTitle = "Historical context of your generation";
+  I18N.es.timelineHighlightsNote = "Muestra editorial piloto (Colombia y hitos globales): los acontecimientos aparecen a medida que avanza tu recorrido.";
+  I18N.pt.timelineHighlightsNote = "Amostra editorial piloto (Colômbia e marcos globais): os acontecimentos aparecem conforme o seu percurso avança.";
+  I18N.en.timelineHighlightsNote = "Pilot editorial sample (Colombia and global milestones): events appear as your timeline advances.";
   I18N.es.footerGatePending = "Nota metodológica: la validación del método de cohortes (Gate S) está pendiente de revisión del demógrafo tras el resultado preliminar; las bandas de incertidumbre son provisionales.";
   I18N.pt.footerGatePending = "Nota metodológica: a validação do método de coortes (Gate S) está pendente de revisão do demógrafo após o resultado preliminar; as faixas de incerteza são provisórias.";
   I18N.en.footerGatePending = "Methodological note: cohort-method validation (Gate S) is pending demographer review after the preliminary result; uncertainty bands remain provisional.";
+  I18N.es.footerExperimentalNote = "Nota experimental de implementación (Spike B): la corrección cohorte-específica q_c(0–4) con nacimientos y muertes por edad de WPP 2024 está en prueba y pendiente de revisión demográfica; no se aplica a las cifras publicadas en esta vista previa.";
+  I18N.pt.footerExperimentalNote = "Nota experimental de implementação (Spike B): a correção coorte-específica q_c(0–4) com nascimentos e mortes por idade da WPP 2024 está em teste e pendente de revisão demográfica; não se aplica aos números publicados nesta prévia.";
+  I18N.en.footerExperimentalNote = "Experimental implementation note (Spike B): the cohort-specific q_c(0–4) correction using WPP 2024 births and age-specific deaths is under test and pending demographer review; it is not applied to figures published in this preview.";
   I18N.es.abRange = "entre A y B";
   I18N.pt.abRange = "entre A e B";
   I18N.en.abRange = "between A and B";
@@ -972,6 +981,8 @@
     ],
     playing: false,
     playTimer: null,
+    timelineExpanded: false,
+    timelineCohortKey: "",
     voice: "third",
     showIqr: false,
     unsupported: null,
@@ -1595,12 +1606,21 @@
   // Render Timeline SVG + Dotted Last-Data Line + Colored "Today*" Line + Star Footnote
   function renderTimeline(coh) {
     const tr = I18N[state.lang];
+    const cohortKey = `${state.country}:${state.birthYear}`;
+    if (state.timelineCohortKey !== cohortKey) {
+      state.timelineCohortKey = cohortKey;
+      state.timelineExpanded = false;
+    }
+    const highlightsActive = state.timelineExpanded && state.country === "CO";
+    const timelinePanelEl = document.getElementById("timeline-panel");
+    if (timelinePanelEl) timelinePanelEl.classList.toggle("is-expanded", highlightsActive);
     const svg = document.getElementById("timeline-svg");
     const ns = "http://www.w3.org/2000/svg";
     svg.innerHTML = "";
     const tooltipEl = document.getElementById("timeline-tooltip");
     if (tooltipEl) tooltipEl.hidden = true;
-    const W = 560, H = 264;
+    const W = 560, H = highlightsActive ? 318 : 264;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const padL = 46, padR = 32, padT = 32, padB = 34;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
@@ -1654,7 +1674,6 @@
     defs.appendChild(areaGrad);
     svg.appendChild(defs);
 
-    const cohortKey = `${state.country}:${state.birthYear}`;
     const shouldDrawCurve = !prefersReducedMotion() && cohortKey !== lastTimelineCohortKey && Boolean(coh) && isComputedView();
     if (coh && isComputedView()) lastTimelineCohortKey = cohortKey;
 
@@ -1953,6 +1972,73 @@
         span.textContent = sh["label_" + state.lang] || sh.label_en;
         shockList.appendChild(span);
       }
+    }
+  }
+
+  function renderTimelineHighlights() {
+    const panel = document.getElementById("timeline-highlights");
+    const title = document.getElementById("timeline-highlights-title");
+    const note = document.getElementById("timeline-highlights-note");
+    const status = document.getElementById("timeline-highlights-status");
+    const list = document.getElementById("timeline-highlights-list");
+    if (!panel || !list) return;
+    const active = state.timelineExpanded && state.country === "CO";
+    if (!active) {
+      panel.hidden = true;
+      panel.classList.remove("is-expanded");
+      panel.dataset.key = "";
+      list.innerHTML = "";
+      status.textContent = "";
+      return;
+    }
+    const tr = I18N[state.lang];
+    panel.hidden = false;
+    title.textContent = tr.timelineHighlightsTitle;
+    note.textContent = tr.timelineHighlightsNote;
+    const key = `${state.country}:${state.birthYear}:${state.lang}`;
+    const events = [...HISTORY_EVENTS_CO, ...HISTORY_EVENTS_GLOBAL].sort((a, b) => a.year - b.year || a.id.localeCompare(b.id));
+    if (panel.dataset.key !== key) {
+      panel.dataset.key = key;
+      list.innerHTML = "";
+      for (const ev of events) {
+        const li = document.createElement("li");
+        li.className = "timeline-event";
+        li.dataset.eventId = ev.id;
+        li.dataset.year = String(ev.year);
+        li.dataset.cat = ev.category;
+        const yearEl = document.createElement("span");
+        yearEl.className = "mm-event-year";
+        yearEl.textContent = String(ev.year);
+        const body = document.createElement("div");
+        const head = document.createElement("strong");
+        head.textContent = ev.title[state.lang] || ev.title.es;
+        const meta = document.createElement("span");
+        meta.className = "timeline-event-meta";
+        const relative = ev.year < state.birthYear ? tr.historyBeforeBirth(ev.year) : tr.historyAtAge(ev.year - state.birthYear, ev.year);
+        meta.textContent = `${tr["historyCat_" + ev.category] || ev.category} · ${relative}`;
+        const summary = document.createElement("p");
+        summary.className = "timeline-event-summary";
+        summary.textContent = ev.summary[state.lang] || ev.summary.es;
+        body.append(head, meta, summary);
+        li.append(yearEl, body);
+        list.appendChild(li);
+      }
+      panel.classList.remove("is-expanded");
+    }
+    const yearNow = state.birthYear + state.scrubAge;
+    let latest = null;
+    for (const li of list.children) {
+      const visible = Number(li.dataset.year) <= yearNow;
+      li.classList.toggle("is-visible", visible);
+      li.setAttribute("aria-hidden", String(!visible));
+      if (visible) latest = li;
+    }
+    const statusText = latest ? `${latest.dataset.year} · ${latest.querySelector("strong")?.textContent || ""}` : "";
+    if (status.textContent !== statusText) status.textContent = statusText;
+    if (!panel.classList.contains("is-expanded")) {
+      requestAnimationFrame(() => {
+        if (state.timelineExpanded && state.country === "CO") panel.classList.add("is-expanded");
+      });
     }
   }
 
@@ -2555,6 +2641,7 @@
     document.getElementById("lbl-cmp-country").textContent = tr.cmpWith;
     document.getElementById("footer-grief").textContent = tr.footerGrief;
     document.getElementById("footer-gate-note").textContent = tr.footerGatePending;
+    document.getElementById("footer-experimental-note").textContent = tr.footerExperimentalNote;
     document.getElementById("close-request-btn").textContent = tr.requestBack;
     document.getElementById("req-github-link").textContent = tr.reqGithub;
     document.getElementById("req-csv-link").textContent = tr.reqCsv;
@@ -2714,6 +2801,7 @@
     announceHeadline(headlineEl.textContent || "");
     renderAtlas();
     renderTimeline(coh);
+    renderTimelineHighlights();
     renderCompare(coh);
     renderFamily();
     renderHistory();
@@ -3273,7 +3361,8 @@
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     });
 
-    // Timeline playback
+    // Timeline playback (slower; Colombia expands the timeline and reveals historical highlights)
+    const PLAYBACK_INTERVAL_MS = 340;
     const togglePlay = () => {
       if (state.playing) {
         clearInterval(state.playTimer);
@@ -3284,6 +3373,7 @@
       const maxAge = REF_YEAR - state.birthYear;
       if (state.scrubAge >= maxAge) state.scrubAge = 0;
       state.playing = true;
+      if (state.country === "CO") state.timelineExpanded = true;
       renderAll();
       state.playTimer = setInterval(() => {
         if (state.scrubAge >= maxAge) {
@@ -3293,7 +3383,7 @@
           state.scrubAge += 1;
         }
         renderAll();
-      }, 95);
+      }, PLAYBACK_INTERVAL_MS);
     };
     document.getElementById("play-timeline-btn").addEventListener("click", togglePlay);
 

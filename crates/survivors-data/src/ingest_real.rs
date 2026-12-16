@@ -92,6 +92,11 @@ pub enum DataError {
     InvalidHmdPeriodRow {
         line: usize,
     },
+    MissingWppEarlyCell {
+        iso2: String,
+        year: u16,
+        age: u16,
+    },
     MismatchedHmdLexisCells,
 }
 
@@ -134,6 +139,12 @@ impl fmt::Display for DataError {
             }
             Self::InvalidHmdPeriodRow { line } => {
                 write!(f, "invalid HMD period life-table row at line {line}")
+            }
+            Self::MissingWppEarlyCell { iso2, year, age } => {
+                write!(
+                    f,
+                    "missing WPP early-life cell for {iso2} year={year} age={age}"
+                )
             }
             Self::MismatchedHmdLexisCells => {
                 write!(f, "HMD deaths and exposures Lexis triangles do not match")
@@ -221,7 +232,7 @@ pub fn parse_sources_lock(path: &Path) -> Result<SourcesLock, DataError> {
     Ok(lock)
 }
 
-fn split_csv_row(line: &str) -> Vec<String> {
+pub(crate) fn split_csv_row(line: &str) -> Vec<String> {
     let mut cols = Vec::new();
     let mut cur = String::new();
     let mut in_quotes = false;

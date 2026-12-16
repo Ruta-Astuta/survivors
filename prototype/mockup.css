@@ -646,7 +646,52 @@
     border-top: 1px solid var(--border);
   }
 
+  .timeline-column { display: grid; gap: 0; align-content: start; min-width: 0; }
   .timeline-panel { display: grid; gap: 0.75rem; }
+  .timeline-panel.is-expanded .timeline-wrap {
+    padding: 0.85rem 0.7rem;
+    box-shadow: var(--card-shadow);
+  }
+  .timeline-wrap { transition: padding 360ms ease, box-shadow 360ms ease; }
+  .timeline-highlights {
+    margin-top: 0.75rem;
+    padding: 0.85rem;
+    background: var(--surface-raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 380ms ease, transform 380ms ease;
+  }
+  .timeline-highlights.is-expanded { opacity: 1; transform: none; }
+  .timeline-highlights-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 0.65rem; }
+  .timeline-highlights-status { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .timeline-highlights-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .timeline-event {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.65rem;
+    align-items: start;
+    max-height: 0;
+    padding: 0 0.65rem;
+    margin: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(6px);
+    border: 0;
+    border-left: 3px solid var(--border-strong);
+    border-radius: calc(var(--radius) - 2px);
+    background: var(--surface-subtle);
+    transition: opacity 300ms ease, transform 300ms ease, max-height 360ms ease, padding 360ms ease;
+  }
+  .timeline-event.is-visible { max-height: 190px; padding: 0.55rem 0.65rem; opacity: 1; transform: none; }
+  .timeline-event[data-cat="disaster"] { border-left-color: var(--subject); }
+  .timeline-event[data-cat="politics"] { border-left-color: var(--compare); }
+  .timeline-event[data-cat="health"] { border-left-color: var(--alive); }
+  .timeline-event strong { display: block; font-size: 0.9rem; line-height: 1.35; }
+  .timeline-event-meta { display: block; font-size: 0.76rem; color: var(--ink-muted); margin-top: 0.1rem; }
+  .timeline-event-summary { font-size: 0.84rem; color: var(--ink-muted); margin-top: 0.25rem; line-height: 1.45; }
   .timeline-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; }
   .panel-title { font-size: 1.05rem; font-weight: 700; }
   .timeline-readout { font-size: 0.92rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; margin-top: 0.15rem; }

@@ -306,7 +306,8 @@
         </div>
 
         <!-- Right: Scrubbable Lexis Timeline + Per-Cell Coverage Stripe -->
-        <div class="timeline-panel">
+        <div class="timeline-column">
+        <div class="timeline-panel" id="timeline-panel">
           <div class="timeline-header">
             <div>
               <h3 id="lbl-timeline-title" class="panel-title">Recorrido de tu generación</h3>
@@ -348,6 +349,17 @@
             <button type="button" id="fb-btn-timeline" class="fb-trigger-btn" data-feedback-surface="timeline_coverage">Opinar sobre la línea del tiempo</button>
           </div>
         </div>
+        <section id="timeline-highlights" class="timeline-highlights" aria-labelledby="timeline-highlights-title" hidden>
+          <div class="timeline-highlights-head">
+            <div>
+              <h4 id="timeline-highlights-title" class="panel-title"></h4>
+              <p id="timeline-highlights-note" class="subtle-note"></p>
+            </div>
+            <span id="timeline-highlights-status" class="timeline-highlights-status subtle-note" role="status" aria-live="polite"></span>
+          </div>
+          <ol id="timeline-highlights-list" class="timeline-highlights-list"></ol>
+        </section>
+        </div><!-- /.timeline-column -->
       </div>
     </section>
 
@@ -556,6 +568,9 @@
       </p>
       <p id="footer-gate-note" class="footer-note footer-gate-note">
         Nota metodológica: la validación del método de cohortes (Gate S) está pendiente de revisión del demógrafo tras el resultado preliminar; las bandas de incertidumbre son provisionales.
+      </p>
+      <p id="footer-experimental-note" class="footer-note footer-gate-note">
+        Nota experimental de implementación (Spike B): la corrección cohorte-específica q_c(0–4) con nacimientos y muertes por edad de WPP 2024 está en prueba y pendiente de revisión demográfica; no se aplica a las cifras publicadas en esta vista previa.
       </p>
       <div class="footer-fb-row">
         <button type="button" id="footer-support-btn" class="btn-support" data-open-support="1">Apoyar / Donar al proyecto</button>

@@ -357,3 +357,21 @@ Output JSON wraps `{"driver":"hmd_bltper_1x1","iso2":...,"period_table_year_rang
 **Period-rate agreement (ESP, failing cohorts).** UN WPP and HMD period rates are nearly identical at the failing ages: `q(1950, 0)`: WPP `0.07451`, HMD `bltper` `0.07466`; `q(1950, 1)`: `0.01353` vs `0.01354`; `q(1950, 9)`: `0.00130` vs `0.00130`; `q(1951, 0)`: `0.07239` vs `0.07255`; `q(1951, 9)`: `0.00137` vs `0.00137`. The HMD cohort-specific infant probability `q_c(0) = 0.08143` (1950 cohort) / `0.06661` (1951 cohort) differs materially from every period value, so a diagonal built from period rates (HMD's or WPP's) cannot meet the pre-registered bar for those two Spanish cohorts. The USA difference is smaller and mixed: HMD period rates pass both variants, while WPP adds enough disagreement to push only `single_year` above 0.5 pp (0.521 pp).
 
 **Implication for method revision.** For ESP the bottleneck is the period→cohort translation / cohort-specific early-life mortality (or the comparison rule/reference), not WPP source accuracy; for USA it is a mix of diagonal choice and WPP-vs-HMD period disagreement. A revised method must be pre-registered with the demographer before re-running against the same pinned files; no variant is adopted by this diagnostic.
+
+
+### 8.7 Spike B — experimental WPP early-life cohort correction (2026-12-17, NOT adopted)
+
+**Status:** experimental, pending demographer review; Gate S remains NO-GO and the 0.5 pp bar is unchanged. Full report: `docs/reviews/2026-12-17-spike-b-early-age-cohort-correction.md`; results JSON: `docs/validation/spike_b_hmd_{esp,usa}_results.json`.
+
+**What was tested.** Five new WPP 2024 files were pinned in `sources.lock.json` (Demographic Indicators Medium for annual births; deaths and population exposure by single age, 1950–2023 and 2024–2100). Ages `q_c(0..=4)` were recomputed from WPP single-age deaths/exposure split between overlapping cohorts by birth-size shares (0.5/0.5 fallback where a pre-1950 neighbour birth is missing), `q_c(a)=D/(E+0.5D)`; ages `>=5` kept the baseline WPP life-table period diagonal. Command: `survivors-data hmd-early-age-diagnostic` (no new crate dependency).
+
+**Results (same pinned HMD ESP/USA files, same span/reference/threshold):**
+
+| Country | Variant | Gate S baseline (§8.4) | Spike B early correction |
+| :--- | :--- | :--- | :--- |
+| ESP | `single_year` | 71/73; max 0.783 pp (1950, 1951) | **72/73; max 0.784 pp (1950 @ age 5 only)** |
+| ESP | `adjacent_average` | 72/73; max 0.905 pp (1950) | **72/73; max 0.790 pp (1950 @ age 38 only)** |
+| USA | `single_year` | 73/74; max 0.521 pp (1950) | **73/74; max 0.526 pp (1950 @ age 73)** |
+| USA | `adjacent_average` | **74/74; max 0.477 pp** | **73/74; max 0.503 pp (1950)** |
+
+**Conclusion.** Spike B fixes the Spanish 1951 failure but leaves Spanish 1950 failing both variants (no-go unchanged) and makes USA `adjacent_average` fail. For ESP 1950, WPP-corrected `q_c(0)=0.07468` vs HMD Lexis reference `q_c(0)=0.08143`; because WPP and HMD period rates agree closely, no period-derived WPP split can reproduce HMD's cohort-specific 1950 value. The HMD ESP 1950 age-0 cohort exposure (`456,159` person-years) is ~13% below WPP-cohort accounting (~525,000); demographer review of the HMD cohort split/reference (or the HMD-direct/two-tier production route) is required before further method work. The prototype footer carries an experimental-implementation footnote in ES/PT/EN stating Spike B is under test and not applied to published figures.

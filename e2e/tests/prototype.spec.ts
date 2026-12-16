@@ -42,6 +42,9 @@ test.describe("Seguimos aquí preview", () => {
     expect(brandColor).toBe("rgb(20, 20, 19)");
     await expect(page.locator("#footer-gate-note")).toContainText("Gate S");
     await expect(page.locator("#footer-gate-note")).toContainText("pendiente");
+    await expect(page.locator("#footer-experimental-note")).toContainText("Spike B");
+    await expect(page.locator("#footer-experimental-note")).toContainText("experimental");
+    await expect(page.locator("#footer-experimental-note")).toContainText("pendiente");
   });
 
   test("language switch translates dynamic UI and dialogs", async ({ page }) => {
@@ -383,6 +386,39 @@ test.describe("Seguimos aquí preview", () => {
     await page.locator("#fam-country").selectOption("BR");
     await expect(yearInput).toHaveAttribute("min", "1950");
     await expect(yearInput).toHaveValue("1950");
+  });
+
+  test("Colombia timeline play expands slower and reveals historical highlights as the years advance", async ({ page }) => {
+    await page.goto("/?lang=es&c=CO&y=1950");
+    const timelinePanel = page.locator("#timeline-panel");
+    const highlights = page.locator("#timeline-highlights");
+    await expect(highlights).toBeHidden();
+
+    await page.locator("#play-timeline-btn").click();
+    await expect(page.locator("#play-timeline-btn")).toHaveText("Pausar");
+    await expect(timelinePanel).toHaveClass(/is-expanded/);
+    await expect(page.locator("#timeline-svg")).toHaveAttribute("viewBox", "0 0 560 318");
+    await expect(highlights).toBeVisible();
+    await expect(highlights).toHaveClass(/is-expanded/);
+    await expect(page.locator("#timeline-highlights-title")).toContainText("Contexto histórico");
+    await expect(page.locator("#timeline-highlights-list .timeline-event")).toHaveCount(7);
+    await expect(page.locator("#timeline-highlights-list .timeline-event.is-visible")).toHaveCount(1);
+    await expect(page.locator("#timeline-highlights-list .timeline-event.is-visible")).toContainText("Bogotazo");
+
+    // Pause, then scrub to age 35 (1985): 1948, 1960 and 1985 are now visible highlights.
+    await page.locator("#play-timeline-btn").click();
+    await page.locator("#age-scrubber").evaluate((el: HTMLInputElement) => {
+      el.value = "35";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await expect(page.locator("#timeline-highlights-list .timeline-event.is-visible")).toHaveCount(3);
+    await expect(page.locator("#timeline-highlights-list .timeline-event.is-visible", { hasText: "Tragedia de Armero" })).toBeVisible();
+
+    // Non-Colombia countries keep the compact timeline for now (pilot scope).
+    await page.goto("/?lang=es&c=BR&y=1950");
+    await page.locator("#play-timeline-btn").click();
+    await expect(page.locator("#timeline-highlights")).toBeHidden();
+    await expect(page.locator("#timeline-panel")).not.toHaveClass(/is-expanded/);
   });
 
   test("history mind map shows sourced pilot events, collapse and event drilldown", async ({ page }) => {
