@@ -22,7 +22,7 @@
     /^dot_scale_selected:(100|1000)$/,
     /^timeline_scrubbed$/,
     /^tab_opened:(compare|family|notables|widget)$/,
-    /^theme_changed:(light|dark|projector)$/,
+    /^theme_changed:(linear|shadcn|projector|light|dark)$/,
     /^lang_changed:(es|pt|en)$/,
     /^widget_created:(guess|progress)$/,
     /^widget_opened:(guess|progress)$/,

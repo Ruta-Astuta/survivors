@@ -30,6 +30,11 @@ test.describe("Seguimos aquí preview", () => {
       expect(resp.status()).toBe(200);
       expect(resp.headers()["content-type"]).toContain("image/gif");
     }
+    for (const png of ["/style-linear-static.png", "/style-shadcn-static.png"]) {
+      const resp = await page.request.get(png);
+      expect(resp.status()).toBe(200);
+      expect(resp.headers()["content-type"]).toContain("image/png");
+    }
   });
 
   test("language switch translates dynamic UI and dialogs", async ({ page }) => {
@@ -281,6 +286,9 @@ test.describe("Seguimos aquí preview", () => {
     await expect(page.locator("#cohort-headline")).toContainText("Colombia en 1950");
     const animName = await page.locator(".cohort-stage").evaluate((el) => getComputedStyle(el).animationName);
     expect(animName).toBe("none");
+    // Wordless style swatches also stop animating: the <picture> source swaps to static PNG frames.
+    const swatchSrc = await page.locator("#btn-theme-linear img").evaluate((img: HTMLImageElement) => img.currentSrc);
+    expect(swatchSrc).toContain("style-linear-static.png");
     const painted = await page.locator("#crowd-canvas").evaluate((canvas) => {
       const ctx = canvas.getContext("2d");
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;

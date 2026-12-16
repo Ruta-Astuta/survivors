@@ -71,10 +71,10 @@
         </div>
         <div class="style-picker" role="group" aria-label="Estilo visual">
           <button type="button" class="style-gif-btn" data-theme-btn="linear" id="btn-theme-linear" aria-pressed="false" aria-label="Estilo Linear (SaaS oscuro)" title="Estilo Linear (SaaS oscuro)">
-            <img src="style-linear.gif" alt="" width="46" height="29" />
+            <picture><source media="(prefers-reduced-motion: reduce)" srcset="style-linear-static.png" /><img src="style-linear.gif" alt="" width="46" height="29" /></picture>
           </button>
           <button type="button" class="style-gif-btn" data-theme-btn="shadcn" id="btn-theme-shadcn" aria-pressed="true" aria-label="Estilo shadcn/ui (zinc claro)" title="Estilo shadcn/ui (zinc claro)">
-            <img src="style-shadcn.gif" alt="" width="46" height="29" />
+            <picture><source media="(prefers-reduced-motion: reduce)" srcset="style-shadcn-static.png" /><img src="style-shadcn.gif" alt="" width="46" height="29" /></picture>
           </button>
         </div>
       </div>
@@ -238,7 +238,7 @@
       </div>
       <p id="request-desc" class="body-measure"></p>
       <div class="request-links">
-        <a id="req-github-link" class="btn-primary" target="_blank" rel="noopener noreferrer">Pedir este país en GitHub</a>
+        <a id="req-github-link" class="btn-primary" href="https://github.com/Ruta-Astuta/survivors/issues/new?template=feature_request.yml" target="_blank" rel="noopener noreferrer">Pedir este país en GitHub</a>
         <a id="req-csv-link" class="btn-secondary" href="https://github.com/Ruta-Astuta/survivors/blob/main/data/curation/country_submission_schema.md" target="_blank" rel="noopener noreferrer">Cómo aportar datos censales (CSV)</a>
       </div>
     </section>
@@ -258,7 +258,7 @@
             <span id="lbl-subject-dot">Punto cálido:</span>
             <input type="text" id="subject-label-input" value="Tú" maxlength="18" class="relabel-input" />
           </label>
-          <button type="button" id="share-result-btn" class="btn-secondary">Compartir</button>
+          <button type="button" id="share-result-btn" class="btn-secondary" aria-expanded="false" aria-controls="share-result-bar">Compartir</button>
           <button type="button" id="open-provenance-btn" class="btn-ghost">Fuente y certeza</button>
           <button type="button" id="fb-btn-crowd" class="fb-trigger-btn fb-surface-only" data-feedback-surface="cohort_crowd">Opinar sobre los puntos</button>
         </div>

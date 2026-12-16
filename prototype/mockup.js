@@ -711,6 +711,9 @@
   I18N.pt.themeShadcnAria = "Estilo shadcn/ui (zinc claro)";
   I18N.en.themeLinearAria = "Linear style (dark SaaS)";
   I18N.en.themeShadcnAria = "shadcn/ui style (light zinc)";
+  I18N.es.abRange = "entre A y B";
+  I18N.pt.abRange = "entre A e B";
+  I18N.en.abRange = "between A and B";
 
   function fmt(num, lang) {
     return new Intl.NumberFormat(I18N[lang].locale, { maximumFractionDigits: 0 }).format(num);
@@ -946,6 +949,10 @@
     if (params.get("variants") === "1") {
       document.getElementById("variants-bar").hidden = false;
     }
+    if (params.get("variants") === "1" || params.get("usability") === "1") {
+      const monitorBadge = document.getElementById("monitor-count-badge");
+      if (monitorBadge) monitorBadge.hidden = false;
+    }
     const langParam = (params.get("lang") || "").toLowerCase();
     if (langParam === "es" || langParam === "pt" || langParam === "en") {
       const prevDefault = I18N[state.lang].defaultSubject;
@@ -979,15 +986,19 @@
     else if (themeParam === "light") state.theme = "shadcn";
     if (params.get("voice") === "first" || params.get("voice") === "third") state.voice = params.get("voice");
     if (window.location.hash.startsWith("#f=v1&")) {
-      const raw = new URLSearchParams(window.location.hash.slice(6));
-      const items = (raw.get("m") || "").split(";").filter(Boolean).slice(0, 6);
+      const rawHash = window.location.hash.slice(6);
+      let rawM = "";
+      for (const part of rawHash.split("&")) {
+        if (part.startsWith("m=")) rawM = part.slice(2);
+      }
+      const items = rawM.split(";").filter(Boolean).slice(0, 6);
       const parsed = [];
       for (const item of items) {
-        const [label, yrStr, iso2] = item.split(",");
+        const [labelEnc, yrStr, iso2] = item.split(",");
         const yr = parseInt(yrStr, 10);
-        if (label && !isNaN(yr) && DATA.countries[iso2] && yr >= countryMinYear(iso2) && yr <= 2025) {
-          let cleanLabel = label;
-          try { cleanLabel = decodeURIComponent(label); } catch (_) { /* keep raw */ }
+        if (labelEnc && !isNaN(yr) && DATA.countries[iso2] && yr >= countryMinYear(iso2) && yr <= 2025) {
+          let cleanLabel = labelEnc;
+          try { cleanLabel = decodeURIComponent(labelEnc); } catch (_) { /* keep raw */ }
           parsed.push({ label: cleanLabel.slice(0, 18), year: yr, country: iso2 });
         }
       }
@@ -1088,7 +1099,11 @@
       p.set("lang", state.lang);
       p.set("theme", state.theme);
       p.set("scale", String(state.dotScale));
-      window.history.replaceState(null, "", `${window.location.pathname}?${p.toString()}${window.location.hash}`);
+      try {
+        window.history.replaceState(null, "", `${window.location.pathname}?${p.toString()}${window.location.hash}`);
+      } catch (_) {
+        /* file:// or sandboxed embeds may reject history updates; the app still works */
+      }
     }, 180);
   }
 
@@ -1163,7 +1178,7 @@
           const last = coh.l.length - 1;
           path.setAttribute(
             "aria-label",
-            `${fullName}: ${I18N[state.lang].cmpStatRange(coh.l[last], coh.h[last], 1000)}`
+            `${fullName}: ${I18N[state.lang].cmpStatRange(coh.l[last], coh.h[last], state.dotScale)}`
           );
         } else {
           path.style.fill = "var(--model-stripe)";
@@ -1384,13 +1399,26 @@
   function resetCrowdAnimation() {
     for (const id of ["crowd-canvas", "cmp-canvas-left", "cmp-canvas-right", "wp-crowd-canvas"]) {
       const c = document.getElementById(id);
-      if (c) delete c._crowdAnim;
+      if (!c) continue;
+      if (c._crowdAnim && c._crowdAnim.raf) cancelAnimationFrame(c._crowdAnim.raf);
+      delete c._crowdAnim;
     }
   }
 
   let timelineHoverPoints = null;
   let timelineHoverMeta = null;
   let lastTimelineCohortKey = "";
+  let srAnnounceTimer = null;
+  let lastAnnouncedHeadline = "";
+  function announceHeadline(text) {
+    if (!text || text === lastAnnouncedHeadline) return;
+    if (srAnnounceTimer) clearTimeout(srAnnounceTimer);
+    srAnnounceTimer = setTimeout(() => {
+      const sr = document.getElementById("sr-status");
+      if (sr) sr.textContent = text;
+      lastAnnouncedHeadline = text;
+    }, 450);
+  }
 
   // Render Timeline SVG + Dotted Last-Data Line + Colored "Today*" Line + Star Footnote
   function renderTimeline(coh) {
@@ -2239,9 +2267,10 @@
       headlineEl.textContent = tr.headlinePlaceholder(state.dotScale, place, state.birthYear);
       sublineEl.textContent = tr.placeholderSubline;
       animateCrowd(document.getElementById("crowd-canvas"), null, null, state.dotScale, true, state.subjectLabel);
-      tbody.innerHTML = `<tr><td>${tr.legAlive}</td><td>entre A y B</td></tr>`;
+      tbody.innerHTML = `<tr><td>${tr.legAlive}</td><td>${tr.abRange}</td></tr>`;
     }
 
+    announceHeadline(headlineEl.textContent || "");
     renderAtlas();
     renderTimeline(coh);
     renderCompare(coh);
@@ -2735,7 +2764,8 @@
         setActiveHit((activeSearchIdx + 1) % searchHits.length);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
-        setActiveHit((activeSearchIdx - 1 + searchHits.length) % searchHits.length);
+        const prevIdx = activeSearchIdx < 0 ? searchHits.length - 1 : (activeSearchIdx - 1 + searchHits.length) % searchHits.length;
+        setActiveHit(prevIdx);
       } else if (e.key === "Enter") {
         e.preventDefault();
         selectSearchHit(activeSearchIdx >= 0 ? searchHits[activeSearchIdx] : searchHits[0]);
