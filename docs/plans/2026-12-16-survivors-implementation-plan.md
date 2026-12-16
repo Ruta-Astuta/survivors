@@ -24,7 +24,9 @@
 * **Single Source of Truth for Constants:** Vintage metadata (`DatasetVintage`), validation bars, and performance budgets (`LCP <= 2.0s`, `initial transfer <= 150 KB`, `survivors_web.wasm.br <= 300 KB`, `CLS < 0.05`, `INP < 200ms`) live in one canonical config/struct rather than drifting across prose.
 * **Zero Invented Numbers & Proportions First:** Every shown figure comes from the verified pipeline (or uses letters `entre A y B` when uncomputed); zero decimals; headcounts only when `birth_data_reliable == true`.
 * **Fail-Closed Notables, Widget Safety & Privacy:** Zero unapproved notables, zero cause/manner of death, hidden `< 21`, living + deceased peers, 7-day removal SLA, self-hosted fonts, strict CSP & `Referrer-Policy` (`frame-ancestors *` scoped strictly to `/w/*` widget embed routes), versioned length-capped `#f=v1&…` Family View and `#w=v1&…` Widget Creator payloads (plain-text sanitized, zero PII sent to servers), and strictly allowlisted coarse cookieless monitoring events (`PRIVACY.md`).
-* **WCAG 2.2 AA:** Paper Light default (`prefers-color-scheme`), accessible text/table alternative for the Canvas2D crowd, keyboard-operable timeline, `>= 44×44 px` touch targets, `prefers-reduced-motion` static state.
+* **Two Visual Styles + Wordless GIF Picker:** shadcn/ui neutral-zinc light (`data-theme="shadcn"`, default on light OS, `rounded-lg` cards, subtle borders) and Linear-inspired dark SaaS (`data-theme="linear"`, default on dark OS, hairline 1px borders, subtle ambient glow), selected via two small animated GIF swatches (`style-shadcn.gif`, `style-linear.gif`) with no visible words (localized `aria-label`/`title`). `?theme=projector` stays available as an explicit accessibility fallback.
+* **Test Strategy (2026-12-17):** Minimize new unit tests — restrict them to P0 invariants (Lexis math, fail-closed provenance/gates, privacy/security). Emphasize Playwright E2E (`e2e/`, Chromium local; axe-core ES/EN/PT; zero console/page errors; reduced-motion) for user-visible behavior and regressions; do not add unit tests for routine UI or glue code.
+* **WCAG 2.2 AA:** `prefers-color-scheme` selects shadcn or Linear style, accessible text/table alternative for the Canvas2D crowd, keyboard-operable timeline + search combobox + tabs, `>= 44×44 px` touch targets, `prefers-reduced-motion` static state.
 
 ---
 
@@ -36,7 +38,11 @@ Wave 0a (2–4 days):   Task M  Disposable HTML mockup (`prototype/`) + 1 real c
 Wave 0b (~1 week):    Task 0  3-crate workspace (adapted from ruta-astuta-rust-template) + GitHub Actions CI + Cloudflare Pages previews + early cookieless monitoring config
                       Task 1  Walking Skeleton: 1 real country national curve (parsed from real file), 1 path route, Canvas2D crowd, timeline, monitor module
                           │   Deliverable: live PR preview URL with cookieless usage metrics for early demographer & teacher feedback
-Wave 1 (Parallel, ~2w):
+Gate S (5–7 days):    Task S  Science Gate: HMD-derived cohort reference (ESP, USA), diagonal-approximation choice, empirical scenario bands,
+                              two-field provenance, splice rules, pre-1950 source per country, pack-format ADR
+                          │   Exit: `docs/validation/science_gate.md` + demographer sign-off. Blocks Tasks 2, 2b, 5 (not Tasks 3, 4).
+                          │   Task M Step 4 (Phase 0 human sessions) runs in parallel with Gate S.
+Wave 1 (Parallel, ~2w; Tasks 2 & 2b start after Gate S, Tasks 3 & 4 may start during it):
   ├─ Task 2:  Real 10-country national pipeline (WPP/HMD/LAMBdA/HLTDB/STMF), `sources.lock.json`, `validation.json` + real-seeded `survivors-data::twin`
   ├─ Task 2b: Colombia Historical Highlights Pilot (`CO`, 6–7d): two-layer `ShockAnnotation` + `HistoricalHighlight`, multi-source ingest + fail-closed `events_approved.csv` → `events/CO.<hash8>.json <= 80 KB` Brotli + scale go/no-go report
   ├─ Task 3:  Notables candidate queue + lean launch human-approval ledger (~1–2/country/year) + removal SLA (started early — human bottleneck)
@@ -60,6 +66,8 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 | Bus factor (1 maintainer owns DNS, CDN, GitHub org, fiscal sponsor) | Pre-launch checklist | Two admins on every account + `governance/ACCESS_AND_CONTINUITY.md`. |
 | Measurement vs. privacy drift | Phase 0 / Task 4 | Enumerate every external endpoint in `PRIVACY.md` and CSP headers; zero cookies/trackers. |
 | Name / trademark conflict (*Survivors / Supervivientes*) | Phase 0 sessions | Test candidates (*Seguimos aquí*, *Los de mi año*, *Mi generación*) in Phase 0; verify domain/trademark before branding spend. |
+| Core method unproven while scope grows (unrunnable HMD bar, hand-set bands, mislabeled provenance, missing pre-1950 cohorts) | Task 1 DoD missed; `provisional_base_half_width` in code | Gate S (Task S) blocks Tasks 2, 2b and 5 until ESP and USA pass against the HMD-derived reference and the bands are calibrated. Results are pre-registered, with no tolerance widening after the fact. |
+| Fixtures breach data licenses (IPUMS, LAMBdA, ACLED, EM-DAT) | Task 2 fixture commits | Commit real slices only for HMD, WPP, Natural Earth and Wikidata; use synthetic fixtures in the real schema for the rest (Task S, Step 4.8). |
 | Scope creep resurrecting cut features (pins, worker, premature binary codec) | Any PR/issue | Enforce Spec §1.2 cut list; changes require a written ADR in `docs/adr/`. |
 
 ---
@@ -69,7 +77,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 | Role | Scope & Deliverable | Estimated Effort | Assigned Person |
 | :--- | :--- | :--- | :--- |
 | **Lead Maintainer** | Architecture, Rust build, CI/deploy, release sign-off | ~8–10 weeks part-time | `TODO — assign before circulation` |
-| **Demographer Advisor(s)** | Review `validation_report.md`, Admin-1 thresholds, D11 ($\alpha$-CoDa/IQR) decision | 6–10 hours across Milestones 1–4 | `TODO — assign before circulation` |
+| **Demographer Advisor(s)** | Pre-register and sign off the Gate S methods and results (`science_gate.md`, ADR 0006), then review `validation_report.md`, Admin-1 thresholds, D11 ($\alpha$-CoDa/IQR) decision | 4–6 hours at Gate S + 6–10 hours across Milestones 1–4 | `TODO — assign before circulation` |
 | **Copy & Grief Reviewer** | Review ES/PT/EN tone, relabeling, grief note, Phase 0 script | 4–6 hours | `TODO — assign before circulation` |
 | **Notables Human Reviewers** | Sign off ~1,000–1,500 launch entries in `notables_approved.csv` | 15–25 hours total (split across 2–3 people) | `TODO — assign before circulation` |
 | **Teacher Pilot Lead (5 teachers)** | Pilot 3 ES/PT lesson plans + Projector Mode in 2+ countries | 2–3 hours per teacher | `TODO — assign before circulation` |
@@ -189,24 +197,113 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 **Definition of Done:** Live preview URL showing 1 real HMD-verified country (`<= 0.5 pp`), green CI, zero warnings, `sources.lock.json` committed for the spike file.
 
+> **Status note:** The walking skeleton shipped with Colombia (UN WPP, non-HMD), so the HMD check was not met here. It moves to Task S, which must pass before Task 2 adds breadth.
+
+---
+
+### Task S: Science Gate — Validated Cohort Method, Empirical Bands, Provenance & Splices (Gate S · 5–7 working days)
+
+**Why:** The skeleton proves the plumbing, not the science. Before 10 countries, regions, highlights and Lexis views multiply the call sites, the core claims must hold. See `docs/reviews/2026-12-16-implementation-plans-review.md` §2–3:
+
+- HMD publishes no cohort tables (`bltcoh_1x1`) for USA or Canada, and only pre-1935 cohorts for Spain and Sweden, so the spec's bar cannot be run as written.
+- The displayed bands are hand-set constants (`provisional_base_half_width`).
+- National curves are labeled as regional, and every rate is tagged one year late.
+- No country except Colombia has cohorts before 1950.
+
+**Files:**
+- Modify: `crates/survivors-core/src/{types,lexis}.rs`, `crates/survivors-data/src/{ingest_real,hmd_check}.rs`
+- Create: `crates/survivors-data/src/{hmd_reference,bands,splice}.rs`
+- Create: `docs/adr/0006-cohort-rate-approximation.md`, `docs/adr/0007-pack-format-rate-surface.md`
+- Create: `docs/validation/science_gate.md` (pre-registered methods + results), `data/curation/pre1950_sources.md`
+- Test: `crates/survivors-data/tests/science_gate.rs`, additions to `crates/survivors-core/tests/core_invariants.rs`
+
+**Interfaces:**
+- Consumes: HMD deaths and exposures by Lexis triangle (ESP, USA; CC BY 4.0), UN WPP 2024 period life tables, LAMBdA / DANE / HLTDB pre-1950 anchors, `DatasetVintage`
+- Produces:
+  - `pub enum Geography { National, RegionalDirect, RegionalScaled }` and `pub enum DataStatus { Registered, ModelEstimate, Backcast, Projection }`. These two fields replace the single `CellSource` enum.
+  - `pub struct Prob(f64)` / `pub struct PctPoints(f64)` newtypes. Today `half_width_pp` is a fraction while `threshold_pp` is in percentage points.
+  - `pub struct RateScenarios { pub low: Vec<f64>, pub mid: Vec<f64>, pub high: Vec<f64> }`: bands become low/high rate scenarios, not a constant ± around S.
+  - `pub fn hmd_reference_cohort(...) -> Result<CohortCurve, DataError>`: reference survival built from cohort-specific HMD data for every cohort from `min_birth_year`.
+  - A per-country `min_birth_year` in the manifest, with the pre-1950 source for each country listed in `data/curation/pre1950_sources.md`.
+  - A `science_gate` section in `validation.json`.
+
+**Security flag:** `none` *(scientific-integrity gate; fixture licensing rule below)*
+
+**Does NOT cover:** Adding countries beyond the two reference countries plus Colombia, Admin-1 data, or UI work beyond labeling the bands "provisional".
+
+- [ ] **Step 0: Label the current bands as provisional today**
+  On the preview URL and in the prototype, mark every half-tone band and "entre A y B" range as *"rango provisional"* until Step 4 passes.
+- [ ] **Step 1: Pre-register methods with the demographer advisor**
+  Write the following into `docs/validation/science_gate.md` *before* running anything:
+  - the HMD reference construction;
+  - the comparison age span;
+  - the band calibration method;
+  - the splice rules;
+  - the intercensal and Admin-1 validation details: ages used, census-coverage correction, age heaping, emigration.
+
+  Record the advisor's sign-off and date.
+- [ ] **Step 2: Write failing tests**
+  - `hmd_reference_covers_every_cohort_from_min_birth_year`: no dependence on `bltcoh_1x1`.
+  - `hmd_check_requires_full_declared_age_span`: no pass on a single overlapping age.
+  - `provenance_tags_each_rate_by_its_own_year`: the 1949 cohort's survival to age 1 carries `Backcast`.
+  - `national_curve_never_labeled_regional`.
+  - `scenario_bands_keep_losses_and_gaps_consistent`: per-band losses satisfy low ≤ mid ≤ high within each scenario.
+  - `bands_have_no_hand_set_constants`: band inputs load from the calibration output, with provenance.
+  - `pre1950_anchors_resolve_to_sources_lock_entries`: each anchor needs a pinned citation; the uncited 1935 anchor is sourced or dropped.
+  - `splice_rules_declared_for_every_source_boundary`.
+- [ ] **Step 3: Run tests to verify failure** → `cargo nextest run --workspace` → Expected: FAIL.
+- [ ] **Step 4: Implement**
+  1. **HMD reference** (`hmd_reference.rs`): build cohort survival for ESP and USA from Lexis-triangle data. Commit fixtures only from HMD (CC BY 4.0).
+  2. **Diagonal choice:** compute the cohort curve two ways, from single-year period rates `q(k, c+k)` and from the average of adjacent years `½(q(k, c+k) + q(k, c+k+1))`. Keep whichever is closer to the reference, and record the choice in ADR 0006.
+  3. **Empirical bands** (`bands.rs`):
+     - calibrate the WPP-versus-HMD residuals in the HMD countries by age band and era;
+     - bound the Brass backcast by the spread between the LAMBdA, DANE and HLTDB anchors;
+     - emit low/high rate scenarios.
+
+     Remove `provisional_base_half_width`, and make the prototype and the Rust core use the same band method.
+  4. **Provenance:** apply the two-field `Geography` + `DataStatus` model, tag each rate by its own calendar year, and give each displayed S the weakest status along its history so far.
+  5. **Splices** (`splice.rs`):
+     - write a rule for each boundary: backcast → WPP (1950), HMD → WPP projections, national → regional;
+     - check Colombia's 1944–1955 infant-mortality slope against LAMBdA's own series;
+     - move the pre-1950 anchors from code constants into `sources.lock.json`.
+  6. **Pre-1950 coverage:** fill `data/curation/pre1950_sources.md` for all 10 countries (source, licence, first supported birth year). US cohorts born 1926–1932 need a source for the years before 1933.
+  7. **Pack format:**
+     - measure today's per-cell S pack against a rate-matrix pack (rates per 100,000 or on a log scale, plus scenario matrices and run-length provenance), with curves computed client-side in `survivors-core`;
+     - decide in ADR 0007 (per D10, measure first).
+  8. **Fixture licensing rule (applies to Task 2):**
+     - commit real slices only from HMD, WPP, Natural Earth and Wikidata;
+     - use synthetic fixtures in the real schema for IPUMS, LAMBdA, ACLED and EM-DAT;
+     - drop `WireTwinServer`.
+- [ ] **Step 5: Run tests and write results** → `cargo nextest run --workspace` → Expected: PASS. Record the results, residuals by age band, and the advisor sign-off in `docs/validation/science_gate.md`.
+
+**Definition of Done:**
+- ESP and USA national curves fall within `<= 0.5 pp` of the HMD-derived reference across the declared age span, for every cohort from `min_birth_year`.
+- Colombia's bands are derived from calibration, with no hand-set constants left in the ingest code.
+- The "provisional" label stays until this point.
+- The 1949 cohort's survival to age 1 is tagged `Backcast`.
+- The pre-1950 table is complete for all 10 countries.
+- ADRs 0006 and 0007 are merged, and the advisor's sign-off is recorded.
+
+**No-go:** If ESP or USA miss the bar under both diagonal variants, stop and revise the method before Task 2. Do not widen the tolerance after seeing the results.
+
 ---
 
 ### Task 2: Real 10-Country National Pipeline, `sources.lock.json`, `validation.json` & Real-Seeded Digital Twin (Wave 1 — Parallel · 1.5–2 weeks)
 
 **Files:**
 - Create: `crates/survivors-data/src/{sources,loaders,validate,twin}.rs`
-- Create: `sources.lock.json`, `data/fixtures/twin/*` (sliced directly from real downloaded upstream files!), `data/curation/shock_annotations.csv`
-- Test: `crates/survivors-data/tests/{ten_country_twin_e2e.rs,wire_twin_faults.rs}`
+- Create: `sources.lock.json`, `data/fixtures/twin/*` (real slices only for HMD, WPP, Natural Earth and Wikidata; synthetic fixtures in the real schema for IPUMS, LAMBdA, ACLED and EM-DAT, per Task S Step 4.8), `data/curation/shock_annotations.csv`
+- Test: `crates/survivors-data/tests/ten_country_twin_e2e.rs`
 
 **Interfaces:**
-- Consumes: `survivors_core::{types, lexis, vintage}`
-- Produces: `pub trait SourceTransport`, `pub struct TwinTransport` (real-seeded offline digital twin for WPP, HMD/STMF, LAMBdA, HLTDB, IPUMS, IBGE/CONAPO/`rscr` WARCs, Natural Earth POV, Wikidata), `WireTwinServer` (loopback fault injector), real national JSON packs for all 10 countries, `validation.json`, `validation_report_v0.md`
+- Consumes: `survivors_core::{types, lexis, vintage}`, Task S outputs (HMD-derived reference method, ADR 0006 diagonal choice, calibrated band scenarios, `Geography`/`DataStatus` provenance, splice rules, `pre1950_sources.md`, ADR 0007 pack format, fixture licensing rule)
+- Produces: `pub trait SourceTransport`, `pub struct TwinTransport` (real-seeded offline digital twin for WPP, HMD/STMF, LAMBdA, HLTDB, IPUMS, IBGE/CONAPO/`rscr` WARCs, Natural Earth POV, Wikidata), real national JSON packs for all 10 countries, `validation.json`, `validation_report_v0.md`
 
 **Security flag:** `security` *(validates upstream CSV/JSON schemas, strict `--` arg separation for `rscr` fallback, SHA-256 verification against `sources.lock.json`)*
 
 **Does NOT cover:** Admin-1 regional publication (Task 5).
 
-- [ ] **Step 1: Write failing tests for 10-country national accuracy (`<= 0.5 pp` HMD, `<= 2.5 pp` non-HMD intercensal), `sources.lock.json` SHA-256 check, and `WireTwinServer` fault handling**
+- [ ] **Step 1: Write failing tests for 10-country national accuracy (`<= 0.5 pp` against the Task S HMD-derived reference, `<= 2.5 pp` non-HMD intercensal per the method pre-registered in `docs/validation/science_gate.md`) and the `sources.lock.json` SHA-256 check** *(no `WireTwinServer`; CI never touches the network)*
 - [ ] **Step 2: Run tests to verify failure** → `cargo nextest run -p survivors-data`
 - [ ] **Step 3: Ingest real national tables for all 10 countries (verify latest WPP vintage first!), capture trimmed real fixtures into `data/fixtures/twin/`, implement `TwinTransport` + `validate.rs`**
   Compute pre-1950 Latin American Brass backcasts anchored on LAMBdA + HLTDB, cross-check acute mortality spikes against HMD STMF + cited rows in `shock_annotations.csv`, and emit machine-readable `validation.json` alongside `validation_report_v0.md`.
