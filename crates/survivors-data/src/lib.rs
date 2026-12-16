@@ -2,4 +2,5 @@
 #![forbid(unsafe_code)]
 
 pub mod hmd_check;
+pub mod hmd_reference;
 pub mod ingest_real;

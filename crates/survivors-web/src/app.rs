@@ -7,12 +7,15 @@ use web_sys::Response;
 
 use survivors_core::crowd::build_crowd_frame;
 use survivors_core::i18n::{
-    data_as_of_label, format_cohort_headline, format_int_locale, format_scrub_readout,
+    data_as_of_label, format_cohort_headline, format_int_locale, format_provenance_label,
+    format_scrub_readout, provisional_band_note,
 };
 use survivors_core::lexis::format_survival_display;
 use survivors_core::monitor::{MonitorEvent, ThemeMode};
 use survivors_core::route::{Lang, Route, parse_route};
-use survivors_core::types::{BirthDataQuality, CellSource, CountryPack, DotScale, SurvivalCell};
+use survivors_core::types::{
+    BirthDataQuality, CountryPack, DataStatus, DotScale, Geography, SurvivalCell,
+};
 use survivors_core::vintage::DatasetVintage;
 
 use crate::crowd_canvas::CrowdStage;
@@ -160,7 +163,8 @@ pub fn SurvivorsApp() -> impl IntoView {
             s_low: 0.0,
             s_mid: 0.0,
             s_high: 0.0,
-            source: CellSource::UnProjection,
+            geography: Geography::National,
+            data_status: DataStatus::ModelEstimate,
         });
         format_survival_display(&cell, dot_scale.get(), None, BirthDataQuality::Unreliable)
     });
@@ -173,9 +177,20 @@ pub fn SurvivorsApp() -> impl IntoView {
             s_low: 0.0,
             s_mid: 0.0,
             s_high: 0.0,
-            source: CellSource::UnProjection,
+            geography: Geography::National,
+            data_status: DataStatus::ModelEstimate,
         });
         format_survival_display(&cell, dot_scale.get(), None, BirthDataQuality::Unreliable)
+    });
+
+    let scrub_provenance = Signal::derive(move || {
+        let cells = current_cells.get();
+        let idx = scrub_age.get().min(cells.len().saturating_sub(1));
+        cells
+            .get(idx)
+            .map_or((Geography::National, DataStatus::ModelEstimate), |cell| {
+                (cell.geography, cell.data_status)
+            })
     });
 
     let crowd_frame = Signal::derive(move || build_crowd_frame(&scrub_display.get(), true));
@@ -330,7 +345,12 @@ pub fn SurvivorsApp() -> impl IntoView {
                         {move || {
                             let age = u16::try_from(scrub_age.get()).unwrap_or(u16::MAX);
                             let cal_yr = birth_year.get().saturating_add(age);
-                            format_scrub_readout(lang.get(), cal_yr, age, &scrub_display.get())
+                            let (geography, status) = scrub_provenance.get();
+                            format!(
+                                "{} · {}",
+                                format_scrub_readout(lang.get(), cal_yr, age, &scrub_display.get()),
+                                format_provenance_label(lang.get(), geography, status)
+                            )
                         }}
                     </p>
                     <TimelineStage
@@ -382,6 +402,9 @@ pub fn SurvivorsApp() -> impl IntoView {
                         };
                         format!("{note} · Local zero-PII session events: {}", monitor.get().total_events())
                     }}
+                </p>
+                <p class="footnote">
+                    {move || provisional_band_note(lang.get())}
                 </p>
             </footer>
         </main>

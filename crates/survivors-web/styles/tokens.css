@@ -10,6 +10,7 @@
   --departed: #d2d6da;
   --proj-stripe: #c4681c;
   --model-stripe: #7d8994;
+  --reg-stripe: #14504e;
 }
 
 [data-theme="dark"] {
@@ -23,6 +24,7 @@
   --departed: #3a4652;
   --proj-stripe: #f09a4e;
   --model-stripe: #8c9aa8;
+  --reg-stripe: #8fe0d8;
 }
 
 * { box-sizing: border-box; }
@@ -75,6 +77,7 @@ canvas { width: 100%; height: auto; display: block; border-radius: 8px; }
 svg.timeline { width: 100%; height: auto; display: block; }
 svg.stripe-svg { width: 100%; height: 10px; display: block; border-radius: 999px; overflow: hidden; margin-top: 0.5rem; }
 .stripe-model { fill: var(--model-stripe); }
+.stripe-reg { fill: var(--reg-stripe); }
 .stripe-est { fill: var(--alive); }
 .stripe-proj { fill: var(--proj-stripe); }
 .footnote { font-size: 0.88rem; color: var(--ink-muted); margin-top: 0.6rem; }

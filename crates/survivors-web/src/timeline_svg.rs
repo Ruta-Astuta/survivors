@@ -3,11 +3,30 @@
 use leptos::prelude::*;
 
 use survivors_core::route::Lang;
-use survivors_core::types::{CellSource, SurvivalCell};
+use survivors_core::types::{DataStatus, SurvivalCell};
 use survivors_core::vintage::DatasetVintage;
 
+#[derive(Clone, PartialEq)]
+struct StripeGeometry {
+    backcast_w: f64,
+    registered_w: f64,
+    estimate_w: f64,
+    projection_w: f64,
+}
+
+#[derive(Clone, PartialEq)]
+struct TimelineGeometry {
+    backcast_d: String,
+    obs_d: String,
+    proj_d: String,
+    est_x: f64,
+    today_x: f64,
+    show_est: bool,
+    stripe: StripeGeometry,
+}
+
 /// Renders the SVG Lexis survivorship curve, dotted `Last data` divider, colored `Today*` line,
-/// `*` projection footnote, and 3-segment SVG provenance coverage stripe (zero inline `style`).
+/// `*` projection footnote, and CSP-safe SVG provenance coverage stripe (zero inline `style`).
 #[component]
 pub fn TimelineStage(
     birth_year: Signal<u16>,
@@ -32,18 +51,20 @@ pub fn TimelineStage(
         let x_of = |age: usize| -> f64 { pad_l + (age as f64 / max_age as f64) * plot_w };
         let y_of = |s: f32| -> f64 { pad_t + (1.0 - f64::from(s).clamp(0.0, 1.0)) * plot_h };
 
-        let mut mod_d = String::new();
+        let mut backcast_d = String::new();
         let mut obs_d = String::new();
         let mut proj_d = String::new();
-        let mut mod_cnt = 0_usize;
-        let mut est_cnt = 0_usize;
+        let mut backcast_cnt = 0_usize;
+        let mut registered_cnt = 0_usize;
+        let mut estimate_cnt = 0_usize;
         let mut proj_cnt = 0_usize;
 
         for (age, cell) in data.iter().enumerate() {
-            match cell.source {
-                CellSource::ModeledBackcast => mod_cnt += 1,
-                CellSource::DirectRegional | CellSource::NationalScaledRegional => est_cnt += 1,
-                CellSource::UnProjection => proj_cnt += 1,
+            match cell.data_status {
+                DataStatus::Backcast => backcast_cnt += 1,
+                DataStatus::Registered => registered_cnt += 1,
+                DataStatus::ModelEstimate => estimate_cnt += 1,
+                DataStatus::Projection => proj_cnt += 1,
             }
             if age == 0 {
                 continue;
@@ -56,34 +77,33 @@ pub fn TimelineStage(
                 x_of(age),
                 y_of(cell.s_mid)
             );
-            match cell.source {
-                CellSource::ModeledBackcast => mod_d.push_str(&seg),
-                CellSource::DirectRegional | CellSource::NationalScaledRegional => {
-                    obs_d.push_str(&seg);
-                }
-                CellSource::UnProjection => proj_d.push_str(&seg),
+            match cell.data_status {
+                DataStatus::Backcast => backcast_d.push_str(&seg),
+                DataStatus::Registered | DataStatus::ModelEstimate => obs_d.push_str(&seg),
+                DataStatus::Projection => proj_d.push_str(&seg),
             }
         }
 
         let est_age = usize::from(v.estimates_end_year.saturating_sub(by)).min(max_age);
         let show_est = by <= v.estimates_end_year && est_age < max_age;
 
-        let tot = (mod_cnt + est_cnt + proj_cnt).max(1) as f64;
-        let mod_w = (mod_cnt as f64 / tot) * 100.0;
-        let est_w = (est_cnt as f64 / tot) * 100.0;
-        let proj_w = (proj_cnt as f64 / tot) * 100.0;
+        let tot = (backcast_cnt + registered_cnt + estimate_cnt + proj_cnt).max(1) as f64;
+        let stripe = StripeGeometry {
+            backcast_w: (backcast_cnt as f64 / tot) * 100.0,
+            registered_w: (registered_cnt as f64 / tot) * 100.0,
+            estimate_w: (estimate_cnt as f64 / tot) * 100.0,
+            projection_w: (proj_cnt as f64 / tot) * 100.0,
+        };
 
-        (
-            mod_d,
+        TimelineGeometry {
+            backcast_d,
             obs_d,
             proj_d,
-            x_of(est_age),
-            x_of(max_age),
+            est_x: x_of(est_age),
+            today_x: x_of(max_age),
             show_est,
-            mod_w,
-            est_w,
-            proj_w,
-        )
+            stripe,
+        }
     });
 
     let cursor_pos = move || {
@@ -110,20 +130,20 @@ pub fn TimelineStage(
                 <line x1="44" y1="214" x2="536" y2="214" stroke="var(--border)" />
 
                 <path
-                    d=move || geometry.get().0
+                    d=move || geometry.get().backcast_d
                     fill="none"
                     stroke="var(--model-stripe)"
                     stroke-width="2.6"
                     stroke-dasharray="4 3"
                 />
                 <path
-                    d=move || geometry.get().1
+                    d=move || geometry.get().obs_d
                     fill="none"
                     stroke="var(--alive)"
                     stroke-width="2.6"
                 />
                 <path
-                    d=move || geometry.get().2
+                    d=move || geometry.get().proj_d
                     fill="none"
                     stroke="var(--proj-stripe)"
                     stroke-width="2.8"
@@ -131,7 +151,10 @@ pub fn TimelineStage(
                 />
 
                 {move || {
-                    let (_, _, _, est_x, today_x, show_est, _, _, _) = geometry.get();
+                    let geo = geometry.get();
+                    let est_x = geo.est_x;
+                    let today_x = geo.today_x;
+                    let show_est = geo.show_est;
                     let est_end = vintage.get().estimates_end_year;
                     let l = lang.get();
                     let last_lbl = match l {
@@ -196,7 +219,7 @@ pub fn TimelineStage(
                 />
             </svg>
 
-            // CSP-safe 3-segment SVG coverage stripe (zero inline `style` attributes)
+            // CSP-safe 4-segment SVG coverage stripe by DataStatus (zero inline `style`).
             <svg
                 class="stripe-svg"
                 viewBox="0 0 100 10"
@@ -208,21 +231,28 @@ pub fn TimelineStage(
                     x="0"
                     y="0"
                     height="10"
-                    width=move || format!("{:.2}", geometry.get().6)
+                    width=move || format!("{:.2}", geometry.get().stripe.backcast_w)
                     class="stripe-model"
                 />
                 <rect
-                    x=move || format!("{:.2}", geometry.get().6)
+                    x=move || format!("{:.2}", geometry.get().stripe.backcast_w)
                     y="0"
                     height="10"
-                    width=move || format!("{:.2}", geometry.get().7)
+                    width=move || format!("{:.2}", geometry.get().stripe.registered_w)
+                    class="stripe-reg"
+                />
+                <rect
+                    x=move || format!("{:.2}", geometry.get().stripe.backcast_w + geometry.get().stripe.registered_w)
+                    y="0"
+                    height="10"
+                    width=move || format!("{:.2}", geometry.get().stripe.estimate_w)
                     class="stripe-est"
                 />
                 <rect
-                    x=move || format!("{:.2}", geometry.get().6 + geometry.get().7)
+                    x=move || format!("{:.2}", geometry.get().stripe.backcast_w + geometry.get().stripe.registered_w + geometry.get().stripe.estimate_w)
                     y="0"
                     height="10"
-                    width=move || format!("{:.2}", geometry.get().8)
+                    width=move || format!("{:.2}", geometry.get().stripe.projection_w)
                     class="stripe-proj"
                 />
             </svg>

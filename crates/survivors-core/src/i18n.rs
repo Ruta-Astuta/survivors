@@ -1,7 +1,7 @@
 //! Shared ES / PT / EN integer formatting and headline copy helpers (Spec D6).
 
 use crate::route::Lang;
-use crate::types::SurvivalDisplay;
+use crate::types::{DataStatus, Geography, SurvivalDisplay};
 
 /// Formats a non-negative integer with locale thousands separators (`1.000` ES/PT, `1,000` EN).
 #[must_use]
@@ -73,5 +73,47 @@ pub fn format_scrub_readout(
         Lang::Es => format!("{calendar_year} ({age} años): entre {lo} y {hi} de cada {n}"),
         Lang::Pt => format!("{calendar_year} ({age} anos): entre {lo} e {hi} de cada {n}"),
         Lang::En => format!("{calendar_year} (age {age}): between {lo} and {hi} per {n}"),
+    }
+}
+
+/// Formats the two-field provenance label (geography + data status) in ES / PT / EN.
+#[must_use]
+pub fn format_provenance_label(lang: Lang, geography: Geography, status: DataStatus) -> String {
+    let geo = match (lang, geography) {
+        (Lang::Es | Lang::Pt, Geography::National) => "Nacional",
+        (Lang::En, Geography::National) => "National",
+        (Lang::Es, Geography::RegionalDirect) => "Regional directo",
+        (Lang::Pt, Geography::RegionalDirect) => "Regional direto",
+        (Lang::En, Geography::RegionalDirect) => "Regional direct",
+        (Lang::Es, Geography::RegionalScaled) => "Regional escalado",
+        (Lang::Pt, Geography::RegionalScaled) => "Regional escalado",
+        (Lang::En, Geography::RegionalScaled) => "Regional scaled",
+    };
+    let status = match (lang, status) {
+        (Lang::Es | Lang::Pt, DataStatus::Registered) => "registro vital",
+        (Lang::En, DataStatus::Registered) => "vital registration",
+        (Lang::Es, DataStatus::ModelEstimate) => "estimación modelo",
+        (Lang::Pt, DataStatus::ModelEstimate) => "estimativa modelo",
+        (Lang::En, DataStatus::ModelEstimate) => "model estimate",
+        (Lang::Es | Lang::Pt, DataStatus::Backcast) => "retrocalculado",
+        (Lang::En, DataStatus::Backcast) => "backcast",
+        (Lang::Es, DataStatus::Projection) => "proyección",
+        (Lang::Pt, DataStatus::Projection) => "projeção",
+        (Lang::En, DataStatus::Projection) => "projection",
+    };
+    format!("{geo} · {status}")
+}
+
+/// Explicit user-facing disclaimer for provisional uncertainty bands until Task S calibration.
+#[must_use]
+pub const fn provisional_band_note(lang: Lang) -> &'static str {
+    match lang {
+        Lang::Es => {
+            "Bandas de incertidumbre provisionales: pendientes de calibración empírica con datos HMD."
+        }
+        Lang::Pt => {
+            "Faixas de incerteza provisórias: pendentes de calibração empírica com dados HMD."
+        }
+        Lang::En => "Provisional uncertainty bands: pending empirical calibration with HMD data.",
     }
 }

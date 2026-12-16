@@ -11,7 +11,10 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 use survivors_core::lexis::compute_lexis_cohort;
-use survivors_core::types::{BirthDataQuality, CohortCurve, CoreError, CountryPack, Sex};
+use survivors_core::types::{
+    BirthDataQuality, CohortCurve, CoreError, CountryPack, Geography, PACK_SCHEMA_VERSION, Prob,
+    Sex,
+};
 use survivors_core::vintage::DatasetVintage;
 
 const UN_WPP_START_YEAR: u16 = 1950;
@@ -25,6 +28,7 @@ pub struct CountrySpec {
     pub name_es: String,
     pub name_pt: String,
     pub name_en: String,
+    /// Selects the provisional band width only; never changes geography provenance.
     pub is_hmd_tier1: bool,
     pub enable_co_pre1950_backcast: bool,
 }
@@ -58,10 +62,30 @@ pub enum DataError {
     Json(serde_json::Error),
     Core(CoreError),
     MissingColumn(&'static str),
-    MissingLifeTableCell { iso2: String, year: u16, age: u16 },
+    MissingLifeTableCell {
+        iso2: String,
+        year: u16,
+        age: u16,
+    },
     EmptyInput(PathBuf),
     InvalidLockfile(&'static str),
-    InvalidCsvValue { field: &'static str, raw: String },
+    InvalidCsvValue {
+        field: &'static str,
+        raw: String,
+    },
+    MissingHmdTriangleCell {
+        birth_year: u16,
+        age: u16,
+        calendar_year: u16,
+    },
+    DuplicateHmdTriangleCell {
+        age: u16,
+        calendar_year: u16,
+    },
+    InvalidHmdTriangleValue {
+        age: u16,
+        calendar_year: u16,
+    },
 }
 
 impl fmt::Display for DataError {
@@ -82,6 +106,22 @@ impl fmt::Display for DataError {
             Self::InvalidCsvValue { field, raw } => {
                 write!(f, "invalid CSV value for {field}: {raw:?}")
             }
+            Self::MissingHmdTriangleCell {
+                birth_year,
+                age,
+                calendar_year,
+            } => write!(
+                f,
+                "missing HMD Lexis-triangle cell for birth_year={birth_year} age={age} year={calendar_year}"
+            ),
+            Self::DuplicateHmdTriangleCell { age, calendar_year } => write!(
+                f,
+                "duplicate HMD Lexis-triangle cell for age={age} year={calendar_year}"
+            ),
+            Self::InvalidHmdTriangleValue { age, calendar_year } => write!(
+                f,
+                "invalid HMD Lexis-triangle deaths/exposure for age={age} year={calendar_year}"
+            ),
         }
     }
 }
@@ -391,8 +431,10 @@ fn brass_backcast_colombia(
     Ok(())
 }
 
-fn provisional_base_half_width(is_hmd_tier1: bool, birth_year: u16) -> f64 {
-    if birth_year < UN_WPP_START_YEAR {
+/// Hand-set provisional band half-width as a fraction (`Prob`), pending Task S empirical
+/// calibration (blocked on HMD ESP/USA credentials and demographer sign-off).
+fn provisional_base_half_width(is_hmd_tier1: bool, birth_year: u16) -> Result<Prob, DataError> {
+    let frac = if birth_year < UN_WPP_START_YEAR {
         if birth_year < 1945 { 0.026 } else { 0.020 }
     } else if is_hmd_tier1 {
         0.004
@@ -400,7 +442,8 @@ fn provisional_base_half_width(is_hmd_tier1: bool, birth_year: u16) -> f64 {
         0.014
     } else {
         0.008
-    }
+    };
+    Prob::new(frac).map_err(DataError::Core)
 }
 
 /// Compiles one real country [`CountryPack`] from one or more UN WPP 2024 CSV / `.csv.gz` files.
@@ -441,13 +484,13 @@ pub fn build_country_pack_from_wpp_files(
             qx_schedule.push(q);
         }
 
-        let hw = provisional_base_half_width(spec.is_hmd_tier1, birth_year);
+        let hw = provisional_base_half_width(spec.is_hmd_tier1, birth_year)?;
         let cells = compute_lexis_cohort(
             birth_year,
             &qx_schedule,
             hw,
             vintage,
-            spec.is_hmd_tier1,
+            Geography::National,
             UN_WPP_START_YEAR,
         )?;
 
@@ -480,6 +523,7 @@ pub fn build_country_pack_from_wpp_files(
     };
 
     Ok(CountryPack {
+        schema_version: PACK_SCHEMA_VERSION,
         iso2: spec.iso2.clone(),
         name_es: spec.name_es.clone(),
         name_pt: spec.name_pt.clone(),
