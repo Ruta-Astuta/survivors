@@ -2013,6 +2013,7 @@
         rm.textContent = "×";
         rm.addEventListener("click", () => {
           state.family.splice(idx, 1);
+          track("family_member_removed");
           renderFamily();
         });
         chip.appendChild(rm);
@@ -2167,6 +2168,7 @@
         card.querySelector(".report-btn").addEventListener("click", (e) => {
           e.target.textContent = "✓";
           e.target.title = tr.reportedMsg;
+          track("notable_report_clicked");
           const sr = document.getElementById("sr-status");
           if (sr) sr.textContent = tr.reportedMsg;
         });
@@ -2270,7 +2272,7 @@
       catNode.className = "mm-node mm-cat";
       catNode.dataset.cat = cat;
       catNode.setAttribute("aria-expanded", String(expanded));
-      catNode.setAttribute("aria-label", `${catLabel}. ${tr.historyOpen(catEvents.length)}. ${expanded ? tr.historyCollapse : tr.historyExpand}`);
+
       const disclosure = document.createElement("span");
       disclosure.className = "mm-disclosure";
       disclosure.setAttribute("aria-hidden", "true");
@@ -2280,7 +2282,10 @@
       const countSpan = document.createElement("span");
       countSpan.className = "mm-count";
       countSpan.textContent = String(catEvents.length);
-      catNode.append(disclosure, labelSpan, countSpan);
+      const srHint = document.createElement("span");
+      srHint.className = "sr-only";
+      srHint.textContent = `: ${expanded ? tr.historyCollapse : tr.historyExpand}`;
+      catNode.append(disclosure, labelSpan, countSpan, srHint);
       const catPos = place(catNode, catX, catY);
       if (!isMobile) addLink(cx, cy, catPos.x, catPos.y, "mm-link-cat", cat);
       catNode.addEventListener("click", () => {
@@ -2821,7 +2826,11 @@
       })
     );
     document.querySelectorAll("[data-cmp-mode]").forEach((b) =>
-      b.addEventListener("click", () => { state.cmpMode = b.dataset.cmpMode; renderAll(); })
+      b.addEventListener("click", () => {
+        state.cmpMode = b.dataset.cmpMode;
+        track(`compare_mode_selected:${state.cmpMode}`);
+        renderAll();
+      })
     );
     document.querySelectorAll("[data-preset-year]").forEach((b) =>
       b.addEventListener("click", () => {
@@ -2991,7 +3000,7 @@
     const supportDialog = document.getElementById("support-dialog");
     document.querySelectorAll("[data-open-support]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        track("widget_join_cta_clicked");
+        track("support_opened");
         supportDialog.showModal();
       });
     });
@@ -3221,6 +3230,7 @@
     const dialog = document.getElementById("sources-dialog");
     const openDialog = (e) => {
       if (e) e.preventDefault();
+      track("sources_opened");
       document.getElementById("dialog-body").innerHTML = I18N[state.lang].dialogBody(DATA.vintage);
       dialog.showModal();
     };
@@ -3236,9 +3246,13 @@
       shareBar.hidden = !willOpen;
       shareBtn.setAttribute("aria-expanded", String(willOpen));
       document.getElementById("res-share-toast").textContent = "";
+      if (willOpen) track("share_result_opened");
       syncShareLinks();
     });
+    document.getElementById("res-share-wa").addEventListener("click", () => track("share_channel_clicked:whatsapp"));
+    document.getElementById("res-share-tg").addEventListener("click", () => track("share_channel_clicked:telegram"));
     document.getElementById("res-share-copy").addEventListener("click", () => {
+      track("share_channel_clicked:copy");
       const url = buildShareUrl();
       copyText(url).then((ok) => {
         document.getElementById("res-share-toast").textContent = ok ? I18N[state.lang].shareCopied : url;

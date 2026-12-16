@@ -33,6 +33,13 @@
     /^family_link_copied$/,
     /^history_category_toggled:(health|disaster|politics)$/,
     /^history_event_opened:[a-z0-9-]+$/,
+    /^share_result_opened$/,
+    /^share_channel_clicked:(whatsapp|telegram|copy)$/,
+    /^compare_mode_selected:(place|time|bench)$/,
+    /^sources_opened$/,
+    /^support_opened$/,
+    /^notable_report_clicked$/,
+    /^family_member_removed$/,
   ];
 
   const sessionCounts = Object.create(null);

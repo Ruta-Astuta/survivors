@@ -19,7 +19,7 @@ On this Mac, `rscr` needs the Homebrew CA bundle in the **client** environment:
 export SSL_CERT_FILE=/opt/homebrew/etc/ca-certificates/cert.pem
 ```
 
-Without it `rscr` fails with `tls_handshake` even while the daemon is healthy. Prefix shell calls or export it in the agent's shell.
+Without it `rscr` fails with `tls_handshake` even while the daemon is healthy. Prefix shell calls or export it in the agent's shell. The launchd plist already carries `SSL_CERT_FILE=/opt/homebrew/etc/ca-certificates/cert.pem` and was reloaded/verified (2026-12-17: `ps eww -p <daemon pid>` shows it; end-to-end `rscr auto https://example.com --md` succeeds with the client env exported, while `env -u SSL_CERT_FILE rscr ...` still fails client-side TLS verification).
 
 ### Agents call `rscr` CLI + compact SKILL.md (no per-agent MCP tools)
 
