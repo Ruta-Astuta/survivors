@@ -369,6 +369,8 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 ### Task 4: Open-Source Community Files, `PRIVACY.md`, Credits, ADRs, Continuity & Classroom Kit (Wave 1 — Parallel · 3–4 days)
 
+> **Status (2026-12-17):** Completed via merge `38d786b` / commits `0f1d682`, `83937ff`, `5d08537` (agent `SilverRiver`). The docs-hygiene gate is implemented as the stdlib script `scripts/check_docs.py` (+ `--self-test`, wired in `ci.yml`) instead of the Rust test `docs_hygiene.rs`, per the E2E-first / minimal-unit-test policy. ADRs 0006–0007 remain reserved for Gate S.
+
 **Files:**
 - Create: `README.md`, `LICENSE-MIT`, `LICENSE-APACHE`, `CONTRIBUTING.md` (with DCO `Signed-off-by`, `good first issue`, and non-programmer CSV+YAML path), `CODE_OF_CONDUCT.md`, `SECURITY.md`, `PRIVACY.md`, `CREDITS.md`, `THIRD_PARTY_NOTICES.md`, `CHANGELOG.md`
 - Create: `governance/{GOVERNANCE.md,NONPROFIT_SETUP.md,DATA_ATTRIBUTION.md,BOUNDARIES_POLICY.md,EVENTS_EDITORIAL_POLICY.md,UPDATE_PROCESS.md,OPEN_SOURCE_RELEASE_CHECKLIST.md,ACCESS_AND_CONTINUITY.md}`
