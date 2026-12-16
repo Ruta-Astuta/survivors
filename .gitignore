@@ -22,6 +22,13 @@ __pycache__/
 *.pyc
 .pytest_cache/
 
+# Playwright E2E harness (e2e/)
+e2e/node_modules/
+e2e/playwright-report/
+e2e/test-results/
+e2e/playwright/.auth/
+e2e/blob-report/
+
 # Large raw upstream downloads (reproducible from sources.lock.json)
 /raw/
 /data/raw/

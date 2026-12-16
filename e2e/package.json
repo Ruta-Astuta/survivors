@@ -1,0 +1,20 @@
+{
+  "name": "survivors-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Localhost E2E and accessibility verification for the Seguimos aqu\u00ed / Survivors preview (Playwright).",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "assets:styles": "node scripts/generate-style-gifs.mjs",
+    "assets:og": "node scripts/generate-og-card.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "gifenc": "^1.0.3",
+    "pngjs": "^7.0.0"
+  }
+}
