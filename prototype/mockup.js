@@ -296,7 +296,67 @@
     voice: "third",
     showIqr: false,
     unsupported: null,
+    widgetCreator: {
+      kind: "guess", // "guess" | "progress"
+      country: "CO",
+      year: 1954,
+      to: "",
+      msg: "",
+    },
+    activeWidget: null, // { kind, country, year, to, msg, embed, guess, revealed }
+    scrubTracked: false,
   };
+
+  function track(ev) {
+    if (window.SURVIVORS_MONITOR && typeof window.SURVIVORS_MONITOR.track === "function") {
+      window.SURVIVORS_MONITOR.track(ev);
+    }
+  }
+
+  function sanitizePlainText(str, maxLen) {
+    return (str || "")
+      .replace(/<script\b[^<]{0,256}<\/script>/gi, "")
+      .replace(/<\/?[A-Za-z][^<>]{0,128}>/g, "")
+      .replace(/[<>]/g, "")
+      .replace(/https?:\/\/\S+/gi, "")
+      .replace(/www\.\S+/gi, "")
+      .replace(/[\u0000-\u001F\u007F]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  function encodeWidgetHash(cfg, embed) {
+    const p = new URLSearchParams();
+    p.set("k", cfg.kind === "progress" ? "progress" : "guess");
+    p.set("c", cfg.country);
+    p.set("y", String(cfg.year));
+    const cleanTo = sanitizePlainText(cfg.to, 24);
+    const cleanMsg = sanitizePlainText(cfg.msg, 80);
+    if (cleanTo) p.set("to", cleanTo);
+    if (cleanMsg) p.set("msg", cleanMsg);
+    if (embed) p.set("embed", "1");
+    return `#w=v1&${p.toString()}`;
+  }
+
+  function decodeWidgetHash(hash) {
+    if (!hash || !hash.startsWith("#w=v1&")) return null;
+    const p = new URLSearchParams(hash.slice(6));
+    const kind = p.get("k") === "progress" ? "progress" : "guess";
+    const iso2 = (p.get("c") || "").toUpperCase();
+    const yr = parseInt(p.get("y") || "", 10);
+    if (!DATA.countries[iso2] || isNaN(yr) || yr < MIN_COMPUTED || yr > 2025) return null;
+    return {
+      kind,
+      country: iso2,
+      year: yr,
+      to: sanitizePlainText(p.get("to") || "", 24),
+      msg: sanitizePlainText(p.get("msg") || "", 80),
+      embed: p.get("embed") === "1",
+      guess: 500,
+      revealed: false,
+    };
+  }
 
   function detectLang() {
     const l = (navigator.language || "es").toLowerCase();
@@ -362,6 +422,18 @@
           `Vista familiar compartida (${parsed.map((p) => `${p.label} ${p.year}`).join(" · ")}). ¿Quieres explorar también tu generación?`;
       }
     }
+    const parsedWidget = decodeWidgetHash(window.location.hash);
+    if (parsedWidget) {
+      state.activeWidget = parsedWidget;
+      state.country = parsedWidget.country;
+      state.birthYear = parsedWidget.year;
+      state.scrubAge = REF_YEAR - parsedWidget.year;
+      if (parsedWidget.embed) {
+        document.body.classList.add("embed-mode");
+      }
+      track(`widget_opened:${parsedWidget.kind}`);
+    }
+    track("view_loaded");
     // Always default to Paper Light on Phase 0 unless user explicitly prefers dark or clicks toggle
     document.documentElement.setAttribute("data-theme", state.theme);
   }
@@ -425,9 +497,11 @@
           state.unsupported = null;
           state.country = s.iso2;
           state.regionIdx = 0;
+          track(`country_selected:${s.iso2}`);
           renderAll();
         } else {
           state.unsupported = { iso2: s.iso2, name: s.name };
+          track(`unsupported_country_clicked:${s.iso2}`);
           renderAll();
         }
       };
@@ -460,6 +534,7 @@
         state.unsupported = null;
         state.country = iso2;
         state.regionIdx = 0;
+        track(`country_selected:${iso2}`);
         renderAll();
       });
       quick.appendChild(btn);
@@ -1086,10 +1161,15 @@
       reqSheet.hidden = true;
     }
 
-    // Populate compare/family selects cleanly
-    for (const selId of ["cmp-country-select", "fam-country"]) {
+    // Populate compare/family/widget-creator selects cleanly
+    for (const selId of ["cmp-country-select", "fam-country", "wc-country"]) {
       const sel = document.getElementById(selId);
-      const prev = selId === "cmp-country-select" ? state.cmpCountry : (sel.value || state.country);
+      const prev =
+        selId === "cmp-country-select"
+          ? state.cmpCountry
+          : selId === "wc-country"
+          ? state.widgetCreator.country
+          : sel.value || state.country;
       sel.innerHTML = "";
       for (const iso2 of Object.keys(DATA.countries)) {
         const opt = document.createElement("option");
@@ -1138,7 +1218,122 @@
     renderCompare(coh);
     renderFamily();
     renderNotables();
+    renderWidgetCreator();
+    renderWidgetPlayer();
     syncButtons();
+  }
+
+  function widgetQuestionText(cfg) {
+    const place = countryName(cfg.country);
+    if (cfg.kind === "progress") {
+      const yrNow = Math.max(MIN_COMPUTED + 30, cfg.year);
+      if (state.lang === "pt") {
+        return `De cada 1.000 bebês nascidos em ${place} em ${yrNow}, quantos você acha que chegaram aos 5 anos de idade?`;
+      }
+      if (state.lang === "en") {
+        return `Of every 1,000 babies born in ${place} in ${yrNow}, how many do you think reached age 5?`;
+      }
+      return `De cada 1.000 bebés nacidos en ${place} en ${yrNow}, ¿cuántos crees que llegaron a cumplir 5 años?`;
+    }
+    if (state.lang === "pt") {
+      return `De cada 1.000 bebês nascidos em ${place} em ${cfg.year}, quantos você acha que continuam aqui em ${REF_YEAR}?`;
+    }
+    if (state.lang === "en") {
+      return `Of every 1,000 babies born in ${place} in ${cfg.year}, how many do you think are still here in ${REF_YEAR}?`;
+    }
+    return `De cada 1.000 bebés nacidos en ${place} en ${cfg.year}, ¿cuántos crees que siguen aquí en ${REF_YEAR}?`;
+  }
+
+  function renderWidgetCreator() {
+    const cfg = state.widgetCreator;
+    const baseUrl = window.location.origin + window.location.pathname;
+    const shareUrl = baseUrl + encodeWidgetHash(cfg, false);
+
+    document.getElementById("wc-kind").value = cfg.kind;
+    document.getElementById("wc-year").value = String(cfg.year);
+    document.getElementById("wc-generated-url").value = shareUrl;
+
+    const greetEl = document.getElementById("wc-preview-greeting");
+    const cleanTo = sanitizePlainText(cfg.to, 24);
+    const cleanMsg = sanitizePlainText(cfg.msg, 80);
+    if (cleanTo || cleanMsg) {
+      greetEl.hidden = false;
+      greetEl.textContent = cleanTo && cleanMsg ? `${cleanTo}: «${cleanMsg}»` : cleanTo ? `Para ${cleanTo}` : `«${cleanMsg}»`;
+    } else {
+      greetEl.hidden = true;
+    }
+    document.getElementById("wc-preview-question").textContent = widgetQuestionText(cfg);
+  }
+
+  function renderWidgetPlayer() {
+    const stage = document.getElementById("widget-player-stage");
+    const w = state.activeWidget;
+    if (!w) {
+      stage.hidden = true;
+      return;
+    }
+    stage.hidden = false;
+
+    const greetEl = document.getElementById("wp-greeting");
+    if (w.to || w.msg) {
+      greetEl.hidden = false;
+      greetEl.textContent = w.to && w.msg ? `Hola ${w.to} — «${w.msg}»` : w.to ? `Hola ${w.to}` : `«${w.msg}»`;
+    } else {
+      greetEl.hidden = true;
+    }
+
+    document.getElementById("wp-question").textContent = widgetQuestionText(w);
+    document.getElementById("wp-sub").textContent =
+      w.kind === "progress"
+        ? "Mueve el control con tu intuición antes de descubrir cómo cambió la supervivencia infantil en 30 años."
+        : "Mueve el control con tu intuición y luego compárala con los datos reales de la ONU (WPP 2024).";
+
+    const slider = document.getElementById("wp-guess-slider");
+    slider.value = String(w.guess);
+    document.getElementById("wp-guess-out").textContent = fmt(w.guess, state.lang);
+
+    const guessBox = document.getElementById("wp-guess-box");
+    const revealBox = document.getElementById("wp-reveal-box");
+    guessBox.hidden = w.revealed;
+    revealBox.hidden = !w.revealed;
+
+    if (!w.revealed) return;
+
+    const targetYear = w.kind === "progress" ? Math.max(MIN_COMPUTED + 30, w.year) : w.year;
+    const coh = getCohort(w.country, targetYear);
+    if (!coh) return;
+
+    const idx = w.kind === "progress" ? Math.min(5, coh.l.length - 1) : coh.l.length - 1;
+    const lo = coh.l[idx];
+    const hi = coh.h[idx];
+    const mid = coh.m[idx];
+
+    let verdict = "";
+    if (w.guess < lo) {
+      verdict = `Estimaste más bajo que la realidad: en realidad son entre ${fmt(lo, state.lang)} y ${fmt(hi, state.lang)} de cada 1.000 (estimaste ${fmt(w.guess, state.lang)}).`;
+    } else if (w.guess > hi) {
+      verdict = `Estimaste un poco más alto: el rango real está entre ${fmt(lo, state.lang)} y ${fmt(hi, state.lang)} de cada 1.000 (estimaste ${fmt(w.guess, state.lang)}).`;
+    } else {
+      verdict = `¡Muy cerca! Tu intuición (${fmt(w.guess, state.lang)}) cayó dentro del rango real: entre ${fmt(lo, state.lang)} y ${fmt(hi, state.lang)} de cada 1.000.`;
+    }
+    document.getElementById("wp-verdict").textContent = verdict;
+    document.getElementById("wp-bar-guess-fill").style.width = `${(w.guess / 10).toFixed(1)}%`;
+    document.getElementById("wp-bar-guess-val").textContent = `${fmt(w.guess, state.lang)} / 1.000`;
+    document.getElementById("wp-bar-real-fill").style.width = `${(mid / 10).toFixed(1)}%`;
+    document.getElementById("wp-bar-real-val").textContent = `${fmt(lo, state.lang)}–${fmt(hi, state.lang)}`;
+
+    drawCrowd(document.getElementById("wp-crowd-canvas"), lo, hi, 100, true, w.to || "Tú", 0.46);
+
+    if (w.kind === "progress") {
+      const earlier = getCohort(w.country, targetYear - 30);
+      const e5 = earlier ? earlier.m[Math.min(5, earlier.m.length - 1)] : null;
+      document.getElementById("wp-real-note").textContent = e5
+        ? `Treinta años antes (${targetYear - 30}), solo alrededor de ${fmt(e5, state.lang)} de cada 1.000 llegaban a los 5 años en ${countryName(w.country)} (UN WPP 2024).`
+        : "Datos calculados a partir de UN WPP 2024 (sin decimales, con banda de incertidumbre provisional).";
+    } else {
+      document.getElementById("wp-real-note").textContent =
+        `Calculado sobre la diagonal de cohorte real de UN WPP 2024 para ${countryName(w.country)} (${w.year} → ${REF_YEAR}). Este proyecto es sin fines de lucro y de código abierto: ayúdanos a mejorarlo.`;
+    }
   }
 
   function syncButtons() {
@@ -1147,7 +1342,7 @@
     document.querySelectorAll("[data-dot-scale]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.dotScale) === state.dotScale)));
     document.querySelectorAll("[data-cmp-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cmpMode === state.cmpMode)));
     document.querySelectorAll("[data-preset-year]").forEach((b) => b.classList.toggle("active", Number(b.dataset.presetYear) === state.birthYear));
-    for (const tab of ["compare", "family", "notables"]) {
+    for (const tab of ["compare", "family", "notables", "widget"]) {
       const btn = document.getElementById("tab-" + tab);
       const pnl = document.getElementById("panel-" + tab);
       const active = state.activeTab === tab;
@@ -1158,17 +1353,26 @@
 
   function bindEvents() {
     document.querySelectorAll("[data-lang]").forEach((b) =>
-      b.addEventListener("click", () => { state.lang = b.dataset.lang; renderAll(); })
+      b.addEventListener("click", () => {
+        state.lang = b.dataset.lang;
+        track(`lang_changed:${state.lang}`);
+        renderAll();
+      })
     );
     document.querySelectorAll("[data-theme-btn]").forEach((b) =>
       b.addEventListener("click", () => {
         state.theme = b.dataset.themeBtn;
         document.documentElement.setAttribute("data-theme", state.theme);
+        track(`theme_changed:${state.theme}`);
         renderAll();
       })
     );
     document.querySelectorAll("[data-dot-scale]").forEach((b) =>
-      b.addEventListener("click", () => { state.dotScale = Number(b.dataset.dotScale); renderAll(); })
+      b.addEventListener("click", () => {
+        state.dotScale = Number(b.dataset.dotScale);
+        track(`dot_scale_selected:${state.dotScale}`);
+        renderAll();
+      })
     );
     document.querySelectorAll("[data-cmp-mode]").forEach((b) =>
       b.addEventListener("click", () => { state.cmpMode = b.dataset.cmpMode; renderAll(); })
@@ -1192,6 +1396,10 @@
 
     document.getElementById("age-scrubber").addEventListener("input", (e) => {
       state.scrubAge = Number(e.target.value);
+      if (!state.scrubTracked) {
+        state.scrubTracked = true;
+        track("timeline_scrubbed");
+      }
       renderAll();
     });
 
@@ -1205,12 +1413,121 @@
       renderAll();
     });
 
-    for (const tab of ["compare", "family", "notables"]) {
+    for (const tab of ["compare", "family", "notables", "widget"]) {
       document.getElementById("tab-" + tab).addEventListener("click", () => {
         state.activeTab = tab;
+        track(`tab_opened:${tab}`);
         renderAll();
       });
     }
+
+    // Widget Creator bindings
+    const syncWidgetCreator = () => {
+      state.widgetCreator.kind = document.getElementById("wc-kind").value;
+      state.widgetCreator.country = document.getElementById("wc-country").value;
+      const yr = Number(document.getElementById("wc-year").value);
+      if (!isNaN(yr)) state.widgetCreator.year = Math.max(MIN_COMPUTED, Math.min(2025, yr));
+      state.widgetCreator.to = document.getElementById("wc-to").value;
+      state.widgetCreator.msg = document.getElementById("wc-msg").value;
+      renderWidgetCreator();
+    };
+    for (const id of ["wc-kind", "wc-country", "wc-year", "wc-to", "wc-msg"]) {
+      document.getElementById(id).addEventListener("input", syncWidgetCreator);
+      document.getElementById(id).addEventListener("change", syncWidgetCreator);
+    }
+
+    document.getElementById("wc-preview-btn").addEventListener("click", () => {
+      syncWidgetCreator();
+      const cfg = state.widgetCreator;
+      state.activeWidget = {
+        kind: cfg.kind,
+        country: cfg.country,
+        year: cfg.year,
+        to: sanitizePlainText(cfg.to, 24),
+        msg: sanitizePlainText(cfg.msg, 80),
+        embed: false,
+        guess: 500,
+        revealed: false,
+      };
+      track(`widget_created:${cfg.kind}`);
+      renderWidgetPlayer();
+      document.getElementById("widget-player-stage").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("wc-copy-link-btn").addEventListener("click", () => {
+      syncWidgetCreator();
+      const url = document.getElementById("wc-generated-url").value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      track(`widget_created:${state.widgetCreator.kind}`);
+      document.getElementById("wc-status").textContent = "Enlace copiado (el nombre y saludo solo viajan en #w=v1).";
+    });
+
+    document.getElementById("wc-copy-iframe-btn").addEventListener("click", () => {
+      syncWidgetCreator();
+      const embedUrl = window.location.origin + window.location.pathname + encodeWidgetHash(state.widgetCreator, true);
+      const code = `<iframe src="${embedUrl}" title="Survivors Widget" width="100%" height="560" style="border:0;border-radius:12px;" sandbox="allow-scripts"></iframe>`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(() => {});
+      }
+      track(`widget_created:${state.widgetCreator.kind}`);
+      document.getElementById("wc-status").textContent = "Código <iframe> seguro (sandbox=\"allow-scripts\") copiado.";
+    });
+
+    // Widget Player bindings
+    document.getElementById("wp-guess-slider").addEventListener("input", (e) => {
+      if (!state.activeWidget) return;
+      state.activeWidget.guess = Number(e.target.value);
+      document.getElementById("wp-guess-out").textContent = fmt(state.activeWidget.guess, state.lang);
+    });
+
+    document.getElementById("wp-reveal-btn").addEventListener("click", () => {
+      const w = state.activeWidget;
+      if (!w) return;
+      w.revealed = true;
+      const targetYear = w.kind === "progress" ? Math.max(MIN_COMPUTED + 30, w.year) : w.year;
+      const coh = getCohort(w.country, targetYear);
+      if (coh) {
+        const idx = w.kind === "progress" ? Math.min(5, coh.l.length - 1) : coh.l.length - 1;
+        const cal = w.guess < coh.l[idx] ? "under" : w.guess > coh.h[idx] ? "over" : "within";
+        track(`widget_guess_submitted:${cal}`);
+      }
+      renderWidgetPlayer();
+    });
+
+    document.getElementById("wp-explore-btn").addEventListener("click", () => {
+      if (!state.activeWidget) return;
+      state.country = state.activeWidget.country;
+      state.birthYear = state.activeWidget.year;
+      state.scrubAge = REF_YEAR - state.birthYear;
+      state.regionIdx = 0;
+      state.activeWidget = null;
+      document.body.classList.remove("embed-mode");
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      renderAll();
+      document.getElementById("cohort-stage").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("wp-create-own-btn").addEventListener("click", () => {
+      state.activeWidget = null;
+      state.activeTab = "widget";
+      document.body.classList.remove("embed-mode");
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      renderAll();
+      document.getElementById("panel-widget").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("wp-exit-btn").addEventListener("click", () => {
+      state.activeWidget = null;
+      document.body.classList.remove("embed-mode");
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      renderAll();
+    });
+
+    document.getElementById("wp-join-link").addEventListener("click", () => {
+      track("widget_join_cta_clicked");
+    });
 
     // Visible birthplace search (accent-folded)
     const searchInput = document.getElementById("place-search");

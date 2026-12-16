@@ -41,6 +41,7 @@
         <input type="checkbox" id="variant-iqr" />
         <span>Mostrar dispersión intercuartílica (IQR período 2023 — D11)</span>
       </label>
+      <span id="monitor-count-badge" class="subtle-note">Monitor sin PII: 0 eventos</span>
     </div>
   </aside>
 
@@ -71,6 +72,69 @@
       <p id="receiver-text"></p>
       <button type="button" id="receiver-reset-btn" class="btn-secondary">Ver mi propia generación</button>
     </div>
+
+    <!-- WIDGET PLAYER STAGE: Guess-Before-Reveal experience when opened via #w=v1 link or preview -->
+    <section id="widget-player-stage" class="widget-player-stage" hidden aria-labelledby="wp-question">
+      <div class="wp-topbar">
+        <span id="wp-disclosure" class="wp-disclosure">
+          Alguien te compartió esta pregunta interactiva — el nombre y mensaje vienen solo en tu enlace, no de Survivors.
+        </span>
+        <button type="button" id="wp-exit-btn" class="btn-ghost">Abrir sitio completo</button>
+      </div>
+
+      <p id="wp-greeting" class="wp-greeting" hidden></p>
+      <h2 id="wp-question" class="wp-question"></h2>
+      <p id="wp-sub" class="body-measure"></p>
+
+      <!-- Step 1: Acquaintance Guess Input -->
+      <div id="wp-guess-box" class="wp-guess-box">
+        <div class="wp-guess-head">
+          <label for="wp-guess-slider" id="wp-guess-label" class="control-label">Tu estimación (de cada 1.000)</label>
+          <output id="wp-guess-out" for="wp-guess-slider" class="wp-guess-num">500</output>
+        </div>
+        <input type="range" id="wp-guess-slider" min="0" max="1000" step="10" value="500" class="year-slider" />
+        <div class="wp-guess-ticks">
+          <span>0</span>
+          <span>250</span>
+          <span>500</span>
+          <span>750</span>
+          <span>1.000</span>
+        </div>
+        <button type="button" id="wp-reveal-btn" class="btn-primary wp-reveal-btn">Ver el dato real</button>
+      </div>
+
+      <!-- Step 2: Real Data Reveal & Invitation to Join -->
+      <div id="wp-reveal-box" class="wp-reveal-box" hidden>
+        <p id="wp-verdict" class="wp-verdict" aria-live="polite"></p>
+        <div class="wp-compare-bars" aria-label="Comparación visual entre tu estimación y el rango real">
+          <div class="wp-bar-row">
+            <span id="wp-bar-guess-lbl" class="wp-bar-lbl">Tu estimación</span>
+            <div class="wp-bar-track"><div id="wp-bar-guess-fill" class="wp-bar-fill wp-bar-guess"></div></div>
+            <strong id="wp-bar-guess-val" class="tabular-val"></strong>
+          </div>
+          <div class="wp-bar-row">
+            <span id="wp-bar-real-lbl" class="wp-bar-lbl">Rango real (ONU WPP 2024)</span>
+            <div class="wp-bar-track"><div id="wp-bar-real-fill" class="wp-bar-fill wp-bar-real"></div></div>
+            <strong id="wp-bar-real-val" class="tabular-val"></strong>
+          </div>
+        </div>
+        <div class="canvas-wrap wp-canvas-wrap">
+          <canvas id="wp-crowd-canvas" width="560" height="260" aria-hidden="true"></canvas>
+        </div>
+        <p id="wp-real-note" class="subtle-note"></p>
+        <div class="wp-cta-row">
+          <button type="button" id="wp-explore-btn" class="btn-primary">Explorar la línea del tiempo completa</button>
+          <button type="button" id="wp-create-own-btn" class="btn-secondary">Crear una pregunta para alguien más</button>
+          <a
+            id="wp-join-link"
+            class="btn-ghost wp-join-link"
+            href="https://github.com/Ruta-Astuta/survivors#how-you-can-join--contribute-today"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Unirme al proyecto abierto</a>
+        </div>
+      </div>
+    </section>
 
     <!-- LAYER 0 / 1: Human Question + Birth Year + Visible Search beside Map -->
     <section class="intro-band" aria-labelledby="main-question">
@@ -260,6 +324,7 @@
         <button type="button" role="tab" id="tab-compare" aria-selected="true" aria-controls="panel-compare" class="tab-btn">Comparar</button>
         <button type="button" role="tab" id="tab-family" aria-selected="false" aria-controls="panel-family" class="tab-btn">Vista familiar</button>
         <button type="button" role="tab" id="tab-notables" aria-selected="false" aria-controls="panel-notables" class="tab-btn">Memoria compartida (21+)</button>
+        <button type="button" role="tab" id="tab-widget" aria-selected="false" aria-controls="panel-widget" class="tab-btn">Crear widget para compartir</button>
       </div>
 
       <!-- TAB 1: Comparisons -->
@@ -349,6 +414,60 @@
           </div>
         </div>
       </div>
+
+      <!-- TAB 4: Extensible Widget Creator (#w=v1) -->
+      <div id="panel-widget" role="tabpanel" aria-labelledby="tab-widget" class="tab-panel" hidden>
+        <p id="wc-intro" class="body-measure">
+          Crea una tarjeta interactiva para enviársela a una persona conocida (o incrustarla en un aula o artículo). Primero le pregunta su intuición sobre cuántos de su generación siguen aquí, luego revela los datos reales de la ONU y la invita a explorar o sumarse al proyecto. El nombre y saludo viajan solo en el fragmento del enlace (<code>#w=v1</code>), nunca se envían a un servidor.
+        </p>
+
+        <div class="wc-grid">
+          <form id="wc-form" class="wc-form">
+            <label class="wc-field">
+              <span id="wc-lbl-kind">Tipo de widget</span>
+              <select id="wc-kind">
+                <option value="guess">Adivina cuántos de tu generación siguen aquí</option>
+                <option value="progress">Adivina el progreso en 30 años (llegar a los 5 años)</option>
+              </select>
+            </label>
+            <div class="wc-row-2">
+              <label class="wc-field">
+                <span id="wc-lbl-country">Lugar de nacimiento</span>
+                <select id="wc-country"></select>
+              </label>
+              <label class="wc-field">
+                <span id="wc-lbl-year">Año de nacimiento</span>
+                <input type="number" id="wc-year" min="1950" max="2025" value="1954" required />
+              </label>
+            </div>
+            <label class="wc-field">
+              <span id="wc-lbl-to">Nombre de tu conocido (opcional, máx. 24 caracteres)</span>
+              <input type="text" id="wc-to" maxlength="24" placeholder="Ej. Carlos" />
+            </label>
+            <label class="wc-field">
+              <span id="wc-lbl-msg">Saludo breve (opcional, máx. 80 caracteres)</span>
+              <input type="text" id="wc-msg" maxlength="80" placeholder="Ej. ¿Cuántos crees que siguen aquí de tu año?" />
+            </label>
+            <div class="wc-btn-row">
+              <button type="button" id="wc-preview-btn" class="btn-primary">Probar como destinatario</button>
+              <button type="button" id="wc-copy-link-btn" class="btn-secondary">Copiar enlace (#w=v1)</button>
+              <button type="button" id="wc-copy-iframe-btn" class="btn-ghost">Copiar &lt;iframe&gt;</button>
+            </div>
+            <p id="wc-status" class="subtle-note" role="status"></p>
+          </form>
+
+          <div class="wc-preview-card">
+            <span class="wa-eyebrow" id="wc-preview-eyebrow">Vista previa de la pregunta que recibirá</span>
+            <p id="wc-preview-greeting" class="wp-greeting" hidden></p>
+            <h4 id="wc-preview-question" class="wc-preview-q"></h4>
+            <p class="subtle-note" id="wc-preview-hint">El destinatario moverá un control con su estimación antes de revelar la cifra real y el botón para unirse al proyecto.</p>
+            <label class="wc-field">
+              <span class="subtle-note">Enlace generado (solo cliente):</span>
+              <input type="text" id="wc-generated-url" readonly class="wc-url-box" />
+            </label>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -372,6 +491,7 @@
     <div id="dialog-body" class="dialog-body"></div>
   </dialog>
 
+  <script src="monitor.js"></script>
   <script src="data.js"></script>
   <script src="mockup.js"></script>
 </body>
