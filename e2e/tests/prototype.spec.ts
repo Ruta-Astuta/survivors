@@ -112,6 +112,11 @@ test.describe("Seguimos aquí preview", () => {
     expect(copied).toContain("y=1950");
     expect(copied).toContain("lang=es");
 
+    // Usage-data hooks record the share interaction in the zero-PII local monitor summary.
+    const summary = await page.evaluate(() => (window as any).SURVIVORS_MONITOR.summary());
+    expect(summary.counts["share_result_opened"]).toBe(1);
+    expect(summary.counts["share_channel_clicked:copy"]).toBe(1);
+
     // Reload the copied URL in a clean state: the view is restored.
     const fresh = await context.newPage();
     await fresh.goto(copied);

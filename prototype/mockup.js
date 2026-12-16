@@ -789,6 +789,15 @@
   I18N.es.fbSurfaces.history_map = "Mapa histórico";
   I18N.pt.fbSurfaces.history_map = "Mapa histórico";
   I18N.en.fbSurfaces.history_map = "History map";
+  I18N.es.timelinePlaceholder = "Curva pre-1950 / regional pendiente de compilación validada";
+  I18N.pt.timelinePlaceholder = "Curva pré-1950 / regional pendente de compilação validada";
+  I18N.en.timelinePlaceholder = "Pre-1950 / regional curve pending validated compilation";
+  I18N.es.coveragePending = "Pendiente de validación regional/histórica";
+  I18N.pt.coveragePending = "Pendente de validação regional/histórica";
+  I18N.en.coveragePending = "Pending regional/historical validation";
+  I18N.es.compareEmptyHint = "Selecciona un país completo entre 1950 y 2025 para ver comparaciones con cifras reales calculadas.";
+  I18N.pt.compareEmptyHint = "Selecione um país completo entre 1950 e 2025 para ver comparações com números reais calculados.";
+  I18N.en.compareEmptyHint = "Select a complete country between 1950 and 2025 to see comparisons with real computed figures.";
 
   function fmt(num, lang) {
     return new Intl.NumberFormat(I18N[lang].locale, { maximumFractionDigits: 0 }).format(num);
@@ -1858,9 +1867,9 @@
       msg.setAttribute("text-anchor", "middle");
       msg.setAttribute("fill", "var(--ink-muted)");
       msg.setAttribute("font-size", "13");
-      msg.textContent = "Curva pre-1950 / regional pendiente de compilación validada";
+      msg.textContent = tr.timelinePlaceholder;
       svg.appendChild(msg);
-      document.getElementById("timeline-readout").textContent = `${state.birthYear + state.scrubAge}: entre A y B`;
+      document.getElementById("timeline-readout").textContent = `${state.birthYear + state.scrubAge}: ${tr.abRange}`;
     }
 
     document.getElementById("timeline-star-footnote").textContent = tr.starFootnote;
@@ -1889,7 +1898,7 @@
     document.getElementById("coverage-summary").textContent =
       isComputedView()
         ? tr.covSummary(pre1950Yrs, estYrs, projYrs)
-        : `Pendiente de validación regional/histórica`;
+        : tr.coveragePending;
 
     // Sourced shock pills
     const shockList = document.getElementById("shock-list");
@@ -1914,7 +1923,7 @@
     const verdict = document.getElementById("compare-verdict");
 
     if (!coh || !isComputedView()) {
-      verdict.textContent = "Selecciona un país completo entre 1950 y 2025 para ver comparaciones con cifras reales calculadas.";
+      verdict.textContent = tr.compareEmptyHint;
       animateCrowd(leftCanvas, null, null, 100, true, "", 0.56);
       animateCrowd(rightCanvas, null, null, 100, false, "", 0.56);
       return;
@@ -1983,7 +1992,7 @@
     document.getElementById("cmp-right-stat").textContent =
       rLo !== null
         ? tr.cmpStatRange(scaleVal(rLo, state.dotScale), scaleVal(rHi, state.dotScale), state.dotScale)
-        : "entre A y B";
+        : tr.abRange;
 
     animateCrowd(leftCanvas, lLo, lHi, Math.min(state.dotScale, 100), true, "", 0.56);
     animateCrowd(rightCanvas, rLo, rHi, Math.min(state.dotScale, 100), false, "", 0.56);
