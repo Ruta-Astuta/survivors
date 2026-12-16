@@ -36,7 +36,7 @@ You will **never** need proprietary tools, accounts, or machine-specific scripts
 1. Fork the repository and create a topic branch from `main` (`git checkout -b feat/short-description`).
 2. Keep pull requests focused and small.
 3. **Developer Certificate of Origin (DCO — no CLA):** Sign off your commits with `git commit -s` (adds `Signed-off-by: Your Name <you@example.com>`).
-4. Ensure tests, formatting, and docs/credits checks pass locally.
+4. Ensure tests, formatting, and docs/credits checks pass locally — run `python3 scripts/check_docs.py` (Python 3 stdlib only) when touching docs, governance, ADRs, classroom files, or credits.
 5. Open a Pull Request using `.github/PULL_REQUEST_TEMPLATE.md` and link the relevant issue.
 
 Look for issues tagged **`good first issue`** or **`help wanted`** to find well-scoped entry points.
@@ -60,6 +60,11 @@ All notable peers shown in the `21+` Shared Memory panel must pass **human sign-
 ### C. Usability Testing, Translations & Accessibility
 * Spanish (`es`), Portuguese (`pt-BR`), and English (`en`) copy must use **proportions-first difference language** (never counterfactual phrasing like *"would have survived"* and never decimals in survival counts).
 * Never put invented numeric demographic examples in docs, mockups, or UI strings — use computed pipeline outputs or letters (`entre A y B`).
+
+### D. Governance, ADRs & Classroom Kit
+* Start with [governance/EVENTS_EDITORIAL_POLICY.md](governance/EVENTS_EDITORIAL_POLICY.md) for event curation rules; architecture decisions live in [docs/adr/](docs/adr/); printable Spanish/Portuguese lesson plans live in [classroom/es/](classroom/es/) and [classroom/pt/](classroom/pt/) with [classroom/print.css](classroom/print.css).
+* Classroom files must cite stable routes (`/{lang}/{iso2}/{region?}/{birth_year}`, `?theme=projector`), avoid invented demographic numbers, and never use counterfactual wording.
+* Run `python3 scripts/check_docs.py` (and `--self-test`) before opening a PR that touches these files. ADRs `0006` and `0007` are reserved for Gate S and must not be created early.
 
 ---
 

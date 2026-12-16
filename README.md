@@ -17,6 +17,8 @@
 
 * **Technical specification (Rev 2.1):** [docs/specs/2026-12-16-survivors-design-rev2.md](docs/specs/2026-12-16-survivors-design-rev2.md)
 * **Implementation plan (Vertical-Slice):** [docs/plans/2026-12-16-survivors-implementation-plan.md](docs/plans/2026-12-16-survivors-implementation-plan.md)
+* **Classroom kit (ES/PT printable lesson plans):** [classroom/es](classroom/es) · [classroom/pt](classroom/pt) · [print stylesheet](classroom/print.css)
+* **Architecture Decision Records:** [docs/adr/](docs/adr/) · **Events editorial policy:** [governance/EVENTS_EDITORIAL_POLICY.md](governance/EVENTS_EDITORIAL_POLICY.md)
 
 ---
 
@@ -77,14 +79,17 @@ You do **not** need to be a Rust programmer to make a major impact on this proje
 ```text
 survivors/
 ├── prototype/           # Phase 0 disposable HTML/CSS/JS mockup + real UN WPP 2024 slice
+├── classroom/           # Printable ES/PT lesson plans + print.css
 ├── docs/
+│   ├── adr/             # Architecture Decision Records 0001–0005 (0006–0007 reserved for Gate S)
 │   ├── specs/           # Active design specification (Rev 2.1)
 │   ├── plans/           # Staged vertical-slice implementation plan
 │   └── reviews/         # Fresh-eyes & best-practices reviews + Spanish proposal
-├── governance/          # Governance, fiscal sponsor, data attribution, boundaries, update & release policies
+├── governance/          # Governance, fiscal sponsor, data attribution, boundaries, events editorial policy, update & release policies
 ├── data/
 │   ├── curation/        # Non-programmer CSV submission schema & human curation ledgers
 │   └── releases/        # Structured What's New feed (whats_new.json)
+├── scripts/             # Helper scripts (size check, docs hygiene gate, feedback digest, trunk bootstrap)
 └── .github/             # Issue templates, PR checklist, Dependabot config
 ```
 
@@ -103,5 +108,6 @@ Per our open-source transparency policy, the following items are intentionally m
 ## Credits & License
 
 * **Code License:** Dual-licensed under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE) at your option.
+* **Third-Party Notices:** See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dev-only tooling and design/pattern credits.
 * **Data & Research Attribution:** See [CREDITS.md](CREDITS.md) and [governance/DATA_ATTRIBUTION.md](governance/DATA_ATTRIBUTION.md).
 * **Privacy & Security:** See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
