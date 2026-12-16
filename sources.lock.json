@@ -27,6 +27,26 @@
       "bytes": 203785578,
       "sha256": "ca2977c727b77a27548673d82cf065fe10e87162a3e31af5eaa811ea507ce390",
       "license": "UN open data attribution"
+    },
+    {
+      "id": "hmd_v6_esp_zip",
+      "publisher": "Human Mortality Database (UC Berkeley & MPIDR)",
+      "vintage": "HMD v6 (ESP, 1908-2023)",
+      "url": "https://www.mortality.org/File/GetDocument/hmd.v6/zip/by_country/ESP.zip",
+      "retrieved_date": "2026-12-16",
+      "bytes": 8740497,
+      "sha256": "27f6aad72a09e7c2a56801453f51b36db80d58daa3ef3ed0650df970f4ab8b6b",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "hmd_v6_usa_zip",
+      "publisher": "Human Mortality Database (UC Berkeley & MPIDR)",
+      "vintage": "HMD v6 (USA, 1933-2024)",
+      "url": "https://www.mortality.org/File/GetDocument/hmd.v6/zip/by_country/USA.zip",
+      "retrieved_date": "2026-12-16",
+      "bytes": 7646694,
+      "sha256": "48d2689b5af36bafbbe196db4d62acabd4caf48ab99c4d36e030653a9a43379e",
+      "license": "CC BY 4.0"
     }
   ]
 }
