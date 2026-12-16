@@ -905,6 +905,52 @@
   .wp-cta-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 0.25rem; }
   .wp-join-link { color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; }
 
+  /* Contextual Feedback Bars & Dialog */
+  .fb-inline-bar {
+    margin-top: 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .fb-trigger-btn {
+    min-height: 40px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-subtle);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .fb-trigger-btn:hover { border-color: var(--alive); }
+  .footer-fb-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.35rem; }
+  .fb-form { display: grid; gap: 0.75rem; }
+  .fb-form textarea {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--surface);
+    resize: vertical;
+  }
+  .fb-json-pre {
+    margin: 0.5rem 0 0;
+    padding: 0.6rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.78rem;
+    overflow-x: auto;
+    max-height: 180px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
   /* Compact embed mode (#w=v1...&embed=1) */
   body.embed-mode .proto-banner,
   body.embed-mode .site-header,

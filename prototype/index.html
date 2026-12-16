@@ -132,6 +132,7 @@
             target="_blank"
             rel="noopener noreferrer"
           >Unirme al proyecto abierto</a>
+          <button type="button" class="fb-trigger-btn" data-feedback-surface="widget_player">Opinar sobre esta tarjeta</button>
         </div>
       </div>
     </section>
@@ -209,6 +210,10 @@
             <svg id="world-atlas" viewBox="0 0 820 380" role="img" aria-label="Mapa interactivo de los 10 países iniciales y otros países solicitables"></svg>
           </div>
           <div class="country-quick-row" id="country-quick-row" role="group" aria-label="Países disponibles"></div>
+          <div class="fb-inline-bar">
+            <span class="subtle-note">¿Fue fácil encontrar tu lugar de nacimiento?</span>
+            <button type="button" class="fb-trigger-btn" data-feedback-surface="landing_map">Opinar sobre el mapa</button>
+          </div>
         </div>
       </div>
     </section>
@@ -249,6 +254,7 @@
             <input type="text" id="subject-label-input" value="Tú" maxlength="18" class="relabel-input" />
           </label>
           <button type="button" id="open-provenance-btn" class="btn-ghost">Fuente y certeza</button>
+          <button type="button" class="fb-trigger-btn" data-feedback-surface="cohort_crowd">Opinar sobre los puntos</button>
         </div>
       </div>
 
@@ -314,6 +320,10 @@
           <!-- Sourced Shock Markers & Disclosures -->
           <div id="shock-list" class="shock-list"></div>
           <p id="disclosure-note" class="disclosure-note"></p>
+          <div class="fb-inline-bar">
+            <span class="subtle-note">¿Se entiende la curva y la franja de cobertura?</span>
+            <button type="button" class="fb-trigger-btn" data-feedback-surface="timeline_coverage">Opinar sobre la línea del tiempo</button>
+          </div>
         </div>
       </div>
     </section>
@@ -355,6 +365,10 @@
             <canvas id="cmp-canvas-right" width="420" height="220" aria-hidden="true"></canvas>
           </div>
         </div>
+        <div class="fb-inline-bar">
+          <span class="subtle-note">¿Te resultó clara esta comparación?</span>
+          <button type="button" class="fb-trigger-btn" data-feedback-surface="compare">Opinar sobre comparar</button>
+        </div>
       </div>
 
       <!-- TAB 2: Family View (#f=v1) + Static WhatsApp Preview Card Mock -->
@@ -393,6 +407,7 @@
             </div>
             <div class="wa-actions">
               <button type="button" id="copy-family-link" class="btn-primary">Copiar enlace familiar (#f=v1)</button>
+              <button type="button" class="fb-trigger-btn" data-feedback-surface="family_view">Opinar sobre vista familiar</button>
               <span id="copy-status" class="subtle-note" role="status"></span>
             </div>
           </div>
@@ -412,6 +427,10 @@
             <h4 id="lbl-deceased-peers" class="notables-subhead">Ya partieron (21+ años)</h4>
             <div id="deceased-list" class="notables-grid"></div>
           </div>
+        </div>
+        <div class="fb-inline-bar">
+          <span class="subtle-note">¿Cómo se siente el tono de esta sección de memoria?</span>
+          <button type="button" class="fb-trigger-btn" data-feedback-surface="notables">Opinar sobre memoria compartida</button>
         </div>
       </div>
 
@@ -452,6 +471,7 @@
               <button type="button" id="wc-preview-btn" class="btn-primary">Probar como destinatario</button>
               <button type="button" id="wc-copy-link-btn" class="btn-secondary">Copiar enlace (#w=v1)</button>
               <button type="button" id="wc-copy-iframe-btn" class="btn-ghost">Copiar &lt;iframe&gt;</button>
+              <button type="button" class="fb-trigger-btn" data-feedback-surface="widget_creator">Opinar sobre el creador</button>
             </div>
             <p id="wc-status" class="subtle-note" role="status"></p>
           </form>
@@ -479,6 +499,10 @@
       <p class="footer-credits">
         Datos: UN World Population Prospects 2024 (Naciones Unidas) · Prototipo local Fase 0 sin rastreadores ni envíos externos.
       </p>
+      <div class="footer-fb-row">
+        <button type="button" class="btn-secondary" data-feedback-surface="general">Enviar comentario general del prototipo</button>
+        <button type="button" id="download-session-fb-btn" class="btn-ghost" hidden>Descargar notas de sesión (.jsonl)</button>
+      </div>
     </div>
   </footer>
 
@@ -489,6 +513,66 @@
       <button type="button" id="close-dialog-btn" class="btn-secondary">Cerrar</button>
     </div>
     <div id="dialog-body" class="dialog-body"></div>
+  </dialog>
+
+  <!-- Unified Structured Feedback Dialog (Zero Backend, LLM-Reviewable JSON) -->
+  <dialog id="feedback-dialog" class="info-dialog" aria-labelledby="fb-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <h2 id="fb-dialog-title">Tu opinión mejora este prototipo</h2>
+        <span id="fb-surface-badge" class="edition-badge">Sección: general</span>
+      </div>
+      <button type="button" id="close-fb-btn" class="btn-secondary">Cerrar</button>
+    </div>
+    <form id="fb-form" class="fb-form">
+      <div class="wc-row-2">
+        <label class="wc-field">
+          <span>Perfil / edad (opcional)</span>
+          <select id="fb-role">
+            <option value="unspecified">Prefiero no decir</option>
+            <option value="adult_60_plus">Adulto 60+</option>
+            <option value="adult_40_59">Adulto 40–59</option>
+            <option value="under_40">Menor de 40</option>
+            <option value="teacher">Docente</option>
+            <option value="demographer">Demógrafo / investigador</option>
+            <option value="developer">Desarrollador / diseño</option>
+          </select>
+        </label>
+        <label class="wc-field">
+          <span>¿Cómo te pareció esta sección?</span>
+          <select id="fb-signal">
+            <option value="clear_useful">Muy claro / útil</option>
+            <option value="moving_curious">Me emocionó / generó curiosidad</option>
+            <option value="confusing">Confuso / difícil de leer</option>
+            <option value="uncomfortable_tone">Incómodo / tono sensible</option>
+            <option value="bug_or_data">Error técnico o de datos</option>
+            <option value="idea">Idea nueva</option>
+          </select>
+        </label>
+      </div>
+      <label class="wc-field">
+        <span>¿Qué escala de puntos prefieres?</span>
+        <select id="fb-dots-pref">
+          <option value="no_preference">Sin preferencia todavía</option>
+          <option value="1000">1.000 puntos</option>
+          <option value="100">100 puntos</option>
+        </select>
+      </label>
+      <label class="wc-field">
+        <span>Comentario (español, portugués o inglés)</span>
+        <textarea id="fb-comment" rows="3" maxlength="1000" placeholder="Cuéntanos qué te llamó la atención, qué te confundió o qué cambiarías…" required></textarea>
+      </label>
+      <details class="a11y-table-details">
+        <summary>Ver el paquete JSON exacto (cero datos personales, listo para revisión)</summary>
+        <pre id="fb-json-preview" class="fb-json-pre"></pre>
+      </details>
+      <div class="wc-btn-row">
+        <button type="button" id="fb-github-btn" class="btn-primary">Enviar en GitHub (pre-llenado)</button>
+        <button type="button" id="fb-copy-btn" class="btn-secondary">Copiar JSON (WhatsApp/correo)</button>
+        <button type="button" id="fb-save-local-btn" class="btn-ghost">Guardar y descargar .jsonl</button>
+      </div>
+      <p id="fb-status" class="subtle-note" role="status"></p>
+    </form>
   </dialog>
 
   <script src="monitor.js"></script>

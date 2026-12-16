@@ -1681,6 +1681,144 @@
       renderAll();
     });
 
+    // Multi-surface Structured Feedback Dialog (Zero Backend, LLM-Reviewable JSON)
+    const fbDialog = document.getElementById("feedback-dialog");
+    const SURFACE_LABELS = {
+      landing_map: "Mapa y buscador de lugar",
+      cohort_crowd: "Multitud de puntos y rango",
+      timeline_coverage: "Línea del tiempo y cobertura",
+      compare: "Comparar generaciones",
+      family_view: "Vista familiar (#f=v1)",
+      notables: "Memoria compartida (21+)",
+      widget_creator: "Creador de widgets (#w=v1)",
+      widget_player: "Tarjeta interactiva (adivina)",
+      general: "Comentario general",
+    };
+    let activeFbSurface = "general";
+    const sessionFeedbackLog = [];
+
+    const buildFeedbackPayload = () => {
+      const mon = window.SURVIVORS_MONITOR ? window.SURVIVORS_MONITOR.summary() : { totalEvents: 0, counts: {} };
+      return {
+        schema: "survivors_feedback_v1",
+        timestamp_utc: new Date().toISOString().slice(0, 19) + "Z",
+        surface: activeFbSurface,
+        role: document.getElementById("fb-role").value,
+        signal: document.getElementById("fb-signal").value,
+        dots_pref: document.getElementById("fb-dots-pref").value,
+        comment: document.getElementById("fb-comment").value.trim().slice(0, 1000),
+        context: {
+          lang: state.lang,
+          theme: state.theme,
+          dot_scale: state.dotScale,
+          country: state.country,
+          voice_variant: state.voice,
+          iqr_enabled: state.showIqr,
+          viewport_bucket: window.innerWidth < 600 ? "mobile" : window.innerWidth < 1024 ? "tablet" : "desktop",
+          brand_tested: document.getElementById("brand-title").textContent,
+        },
+        session_events: mon.counts,
+      };
+    };
+
+    const refreshFbPreview = () => {
+      document.getElementById("fb-json-preview").textContent = JSON.stringify(buildFeedbackPayload(), null, 2);
+    };
+
+    document.querySelectorAll("[data-feedback-surface]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFbSurface = btn.dataset.feedbackSurface || "general";
+        document.getElementById("fb-surface-badge").textContent =
+          `Sección: ${SURFACE_LABELS[activeFbSurface] || activeFbSurface}`;
+        document.getElementById("fb-status").textContent = "";
+        refreshFbPreview();
+        fbDialog.showModal();
+      });
+    });
+
+    for (const id of ["fb-role", "fb-signal", "fb-dots-pref", "fb-comment"]) {
+      document.getElementById(id).addEventListener("input", refreshFbPreview);
+      document.getElementById(id).addEventListener("change", refreshFbPreview);
+    }
+
+    document.getElementById("close-fb-btn").addEventListener("click", () => fbDialog.close());
+
+    const downloadJsonl = (records) => {
+      const content = records.map((r) => JSON.stringify(r)).join("\n") + "\n";
+      const blob = new Blob([content], { type: "application/x-ndjson;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `survivors-feedback-${new Date().toISOString().slice(0, 10)}.jsonl`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("fb-github-btn").addEventListener("click", () => {
+      const payload = buildFeedbackPayload();
+      if (!payload.comment) {
+        document.getElementById("fb-status").textContent = "Por favor escribe un breve comentario antes de enviar.";
+        return;
+      }
+      sessionFeedbackLog.push(payload);
+      document.getElementById("download-session-fb-btn").hidden = false;
+      const title = `[Feedback][${payload.surface}] ${payload.signal} (${payload.role})`;
+      const body = [
+        `### Comentario (${payload.context.lang})`,
+        payload.comment,
+        "",
+        "### Structured Feedback JSON (for `scripts/review_feedback.py`)",
+        "```json",
+        JSON.stringify(payload, null, 2),
+        "```",
+      ].join("\n");
+      const url =
+        "https://github.com/Ruta-Astuta/survivors/issues/new?" +
+        new URLSearchParams({
+          labels: "usability,phase-0,feedback",
+          title,
+          body,
+        }).toString();
+      window.open(url, "_blank", "noopener,noreferrer");
+      document.getElementById("fb-status").textContent = "Se abrió GitHub con el reporte pre-llenado.";
+    });
+
+    document.getElementById("fb-copy-btn").addEventListener("click", () => {
+      const payload = buildFeedbackPayload();
+      if (!payload.comment) {
+        document.getElementById("fb-status").textContent = "Por favor escribe un breve comentario antes de copiar.";
+        return;
+      }
+      sessionFeedbackLog.push(payload);
+      document.getElementById("download-session-fb-btn").hidden = false;
+      const text = JSON.stringify(payload, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      document.getElementById("fb-status").textContent = "JSON copiado. Puedes pegarlo en WhatsApp o correo para revisión.";
+    });
+
+    document.getElementById("fb-save-local-btn").addEventListener("click", () => {
+      const payload = buildFeedbackPayload();
+      if (!payload.comment) {
+        document.getElementById("fb-status").textContent = "Por favor escribe un breve comentario antes de guardar.";
+        return;
+      }
+      sessionFeedbackLog.push(payload);
+      document.getElementById("download-session-fb-btn").hidden = false;
+      downloadJsonl(sessionFeedbackLog);
+      document.getElementById("fb-comment").value = "";
+      refreshFbPreview();
+      document.getElementById("fb-status").textContent =
+        `Guardado (${sessionFeedbackLog.length} nota(s) en esta sesión) y descargado en .jsonl.`;
+    });
+
+    document.getElementById("download-session-fb-btn").addEventListener("click", () => {
+      if (sessionFeedbackLog.length > 0) downloadJsonl(sessionFeedbackLog);
+    });
+
     window.addEventListener("resize", () => renderAll());
   }
 

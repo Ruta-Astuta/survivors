@@ -10,8 +10,8 @@
 
 **Assumptions:**
 * Assumes Phase 0 usability testing (8–10 people, half 60+, plus 5 teachers) completes and passes go/no-go before Wave 0b Rust build starts — will NOT lock final branding or dot defaults before Phase 0 findings.
-* Assumes Cloudflare Pages is the deployment target (`_headers`, `_redirects`, PR previews, Brotli) — will NOT work on GitHub Pages without losing custom security/cache headers and locale redirects.
-* Assumes third-party privacy-friendly measurement/form endpoints (Spec D3 Option B) are configured via build-time environment variables and enumerated in `PRIVACY.md` — degrades to pre-filled GitHub issue templates when unset.
+* Assumes Cloudflare Pages / Workers Static Assets (`_headers`, `_redirects`, PR previews, Edge Traffic Analytics, R2 for pre-rendered PNG share cards) is the `$0/mo` deployment target — will NOT work on GitHub Pages for production without losing custom security headers, `no-transform`, and R2-backed dynamic OG HTML.
+* Assumes strictly zero third-party network requests on normal page load (Cloudflare Web Analytics `beacon.min.js` stays disabled; feedback opens external pre-filled GitHub Issue / Copy JSON / Download JSON strictly on explicit user click).
 
 ---
 
@@ -113,7 +113,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
   5. Notables rail: hidden `< 21` with calm 1-line explanation; at `21+` shows living + deceased peers with medallions, Wikipedia link, non-functional Report button, zero cause of death.
   6. Modes: Paper Light default, dark toggle, Projector Mode, 390 px mobile layout, `prefers-reduced-motion`.
   7. `?variants=1` A/B toggle: third-person vs. first-person plural copy, name candidates, and D11 optional IQR lifespan span visibility.
-  8. **Early Monitoring Hook & Guess-Widget Preview (Phase 0 extension):** Add a fail-silent, cookieless event hook (`SURVIVORS_MONITOR`, active only when a configured GoatCounter/Plausible/Cloudflare endpoint is set, zero PII) plus a clickable Phase 0 **Guess-Before-Reveal Widget Creator** tab so early testers can try sending a cohort-survival guess link to an acquaintance right away.
+  8. **Contextual Feedback Across Surfaces & LLM Review Pipeline (Phase 0 live):** Embed contextual feedback triggers on Landing/Map, Cohort Crowd, Timeline/Coverage, Compare, Family View, Notables, and Widget Creator/Player feeding a unified `<dialog>` that emits structured zero-PII JSON (pre-filled GitHub Issue URL, Copy JSON, Download JSON), paired with `scripts/review_feedback.py` to compile GitHub issues + local feedback drops into an LLM-ready review digest (`docs/reviews/feedback_digest.md`).
 - [ ] **Step 3: Visually inspect `prototype/` at `375px` and `1440px` + Projector Mode**
   Serve via `python3 -m http.server -d prototype 8080`, inspect rendered screenshots across desktop, mobile, dark, and projector modes, fix any spacing/contrast/overflow issues, then stop the server.
 - [ ] **Step 4: Run usability sessions (8–10 people, half 60+) & 5-teacher preview** *(Human gate)*
@@ -141,8 +141,8 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 - [ ] **Step 1: Initialize git repo, pinned stable + `wasm32-unknown-unknown` toolchain, and 3-crate workspace**
   Configure root `Cargo.toml` (`edition = "2024"`, `unsafe_code = "forbid"`, `unwrap_used = "deny"`, `expect_used = "deny"`, `todo = "deny"`, `unimplemented = "deny"`), commit `Cargo.lock`, add `deny.toml` (restricting `survivors-core` & `survivors-web` while allowing `clap` & `ureq` in native `survivors-data`).
-- [ ] **Step 2: Add CI, Cloudflare Pages deploy preview, Dependabot, issue/PR templates, `.env.example`, and `scripts/check_size.sh`**
-  Configure `_headers` (strict CSP including explicit `PRIVACY.md` analytics endpoint allowlist, `Referrer-Policy: no-referrer-when-downgrade`, `frame-ancestors 'none'` on root app and `frame-ancestors *` scoped strictly to `/w/*` widget embed routes, immutable cache on hashed assets) and `_redirects` (`/` locale redirect + pre-rendered SPA boot).
+- [ ] **Step 2: Add CI, Cloudflare Pages / Workers Static Assets deploy preview, Dependabot, issue/PR templates, `.env.example`, and `scripts/check_size.sh`**
+  Configure `_headers` (`default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Permissions-Policy`, `Cache-Control: public, max-age=300, must-revalidate, no-transform` on `/*.html`, immutable 1-year cache on `/assets/*` & `/packs/*`, plus a scoped `/w/*` override permitting `frame-ancestors *` without `X-Frame-Options: DENY` for `<iframe>` embeds). Keep Cloudflare Web Analytics **disabled** (use Cloudflare Edge Traffic Analytics only). Measure Brotli wire size on the **`trunk build --release` `dist/*_bg.wasm`** output (not raw un-optimized `target/` `.wasm`) in `scripts/check_size.sh` (`<= 300 KB`).
 - [ ] **Step 3: Verify full clean CI check locally**
   Run: `cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo nextest run --workspace && cargo deny check`
   Expected: PASS (exit 0).
@@ -275,7 +275,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 **Interfaces:**
 - Consumes: `survivors_core::{types, lexis, vintage}`, `survivors_data::{sources, validate}`
-- Produces: Validated Admin-1 packs (withholding any failing region per D4 `<= 3.0 pp` & `>= 3` decade bar), `BoundaryHarmonizationNote` (`a3gtd_v1`), `BoundaryWorldview` (Natural Earth v5+ Falklands/Malvinas policy), `verify-pack` CLI (`< 5s`), non-programmer CSV+YAML ingest, pre-rendered static HTML routes (`/{lang}/{iso2}/{region?}/{birth_year}/index.html`), and `resvg` `1200×630` OG + `1080×1920` WhatsApp Status PNGs (with CI/edge budget + per-country generic fallback).
+- Produces: Validated Admin-1 packs (withholding any failing region per D4 `<= 3.0 pp` & `>= 3` decade bar), `BoundaryHarmonizationNote` (`a3gtd_v1`), `BoundaryWorldview` (Natural Earth v5+ Falklands/Malvinas policy), `verify-pack` CLI (`< 5s`), non-programmer CSV+YAML ingest, and **Zero-Cost Split Share Cards (`$0/mo`)**: pre-rendered `1200×630` OG & `1080×1920` WhatsApp Status PNGs via `resvg` uploaded to **Cloudflare R2** (avoiding the 20,000-file Pages Free cap; routed same-origin `/cards/*`) + thin Cloudflare Worker (`~1–2 ms` CPU, inside Workers Free `10 ms` limit) returning dynamic OG HTML for share & `/w/*` teaser routes.
 
 **Security flag:** `security` *(HTML/SVG escaping on pre-rendered cards, untrusted contributor CSV/YAML path & schema validation)*
 
@@ -367,7 +367,8 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 
 - [ ] **Step 1: Write failing `release_gate.rs` test**
   Verify CSV dataset schema (`country,region,birth_year,sex,age,s_low,s_mid,s_high,cell_source`), `CITATION.cff` validity, `sources.lock.json` SHA-256 integrity, zero unvalidated Admin-1 leakage, and Brotli wire size check (`scripts/check_size.sh`).
-- [ ] **Step 2: Implement `dataset_export.rs` & run release build**
+- [ ] **Step 2: Implement `dataset_export.rs`, Zenodo Reserve-DOI embedding, and 3-URL uptime monitor config**
+  Use Zenodo's **Reserve DOI** before compiling the release pack so the permanent versioned DOI embeds inside `manifest.json` and the app citation footer; deposit frozen packs + `sources.lock.json` + curation ledger via Zenodo REST API. Configure one free external uptime monitor checking `/`, one deep cohort route, and one `/packs/*` URL every 5 minutes (no `/healthz` endpoint needed).
 - [ ] **Step 3: Measure user-facing web budgets (`LCP`, initial compressed KB, `CLS`, `INP`) and run browser smoke check**
   Check desktop (`1440×900`), mobile (`390×844`), Projector Mode, Paper Light/Dark, `prefers-reduced-motion`, shared path-route receiver view, and `#f=v1` Family View reload (confirming zero third-party network requests on core views). If initial compressed transfer `> 150 KB`, open an ADR to enable binary pack encoding; otherwise keep JSON.
 - [ ] **Step 4: Drill 5-line Cloudflare Pages rollback & complete `governance/OPEN_SOURCE_RELEASE_CHECKLIST.md`**

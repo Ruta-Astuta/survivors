@@ -1,23 +1,20 @@
-# Privacy Policy & Network Endpoint Allowlist
+# Privacy Policy & Zero-Third-Party Network Guarantee
 
 **Last updated:** 2026-12-16  
-**Status:** Draft policy aligned with Design Spec Rev 2.1 (D3 Option B & D7)
+**Status:** Active policy aligned with Design Spec Rev 2.1 (Zero-Backend Cloudflare Plan)
 
 ## Core Promises
 
-1. **No user accounts, no passwords, no ads, and no tracking cookies.**
-2. **Zero third-party requests on core demographic views:** All stylesheets, scripts, WebAssembly binaries, fonts, and compiled demographic packs are self-hosted on our static host (Cloudflare Pages) behind strict `Content-Security-Policy` and `Referrer-Policy` headers.
-3. **No personal demographic queries stored:** Selecting an age, country, or region runs locally in your browser.
-4. **Family View (`#f=v1&…`) & Personalized Widgets (`#w=v1&…`):** Family timelines and personalized widget recipient labels/greetings are encoded strictly inside the URL hash fragment (`#…`), which browsers never transmit to web servers. **Important clarity:** A `#fragment` link is *not encrypted* — anyone you share the link with can read the labels, birth years, and short greeting inside it. Fragment payloads are plain-text sanitized (zero HTML/URLs) and strictly length-capped.
+1. **Zero third-party network requests during normal page loads:** All HTML, CSS, JS/WASM, self-hosted fonts, compiled demographic packs, and R2-backed share images (`/cards/*`) are served strictly same-origin behind `Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'` (with `frame-ancestors *` scoped solely to `/w/*` widget embed routes) and `Referrer-Policy: no-referrer`.
+2. **No client-side analytics beacons or cookies:** Standard Cloudflare Web Analytics (`beacon.min.js`) is explicitly **disabled**, and `/*.html` includes `Cache-Control: no-transform` so edge proxies never inject scripts into responses.
+3. **Edge-Only Aggregate Traffic Metrics:** Traffic volume, top paths, countries, referrers, and HTTP status codes come exclusively from **Cloudflare Edge / Zone Traffic Analytics** (server-side proxy log aggregates, `$0/mo`, zero browser beacons, zero cookies).
+4. **Local-Only Session Context & Explicit-Click Feedback:** In-browser `monitor.js` records strictly coarse, non-identifying UI interaction counters (`view_loaded`, `country_selected:<ISO2>`, `dot_scale_selected:<100|1000>`, `tab_opened:*`, `widget_created:*`, `widget_guess_submitted:<under|within|over>`, etc.) **in local tab memory only** — making **zero** network requests. That coarse summary is included *only* if a visitor explicitly opens the Feedback dialog and chooses to submit via GitHub Issue, Copy JSON, or Download JSON.
+5. **Family View (`#f=v1&…`) & Personalized Widgets (`#w=v1&…`):** Family timelines and personalized widget recipient labels/greetings live strictly inside the URL hash fragment (`#…`), which browsers never transmit to web servers. **Important clarity:** A `#fragment` link is *not encrypted* — anyone holding the link can read the labels and short greeting inside it. Fragment payloads are plain-text sanitized (zero HTML/URLs) and strictly length-capped.
 
-## Allowed External Endpoints & Early Product Monitoring Allowlist
+## Network Endpoint Table
 
-Because the site has no custom backend, optional early product monitoring and community forms (unsupported-country notification opt-in, notable-peer report/removal requests, and optional 2-question anonymous end-of-visit feedback) may connect **only** to named, privacy-respecting third-party processors configured at build time and listed below:
-
-| Purpose | Configured Processor | Data Sent | Retention / Notes |
+| Purpose | Destination | When Triggered | Data Sent |
 | :--- | :--- | :--- | :--- |
-| **Core demographic app & fonts** | Self-hosted static origin only | None | Zero third-party requests |
-| **Early cookieless product monitoring** | `TODO — confirm before launch` (candidate: GoatCounter / Plausible / Cloudflare Web Analytics configured via `SURVIVORS_ANALYTICS_TOKEN`) | **Strictly coarse, type-safe UI event names only:** `view_loaded`, `country_selected:<iso2>`, `dot_scale_selected:<100\|1000>`, `timeline_scrubbed`, `tab_opened:<compare\|family\|notables>`, `theme_changed`, `lang_changed`, `widget_created:<kind>`, `widget_guess_submitted:<under\|within\|over>`, `widget_join_cta_clicked`, `unsupported_country_clicked:<iso2>`. **NEVER** sends birth year, Admin-1 + rare cohort combos, recipient names, greetings, `#fragments`, cookies, or stored IPs. | Monthly aggregate learning summary published openly |
-| **Country requests, notable reports & micro-feedback** | `TODO — confirm before launch` (candidate: named GDPR-compliant form processor; falls back to GitHub issue templates when unconfigured) | Only fields explicitly submitted by the user (optional email strictly single-purpose for country launch notice, one-click unsubscribe) | Deleted on request or after country launch notice is sent |
-
-Any change to this allowlist requires a pull request updating both `PRIVACY.md` and the `_headers` `Content-Security-Policy` directive.
+| **Core demographic app, fonts, packs, `/cards/*`** | Same origin only (`'self'`) | Normal browsing | Standard HTTP GET only; zero cookies, zero tracking headers |
+| **Traffic monitoring** | Cloudflare Edge proxy logs (dashboard only) | Normal browsing | Aggregate edge counts (status, path, country, referrer); zero browser JS |
+| **Feedback, country requests & notable reports** | External link (`github.com/Ruta-Astuta/survivors/issues/new`) or local Copy/Download JSON | **Only on explicit user click** | Only the structured JSON & comment explicitly reviewed and submitted by the user |
