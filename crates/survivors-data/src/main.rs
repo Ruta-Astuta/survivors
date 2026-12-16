@@ -6,13 +6,14 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use survivors_core::vintage::DatasetVintage;
+use survivors_data::hmd_run::{check_hmd_country, load_wpp_qx, parse_hmd_lexis_pair};
 use survivors_data::ingest_real::{
     CountrySpec, build_country_pack_from_wpp_files, parse_sources_lock, write_country_pack_atomic,
 };
 
 fn usage() {
     eprintln!(
-        "Usage:\n  survivors-data build-co-pack <wpp_csv_or_gz> <out_json>\n  survivors-data verify-lock <sources.lock.json>"
+        "Usage:\n  survivors-data build-co-pack <wpp_csv_or_gz> <out_json>\n  survivors-data verify-lock <sources.lock.json>\n  survivors-data hmd-cohort-check <iso2> <deaths_lexis.txt> <exposures_lexis.txt> <sources.lock.json> <wpp_csv_or_gz>..."
     );
 }
 
@@ -80,6 +81,34 @@ fn main() -> ExitCode {
                 }
                 Err(e) => {
                     eprintln!("invalid sources.lock.json: {e}");
+                    ExitCode::FAILURE
+                }
+            }
+        }
+        Some("hmd-cohort-check") => {
+            if args.len() < 7 {
+                usage();
+                return ExitCode::from(2);
+            }
+            let iso2 = &args[2];
+            let run = || -> Result<String, survivors_data::ingest_real::DataError> {
+                let deaths = std::fs::read_to_string(&args[3])?;
+                let exposures = std::fs::read_to_string(&args[4])?;
+                let lock = parse_sources_lock(&PathBuf::from(&args[5]))?;
+                let observations = parse_hmd_lexis_pair(&deaths, &exposures)?;
+                let wpp_files: Vec<PathBuf> = args[6..].iter().map(PathBuf::from).collect();
+                let qx_map = load_wpp_qx(iso2, &wpp_files, &lock.vintage)?;
+                let report = check_hmd_country(iso2, &observations, &qx_map, &lock.vintage)?;
+                serde_json::to_string_pretty(&report)
+                    .map_err(survivors_data::ingest_real::DataError::from)
+            };
+            match run() {
+                Ok(json) => {
+                    println!("{json}");
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("hmd-cohort-check failed: {e}");
                     ExitCode::FAILURE
                 }
             }

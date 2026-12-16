@@ -6,7 +6,7 @@ use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Read, Write};
 use std::path::{Path, PathBuf};
 
-use flate2::read::GzDecoder;
+use flate2::read::MultiGzDecoder;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
@@ -17,7 +17,7 @@ use survivors_core::types::{
 };
 use survivors_core::vintage::DatasetVintage;
 
-const UN_WPP_START_YEAR: u16 = 1950;
+pub(crate) const UN_WPP_START_YEAR: u16 = 1950;
 const CO_BACKCAST_MIN_YEAR: u16 = 1935;
 const CO_PRE1950_E0_ANCHORS: [(u16, f64); 3] = [(1935, 36.2), (1938, 37.5), (1944, 42.5)];
 
@@ -86,6 +86,10 @@ pub enum DataError {
         age: u16,
         calendar_year: u16,
     },
+    InvalidHmdLexisRow {
+        line: usize,
+    },
+    MismatchedHmdLexisCells,
 }
 
 impl fmt::Display for DataError {
@@ -122,6 +126,12 @@ impl fmt::Display for DataError {
                 f,
                 "invalid HMD Lexis-triangle deaths/exposure for age={age} year={calendar_year}"
             ),
+            Self::InvalidHmdLexisRow { line } => {
+                write!(f, "invalid HMD Lexis-triangle file row at line {line}")
+            }
+            Self::MismatchedHmdLexisCells => {
+                write!(f, "HMD deaths and exposures Lexis triangles do not match")
+            }
         }
     }
 }
@@ -231,7 +241,7 @@ fn split_csv_row(line: &str) -> Vec<String> {
     cols
 }
 
-fn read_wpp_qx_into(
+pub(crate) fn read_wpp_qx_into(
     path: &Path,
     target_iso2: &str,
     vintage: &DatasetVintage,
@@ -244,7 +254,7 @@ fn read_wpp_qx_into(
         .is_some_and(|e| e.eq_ignore_ascii_case("gz"));
 
     let reader: Box<dyn BufRead> = if is_gz {
-        Box::new(BufReader::new(GzDecoder::new(file)))
+        Box::new(BufReader::new(MultiGzDecoder::new(file)))
     } else {
         Box::new(BufReader::new(file))
     };
