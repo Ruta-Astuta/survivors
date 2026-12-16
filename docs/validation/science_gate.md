@@ -316,10 +316,28 @@ Residuals `S_WPP - S_HMD` in percentage points by signed-off age band × era (er
 | 5-14 | 2000+ | 145 | +0.004 | 0.049 | +0.010 | 0.053 |
 | 15-44 | 2000+ | 45 | -0.007 | 0.039 | -0.003 | 0.031 |
 
-Mechanism in the failing Spanish cohorts: for the 1950 cohort, HMD cohort-specific `q_c(0) = 0.08143` (triangle sum) vs UN WPP period `q(1950, 0) = 0.07451`, giving a `single_year` residual of `+0.692 pp` at age 1; `adjacent_average` of the 1950/1951 period rates (`≈0.0736`) is even lower, so the 1950 cohort reaches `+0.905 pp` by age 38. For the 1951 cohort `single_year` max is `0.783 pp` at age 9 while `adjacent_average` stays within `0.113 pp`.
+Mechanism in the failing Spanish cohorts: for the 1950 cohort, HMD cohort-specific `q_c(0) = 0.08143` (triangle sum) vs UN WPP period `q(1950, 0) = 0.07451`, giving a `single_year` residual of `+0.692 pp` at age 1; `adjacent_average` of the 1950/1951 period rates (`≈0.0736`) is even lower, so the 1950 cohort reaches `+0.905 pp` by age 38. For the 1951 cohort `single_year` max is `0.783 pp` at age 9 while `adjacent_average` stays within `0.113 pp`. A post-no-go diagnostic (§8.6) shows this is driven by period-vs-cohort differences, not by UN WPP data quality: HMD's own published period rate `q(1950, 0) = 0.07466` agrees closely with WPP, and driving the same diagonal variants with HMD's period rates reproduces the Spanish failures.
 
 ### 8.5 Decision
 
 - **Pre-registered no-go rule triggered:** ESP misses `<= 0.5 pp` under both diagonal variants. Gate S is **not passed**; the bar was **not** widened and no cohorts were dropped.
 - **Measured per-country comparison recorded in ADR 0006:** USA's only qualifying variant is `adjacent_average` (74/74; max 0.477 pp) while `single_year` fails (0.521 pp); ESP has no qualifying variant. No variant is adopted into production code; production keeps `single_year` until a demographer-approved revision is re-run against the same pinned files.
 - **Remaining:** method revision + demographer review before Task 2 breadth; empirical band calibration was **not** performed (optional residual-quantile prototype skipped because results are not green) and bands remain explicitly provisional; ADR 0007 remains open/unmeasured; splices/pre-1950 anchors remain as listed in §4.
+
+
+### 8.6 Post-no-go diagnostic (2026-12-17, same pinned files — not a gate re-run)
+
+**Purpose.** Separate the effect of the period→cohort diagonal approximation from WPP-vs-HMD data disagreement before choosing a method revision. This diagnostic changes neither the pre-registered `<= 0.5 pp` bar nor the gate decision.
+
+**Inputs.** The user-supplied zips `/Users/macbookpro/Downloads/ESP.zip` and `USA.zip` matched the pinned SHA-256 values exactly (`27f6aad7…`, `48d2689b…`) and were extracted under gitignored `data/raw/hmd/`; raw WPP files are the same pinned downloads used in §8.2. For each country the same HMD Lexis cohort reference (signed-off identity, `a_x = 0.5`, same span) was compared against both diagonal variants driven by HMD's **own** published period `qx` from `STATS/bltper_1x1.txt` (the HMD period life table, which uses age-specific infant `a_x ≈ 0.31`, not uniform 0.5). As a cross-check, period `q(t,x) = D(t,x) / (E(t,x) + 0.5·D(t,x))` computed from the same Lexis triangles gives the same failing Spanish cohorts (single 1950/1951, adjacent 1950).
+
+| Driver (period qx) | Country | `single_year` | `adjacent_average` |
+| :--- | :--- | :--- | :--- |
+| HMD published `bltper_1x1` | ESP | **FAIL** 71/73; max **0.797 pp** (1951 cohort @ age 9; 1950 cohort 0.677 pp @ age 1) | **FAIL** 72/73; max **0.892 pp** (1950 cohort @ age 38) |
+| HMD published `bltper_1x1` | USA | **PASS** 74/74; max **0.315 pp** (1951 cohort @ age 70) | **PASS** 74/74; max **0.207 pp** (1958 cohort @ age 62) |
+| UN WPP 2024 (gate run, §8.4) | ESP | **FAIL** 71/73; max 0.783 pp | **FAIL** 72/73; max 0.905 pp |
+| UN WPP 2024 (gate run, §8.4) | USA | **FAIL** 73/74; max 0.521 pp | **PASS** 74/74; max 0.477 pp |
+
+**Period-rate agreement (ESP, failing cohorts).** UN WPP and HMD period rates are nearly identical at the failing ages: `q(1950, 0)`: WPP `0.07451`, HMD `bltper` `0.07466`; `q(1950, 1)`: `0.01353` vs `0.01354`; `q(1950, 9)`: `0.00130` vs `0.00130`; `q(1951, 0)`: `0.07239` vs `0.07255`; `q(1951, 9)`: `0.00137` vs `0.00137`. The HMD cohort-specific infant probability `q_c(0) = 0.08143` (1950 cohort) / `0.06661` (1951 cohort) differs materially from every period value, so a diagonal built from period rates (HMD's or WPP's) cannot meet the pre-registered bar for those two Spanish cohorts. The USA difference is smaller and mixed: HMD period rates pass both variants, while WPP adds enough disagreement to push only `single_year` above 0.5 pp (0.521 pp).
+
+**Implication for method revision.** For ESP the bottleneck is the period→cohort translation / cohort-specific early-life mortality (or the comparison rule/reference), not WPP source accuracy; for USA it is a mix of diagonal choice and WPP-vs-HMD period disagreement. A revised method must be pre-registered with the demographer before re-running against the same pinned files; no variant is adopted by this diagnostic.
