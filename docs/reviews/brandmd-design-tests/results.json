@@ -1,0 +1,87 @@
+{
+  "stripe": {
+    "errors": [],
+    "seriousCriticalViolations": [],
+    "totalViolations": 0,
+    "guardsApplied": {
+      "surfaceFallback": false,
+      "mutedAdjusted": false
+    },
+    "tokens": {
+      "bg": "#ffffff",
+      "ink": "#000000",
+      "primary": "#533afd",
+      "secondary": "#7f7dfc",
+      "radius": "6px",
+      "font": "sohne-var"
+    }
+  },
+  "vercel": {
+    "errors": [],
+    "seriousCriticalViolations": [],
+    "totalViolations": 0,
+    "guardsApplied": {
+      "surfaceFallback": false,
+      "mutedAdjusted": false
+    },
+    "tokens": {
+      "bg": "#fafafa",
+      "ink": "#171717",
+      "primary": "#171717",
+      "secondary": "#0072f5",
+      "radius": "8px",
+      "font": "GeistSans"
+    }
+  },
+  "notion": {
+    "errors": [],
+    "seriousCriticalViolations": [],
+    "totalViolations": 0,
+    "guardsApplied": {
+      "surfaceFallback": false,
+      "mutedAdjusted": true
+    },
+    "tokens": {
+      "bg": "#ffffff",
+      "ink": "#000000e5",
+      "primary": "#0075de",
+      "secondary": "#097fe8",
+      "radius": "12px",
+      "font": "NotionInter"
+    }
+  },
+  "claude": {
+    "errors": [],
+    "seriousCriticalViolations": [],
+    "totalViolations": 0,
+    "guardsApplied": {
+      "surfaceFallback": true,
+      "mutedAdjusted": false
+    },
+    "tokens": {
+      "bg": "#faf9f5",
+      "ink": "#141413",
+      "primary": "#141413",
+      "secondary": "#c6613f",
+      "radius": "9.5px",
+      "font": "anthropicSerif"
+    }
+  },
+  "linear": {
+    "errors": [],
+    "seriousCriticalViolations": [],
+    "totalViolations": 0,
+    "guardsApplied": {
+      "surfaceFallback": false,
+      "mutedAdjusted": false
+    },
+    "tokens": {
+      "bg": "#08090a",
+      "ink": "#f7f8f8",
+      "primary": "#e5e5e6",
+      "secondary": "#f79ce0",
+      "radius": "8px",
+      "font": "Inter"
+    }
+  }
+}
