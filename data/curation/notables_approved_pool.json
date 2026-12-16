@@ -1,0 +1,322 @@
+[
+  {
+    "qid": "Q10390",
+    "name": "John McCain",
+    "iso2": [
+      85,
+      83
+    ],
+    "admin1_id": "Cativá",
+    "birth_year": 1936,
+    "death_year": 2018,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/John_McCain",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q117023",
+    "name": "Alicia Sánchez-Camacho",
+    "iso2": [
+      69,
+      83
+    ],
+    "admin1_id": "Barcelonès",
+    "birth_year": 1966,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Alicia_S%C3%A1nchez-Camacho",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q117862",
+    "name": "Ramón de Algeciras",
+    "iso2": [
+      69,
+      83
+    ],
+    "admin1_id": "Cádiz Province",
+    "birth_year": 1938,
+    "death_year": 2009,
+    "occupation": "musician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Ram%C3%B3n_de_Algeciras",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q125106",
+    "name": "Salma Hayek",
+    "iso2": [
+      77,
+      88
+    ],
+    "admin1_id": "Coatzacoalcos Municipality",
+    "birth_year": 1966,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Salma_Hayek",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q127340",
+    "name": "Miss Li",
+    "iso2": [
+      83,
+      69
+    ],
+    "admin1_id": "Borlänge Municipality",
+    "birth_year": 1982,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Miss_Li",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q129140",
+    "name": "Mercedes Lambre",
+    "iso2": [
+      65,
+      82
+    ],
+    "admin1_id": "La Plata Partido",
+    "birth_year": 1992,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Mercedes_Lambre",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q137287",
+    "name": "Sebastián Viberti",
+    "iso2": [
+      65,
+      82
+    ],
+    "admin1_id": "Río Primero Department",
+    "birth_year": 1944,
+    "death_year": 2012,
+    "occupation": "association football coach",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Sebasti%C3%A1n_Viberti",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q18315",
+    "name": "Fátima Bernardes",
+    "iso2": [
+      66,
+      82
+    ],
+    "admin1_id": "Rio de Janeiro",
+    "birth_year": 1962,
+    "death_year": null,
+    "occupation": "news presenter",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/F%C3%A1tima_Bernardes",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q2190",
+    "name": "Coluche",
+    "iso2": [
+      70,
+      82
+    ],
+    "admin1_id": "Paris",
+    "birth_year": 1944,
+    "death_year": 1986,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Michel_Colucci",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q274594",
+    "name": "Carolina Barco",
+    "iso2": [
+      67,
+      79
+    ],
+    "admin1_id": "Suffolk County",
+    "birth_year": 1951,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Carolina_Barco",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q276913",
+    "name": "Ernesto McCausland",
+    "iso2": [
+      67,
+      79
+    ],
+    "admin1_id": "Atlántico Department",
+    "birth_year": 1961,
+    "death_year": 2012,
+    "occupation": "writer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Ernesto_McCausland",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q280555",
+    "name": "Luis Donaldo Colosio",
+    "iso2": [
+      77,
+      88
+    ],
+    "admin1_id": "Magdalena Municipality",
+    "birth_year": 1950,
+    "death_year": 1994,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Luis_Donaldo_Colosio",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q38794",
+    "name": "Rildo da Costa Menezes",
+    "iso2": [
+      66,
+      82
+    ],
+    "admin1_id": null,
+    "birth_year": 1942,
+    "death_year": 2021,
+    "occupation": "association football coach",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Rildo",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q4070",
+    "name": "Kim Carnes",
+    "iso2": [
+      85,
+      83
+    ],
+    "admin1_id": "Los Angeles County",
+    "birth_year": 1945,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Kim_Carnes",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q49422",
+    "name": "Shigeru Inoda",
+    "iso2": [
+      74,
+      80
+    ],
+    "admin1_id": null,
+    "birth_year": 1955,
+    "death_year": 2008,
+    "occupation": "amateur astronomer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Shigeru_Inoda",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q49524",
+    "name": "Kana Hanazawa",
+    "iso2": [
+      74,
+      80
+    ],
+    "admin1_id": "Tokyo",
+    "birth_year": 1989,
+    "death_year": null,
+    "occupation": "child actor",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Kana_Hanazawa",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q563",
+    "name": "Brigitte Fontaine",
+    "iso2": [
+      70,
+      82
+    ],
+    "admin1_id": "Finistère",
+    "birth_year": 1939,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Brigitte_Fontaine",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q73158",
+    "name": "Melanie Robillard",
+    "iso2": [
+      67,
+      65
+    ],
+    "admin1_id": "New Brunswick",
+    "birth_year": 1982,
+    "death_year": null,
+    "occupation": "curler",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Melanie_Robillard",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q92752",
+    "name": "Bo Leuf",
+    "iso2": [
+      83,
+      69
+    ],
+    "admin1_id": null,
+    "birth_year": 1952,
+    "death_year": 2009,
+    "occupation": "computer scientist",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Bo_Leuf",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q92892",
+    "name": "Chris McKinstry",
+    "iso2": [
+      67,
+      65
+    ],
+    "admin1_id": "Winnipeg Metropolitan Region",
+    "birth_year": 1967,
+    "death_year": 2006,
+    "occupation": "computer scientist",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Chris_McKinstry",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  }
+]

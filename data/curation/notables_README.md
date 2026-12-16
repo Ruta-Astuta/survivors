@@ -7,8 +7,9 @@ human explicitly approves it in `data/curation/notables_approved.csv`.
 
 | File | Purpose |
 | :--- | :--- |
-| `data/curation/notables_approved.csv` | Human-approval ledger (header only right now: **zero approved rows**). |
+| `data/curation/notables_approved.csv` | Human-approval ledger: **20 approved rows** (owner review `ndres`, 2026-12-16) for the initial lean queue; changes/removals follow the 7-day SLA. |
 | `data/curation/notables_candidates.csv` | Review queue generated from a real Wikidata SPARQL snapshot (2026-12-16), all rows `pending`. |
+| `data/curation/notables_approved_pool.json` | Fail-closed compiled output of `compile-approved` for the 20 approved peers (zero cause-of-death fields/bytes, no thumbnails). |
 | `data/curation/notables_README.md` | This schema, workflow and regeneration guide. |
 
 ## Fail-Closed Rules
@@ -91,11 +92,14 @@ no date bounds are hardcoded. `--per-country` accepts `1..=8` (default `2`).
 
 ## Human Review Workflow & Removal SLA
 
-1. Review `data/curation/notables_candidates.csv` (20 pending entries: 10 target countries × 2,
-   living + deceased, gender/field balanced). Check reputational suitability, exact birth/death
-   years, article URL, and regional metadata.
-2. Add one ledger row per candidate in `data/curation/notables_approved.csv` as `approved` or
-   `rejected` with reviewer and date. Until then the queue stays unapproved and unshipped.
+1. **Initial review complete (2026-12-16):** the project owner (`ndres`) reviewed the 20-entry
+   queue (10 target countries × 2, living + deceased, gender/field balanced) and approved all 20
+   with **no exclusions**. Note: `admin1_id` values remain the unreviewed Wikidata `P131` fallback
+   (some are foreign birthplaces or empty) and should be corrected via the normal removal/correction
+   process if needed.
+2. Ledger rows are recorded in `data/curation/notables_approved.csv` with reviewer `ndres`, date
+   `2026-12-16`, and fail-closed compiler output is in `data/curation/notables_approved_pool.json`.
+   Future additions/removals need one ledger row per candidate (`approved` or `rejected`).
 3. Run `compile-approved` and review the resulting JSON diff before committing. Never approve a
    candidate who is under 21, whose death age is under 21, or whose inclusion could cause victim
    or reputational harm.

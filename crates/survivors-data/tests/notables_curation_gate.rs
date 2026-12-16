@@ -489,3 +489,35 @@ fn curation_blocks_unapproved_and_strips_cause_of_death() {
     );
     assert_eq!(tag_admin1(None, None, &areas), None);
 }
+
+#[test]
+fn committed_notables_ledger_compiles_exactly_twenty_approved_peers() {
+    let root = workspace_root();
+    let vintage = fixture_vintage();
+    let ledger = match std::fs::read_to_string(root.join("data/curation/notables_approved.csv")) {
+        Ok(text) => text,
+        Err(e) => panic!("read ledger failed: {e}"),
+    };
+    let candidates =
+        match std::fs::read_to_string(root.join("data/curation/notables_candidates.csv")) {
+            Ok(text) => text,
+            Err(e) => panic!("read candidates failed: {e}"),
+        };
+    let peers = match compile_approved(&ledger, &candidates, &vintage) {
+        Ok(p) => p,
+        Err(e) => panic!("committed ledger compile failed: {e}"),
+    };
+    assert_eq!(peers.len(), 20);
+    assert!(peers.iter().all(|p| p.status == NotableStatus::Approved));
+    assert!(
+        peers
+            .iter()
+            .all(|p| !p.reviewer.trim().is_empty() && valid_iso_date(&p.review_date))
+    );
+    assert!(peers.iter().all(|p| p.qid != "Q2374"));
+    let json = match render_compiled_json(&peers) {
+        Ok(text) => text,
+        Err(e) => panic!("committed pool serialization failed: {e}"),
+    };
+    assert_no_cause_bytes("committed approved pool", &json);
+}
