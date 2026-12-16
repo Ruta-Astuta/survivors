@@ -5,7 +5,9 @@ import { writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import gifenc from "gifenc";
+import pngjs from "pngjs";
 const { GIFEncoder, quantize, applyPalette } = gifenc;
+const { PNG } = pngjs;
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = resolve(here, "../../prototype");
@@ -119,4 +121,14 @@ async function encode(kind, name) {
 
 await encode("linear", "style-linear.gif");
 await encode("shadcn", "style-shadcn.gif");
-console.log("Wrote prototype/style-linear.gif and prototype/style-shadcn.gif");
+
+// Static first-frame PNGs for prefers-reduced-motion (WCAG 2.2.2: no auto-playing motion).
+async function writeStatic(kind, name) {
+  const frame = makeFrame(kind, 0);
+  const png = new PNG({ width: W, height: H });
+  png.data.set(Buffer.from(frame));
+  await writeFile(resolve(outDir, name), PNG.sync.write(png));
+}
+await writeStatic("linear", "style-linear-static.png");
+await writeStatic("shadcn", "style-shadcn-static.png");
+console.log("Wrote prototype/style-{linear,shadcn}.gif and static PNG fallbacks");

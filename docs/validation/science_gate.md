@@ -1,7 +1,7 @@
 # Science Gate — Pre-Registered Methods Draft & Status
 
 > **STATUS: DRAFT — pending demographer sign-off.**
-> **HMD ESP/USA reference run is BLOCKED on missing HMD credentials on this host.**
+> **HMD ESP/USA reference run is BLOCKED on missing HMD credentials on this host.** (Probe 2026-12-17: HMD's public data index loads, but every actual data download tested redirects to `/Account/Login`; credentials or user-downloaded `ESP.zip`/`USA.zip` are required. See §6.)
 > No empirical band calibration has been performed or claimed; the displayed uncertainty bands
 > are still the hand-set **provisional** constants, explicitly labelled "provisional" in the web
 > UI. ADRs 0006 and 0007 are **open TODOs**, not decided.
@@ -105,7 +105,7 @@ curve can be `Backcast`/`ModelEstimate`/`Projection`, and never `RegionalDirect`
 
 ## 4. Blocked / remaining Task S items (do not mark Gate S passed yet)
 
-1. **HMD ESP/USA run (BLOCKED):** no HMD credentials/API account on this host. Need to obtain HMD
+1. **HMD ESP/USA run (BLOCKED):** no HMD credentials/API account on this host (probe evidence in §6). Need to obtain HMD
    account/credentials, download ESP and USA Lexis-triangle deaths/exposures (CC BY 4.0), pin SHA-256
    in `sources.lock.json`, run `hmd_reference_cohorts` + `check_hmd_cohort_accuracy` for every cohort
    from the declared `min_birth_year`, record residuals by age band/era and pass/fail here.
@@ -144,3 +144,38 @@ curve can be `Backcast`/`ModelEstimate`/`Projection`, and never `RegionalDirect`
 - HMD Data Availability: <https://www.mortality.org/Data/DataAvailability>.
 - HLD Data Availability: <https://www.lifetable.de/Data/DataAvailability>.
 - LAMBdA 2 overview: <https://www.ssc.wisc.edu/cdha/latinmortality2/?page_id=11>.
+
+
+---
+
+## 6. HMD access probe (2026-12-17, BlueHarbor)
+
+Attempted before asking for credentials ("try scraping HMD first"):
+
+- `GET https://www.mortality.org/` → 200 (public portal; contains Login/Register links and STMF info).
+- `GET https://www.mortality.org/Data/ZippedDataFiles` → 200 (public HTML index listing 424 zip links: by-statistic `births/deaths/population/exposures/lt_*/e0_*` and by-country `AUS.zip … USA.zip`, `ESP.zip`, `SWE.zip`, `JPN.zip`, `FRATNP.zip`, `CAN.zip`).
+- **Every actual data link tested returned `302 Found → /Account/Login`** (HTML login page, 200 after redirect):
+  - `/File/GetDocument/hmd.v6/zip/by_statistic/e0_per.zip`
+  - `/File/GetDocument/hmd.v6/zip/by_country/USA.zip`, `ESP.zip`, `SWE.zip`
+  - `/File/GetDocument/hmd.v6/USA/STATS/bltper_1x1.txt`, `ESP/STATS/bltper_1x1.txt`
+  - `/File/GetDocument/Public/STMF/Outputs/ESPstmfout.csv` (STMF outputs also login-gated)
+  - Legacy `/hmd/USA/STATS/bltper_1x1.txt` paths → 404.
+- Only documentation/metadata assets are public (e.g. `/File/GetDocument/Public/country_codes.csv` 200, STMF methodology PDFs linked from the public STMF page).
+- `rscr` CLI/daemon (via shared host daemon) reproduces the same result for the zipped-files page: public index, login-gated downloads.
+
+**Conclusion:** HMD is not scrapable anonymously; this is an authentication gate, not a JS/WAF/anti-bot obstacle. Proceed only with a user-provided HMD account (e.g. `HMD_EMAIL`/`HMD_PASSWORD` in a local env, never committed) or user-downloaded `ESP.zip`/`USA.zip` placed in a local raw-data directory, then SHA-256-pin the real files in `sources.lock.json`. No credentials were guessed, bypassed, or stored.
+
+---
+
+## 7. Questions for demographer sign-off (pending human expert reply)
+
+Proposed defaults in brackets; the expert may confirm all or amend any item. No empirical run or Gate S pass is claimed until these are signed with name/date.
+
+1. **HMD Lexis-triangle reference identity & `a_x`:** confirm cohort deaths/exposures = `Upper(age x, year c+x) + Lower(age x, year c+x+1)` and `q_c(x) = D / (E + 0.5·D)` (uniform `a_x = 0.5`) versus constant-force `q = 1 − exp(−D/E)` or HMD's own age-specific `a_x` (especially infancy). [default: `a_x = 0.5` uniform, unless you specify HMD's `a_x` file convention.]
+2. **HMD reference provenance label:** should HMD-derived reference cells be tagged `Registered` (observed vital registration, even where HMD applies adjustments) or `ModelEstimate`? [default: `Registered` for HMD reference cells only; WPP estimates = `ModelEstimate`.]
+3. **Declared comparison age span for the `≤ 0.5 pp` bar:** per cohort `c`, `0..=min(90, L_hmd − c − 1, reference_year − c)` where `L_hmd` is the last HMD period year; cohorts with no overlapping age are excluded with a recorded reason; no post-hoc tolerance widening. [default: as stated; alternative is a fixed 0–90 span with explicit missing-age policy.]
+4. **Diagonal approximation choice (ADR 0006):** compare `q(k, c+k)` vs adjacent-year average `½(q(k, c+k) + q(k, c+k+1))` against the HMD ESP/USA reference; should one global variant be chosen for all countries, or may the choice be per country? [default: choose one global variant with lower max/mean residual across both ESP and USA, unless residuals disagree.]
+5. **Empirical band calibration:** derive low/high **rate scenarios** (not ± offsets around S) from WPP-vs-HMD residual distributions by age band × era on the six HMD countries and transfer to non-HMD countries; bound Brass backcasts by the spread across LAMBdA/DANE/HLTDB anchors; calibrate projection uncertainty separately from past WPP projection errors. Which residual quantiles (e.g. 5th/95th vs 10th/90th), age bands and era bins do you approve? [default: 10th/90th residual quantiles, age bands 0, 1–4, 5–14, 15–44, 45–64, 65–84, 85+, eras pre-1950/1950–74/1975–99/2000–23, to be confirmed after seeing residual plots.]
+6. **Splice rules & anchors:** is the 1935 `e0 = 36.2` anchor acceptable (needs a citable source) or should pre-1935 Colombia be dropped/another anchor used? Colombia's Brass interpolation gives infant mortality ~170→127 per 1,000 across 1944–1950 vs ~127→112 in 1950–55 (WPP); should we smooth/cap the backcast slope against LAMBdA's 1945–1955 series? [default: keep backcast only with a pinned anchor citation; check/cap slope against LAMBdA; record splice rule in `splice.rs` and `sources.lock.json`.]
+7. **Intercensal & Admin-1 validation method:** national non-HMD residual `≤ 2.5 pp` and Admin-1 `≥ 3` anchor decades & `≤ 3.0 pp` are thresholds only. Which age bands (children vs low-emigration adult bands), census-coverage correction source, age-heaping treatment (Whipple/Myers; no smoothing without sign-off), emigration adjustment, and boundary-lineage handling do you approve? [default: propose after your guidance; do not run before sign-off.]
+8. **Provenance ordering:** strongest→weakest `Registered > ModelEstimate > Backcast > Projection`; displayed survival carries the weakest status along the cohort's history so far. [default: keep as implemented; confirm Backcast vs Projection ordering.]
