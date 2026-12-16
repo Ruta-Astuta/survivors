@@ -1645,6 +1645,7 @@ dependencies = [
  "serde_json",
  "survivors-core",
  "wasm-bindgen",
+ "wasm-bindgen-futures",
  "web-sys",
 ]
 

@@ -6,7 +6,7 @@ set -euo pipefail
 DIST_DIR="${1:-crates/survivors-web/dist}"
 MAX_BYTES="${MAX_WASM_BR_BYTES:-300000}"
 
-WASM_FILE="$(find "$DIST_DIR" -maxdepth 2 -name '*_bg.wasm' -o -name 'survivors_web.wasm' | head -n 1)"
+WASM_FILE="$(find "$DIST_DIR" -maxdepth 2 \( -name '*_bg.wasm' -o -name 'survivors-web.wasm' -o -name 'survivors_web.wasm' \) | head -n 1)"
 if [[ -z "${WASM_FILE}" ]]; then
   echo "ERROR: no compiled .wasm found under ${DIST_DIR}" >&2
   exit 1

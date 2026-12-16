@@ -26,5 +26,6 @@ __pycache__/
 /raw/
 /data/raw/
 *.csv.gz
+!data/fixtures/*.csv.gz
 *.warc
 *.warc.gz

@@ -1,0 +1,58 @@
+//! Shared ES / PT / EN integer formatting and headline copy helpers (Spec D6).
+
+use crate::route::Lang;
+use crate::types::SurvivalDisplay;
+
+/// Formats a non-negative integer with locale thousands separators (`1.000` ES/PT, `1,000` EN).
+#[must_use]
+pub fn format_int_locale(n: u64, lang: Lang) -> String {
+    let sep = match lang {
+        Lang::Es | Lang::Pt => '.',
+        Lang::En => ',',
+    };
+    let digits = n.to_string();
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
+    for (idx, ch) in digits.chars().enumerate() {
+        let remaining = digits.len() - idx;
+        if idx > 0 && remaining.is_multiple_of(3) {
+            out.push(sep);
+        }
+        out.push(ch);
+    }
+    out
+}
+
+/// Returns the manifest-driven edition badge (`"Datos a 2026"`, `"Dados de 2026"`, `"Data as of 2026"`).
+#[must_use]
+pub fn data_as_of_label(lang: Lang, reference_year: u16) -> String {
+    match lang {
+        Lang::Es => format!("Datos a {reference_year}"),
+        Lang::Pt => format!("Dados de {reference_year}"),
+        Lang::En => format!("Data as of {reference_year}"),
+    }
+}
+
+/// Formats the calm, integer-only cohort headline (zero decimals).
+#[must_use]
+pub fn format_cohort_headline(
+    lang: Lang,
+    place: &str,
+    birth_year: u16,
+    reference_year: u16,
+    display: &SurvivalDisplay,
+) -> String {
+    let n = format_int_locale(u64::from(display.scale_n), lang);
+    let lo = format_int_locale(u64::from(display.per_n_low), lang);
+    let hi = format_int_locale(u64::from(display.per_n_high), lang);
+    match lang {
+        Lang::Es => format!(
+            "De cada {n} personas nacidas en {place} en {birth_year}, entre {lo} y {hi} siguen aquí en {reference_year}."
+        ),
+        Lang::Pt => format!(
+            "De cada {n} pessoas nascidas em {place} em {birth_year}, entre {lo} e {hi} continuam aqui em {reference_year}."
+        ),
+        Lang::En => format!(
+            "Of every {n} people born in {place} in {birth_year}, between {lo} and {hi} are still here in {reference_year}."
+        ),
+    }
+}
