@@ -343,14 +343,18 @@ def self_test() -> int:
             failures.append("forbidden counterfactual phrasing was not detected")
         lesson.write_text(original, encoding="utf-8")
 
-        fake_adr = tmp / "docs/adr/0006-cohort-rate-approximation.md"
+        fake_adr = tmp / "docs/adr/0007-pack-format.md"
         fake_adr.write_text(
-            "# ADR 0006\n\n## Status\nAccepted\n\n## Context\nx\n\n## Decision\ny\n\n## Consequences\nz\n",
+            "# ADR 0007\n\n## Status\nAccepted\n\n## Context\nx\n\n## Decision\ny\n\n## Consequences\nz\n",
             encoding="utf-8",
         )
+        sg_path = tmp / "docs/validation/science_gate.md"
+        sg_original = sg_path.read_text(encoding="utf-8")
+        sg_path.write_text(sg_original + "\nopen TODOs; not decided\n", encoding="utf-8")
         if not any("reserved for Gate S" in e for e in run_checks(tmp)):
-            failures.append("reserved ADR 0006 was not rejected while Gate S is pending")
+            failures.append("reserved ADR 0007 was not rejected while Gate S is pending")
         fake_adr.unlink()
+        sg_path.write_text(sg_original, encoding="utf-8")
 
         print_css = tmp / "classroom/print.css"
         original_css = print_css.read_text(encoding="utf-8")
