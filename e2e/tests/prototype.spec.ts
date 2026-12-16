@@ -30,11 +30,16 @@ test.describe("Seguimos aquí preview", () => {
       expect(resp.status()).toBe(200);
       expect(resp.headers()["content-type"]).toContain("image/gif");
     }
-    for (const png of ["/style-linear-static.png", "/style-shadcn-static.png"]) {
+    for (const png of ["/style-linear-static.png", "/style-shadcn-static.png", "/brand-logo-static.png"]) {
       const resp = await page.request.get(png);
       expect(resp.status()).toBe(200);
       expect(resp.headers()["content-type"]).toContain("image/png");
     }
+    const logoGif = await page.request.get("/brand-logo.gif");
+    expect(logoGif.status()).toBe(200);
+    expect(logoGif.headers()["content-type"]).toContain("image/gif");
+    const brandColor = await page.locator("#brand-title").evaluate((el) => getComputedStyle(el).color);
+    expect(brandColor).toBe("rgb(109, 40, 217)");
   });
 
   test("language switch translates dynamic UI and dialogs", async ({ page }) => {
@@ -320,6 +325,46 @@ test.describe("Seguimos aquí preview", () => {
     await fresh.close();
   });
 
+  test("Colombia family view allows 1899+ literature estimates with dashed pre-1950 segment", async ({ page, context }) => {
+    await page.goto("/?lang=es&c=CO");
+    await page.locator("#tab-family").click();
+    const yearInput = page.locator("#fam-year");
+    await expect(yearInput).toHaveAttribute("min", "1899");
+    await expect(page.locator("#family-estimate-note")).toContainText("desde 1899");
+    await expect(page.locator("#family-estimate-note")).toContainText("1950");
+
+    // 1898 is below the family floor and rejected by native validation.
+    await page.locator("#fam-label").fill("Bisabuelo");
+    await yearInput.fill("1898");
+    await page.locator("#fam-add-btn").click();
+    await expect(page.locator("#family-chips")).not.toContainText("Bisabuelo");
+
+    // A 1905 Colombian birth is accepted; its pre-1950 curve segment is dashed.
+    await yearInput.fill("1905");
+    await page.locator("#fam-add-btn").click();
+    await expect(page.locator("#family-chips")).toContainText("Bisabuelo · 1905 · Colombia");
+    await expect(page.locator("#family-svg")).toContainText("Bisabuelo");
+    await expect(page.locator("#family-svg path[stroke-dasharray]").first()).toBeVisible();
+    expect(await page.locator("#family-svg path[stroke-dasharray]").count()).toBeGreaterThan(0);
+
+    // Shared #f=v1 link round-trips the 1905 birth year and dashed segment.
+    await page.locator("#copy-family-link").click();
+    await page.waitForFunction(() => window.location.hash.startsWith("#f=v1&"));
+    const shared = await page.evaluate(() => window.location.href);
+    expect(decodeURIComponent(shared)).toContain("Bisabuelo,1905,CO");
+    const fresh = await context.newPage();
+    await fresh.goto(shared);
+    await expect(fresh.locator("#family-chips")).toContainText("Bisabuelo · 1905 · Colombia");
+    expect(await fresh.locator("#family-svg path[stroke-dasharray]").count()).toBeGreaterThan(0);
+    await fresh.close();
+
+    // Non-Colombian countries keep the 1950 floor and clamp 1905 to 1950.
+    await yearInput.fill("1905");
+    await page.locator("#fam-country").selectOption("BR");
+    await expect(yearInput).toHaveAttribute("min", "1950");
+    await expect(yearInput).toHaveValue("1950");
+  });
+
   test("history mind map shows sourced pilot events, collapse and event drilldown", async ({ page }) => {
     await page.goto("/?lang=es&c=CO&y=1950");
     await page.locator("#tab-history").click();
@@ -373,6 +418,8 @@ test.describe("Seguimos aquí preview", () => {
     // Wordless style swatches also stop animating: the <picture> source swaps to static PNG frames.
     const swatchSrc = await page.locator("#btn-theme-linear img").evaluate((img: HTMLImageElement) => img.currentSrc);
     expect(swatchSrc).toContain("style-linear-static.png");
+    const logoSrc = await page.locator(".brand-logo img").evaluate((img: HTMLImageElement) => img.currentSrc);
+    expect(logoSrc).toContain("brand-logo-static.png");
     const painted = await page.locator("#crowd-canvas").evaluate((canvas) => {
       const ctx = canvas.getContext("2d");
       const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;

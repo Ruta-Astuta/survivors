@@ -3,8 +3,8 @@
 - **Compiled on:** 2026-12-16
 - **Dataset Vintage:** UN World Population Prospects 2024 (verified active as of December 2026; UN postponed next revision to July 11, 2027)
 - **Reference Convention:** As of mid-2026 edition; age reached in 2026 (`age = 2026 - birth_year`).
-- **Coverage:** Complete single-year Lexis-diagonal cohort survivorship for all 10 target countries (`CO, BR, MX, AR, ES, US, CA, FR, SE, JP`) for birth years `1950–2026`, **plus pre-1950 Brass-logit historical backcast for Colombia (`1935–1949`)** anchored to LAMBdA / DANE 1938 (`e0 = 37.5`), LAMBdA 1944 (`e0 = 42.5`), and UN WPP 2024 1950 (`e0 = 48.31`). Calendar years `1935–1949` (CO) are tagged as modeled historical backcast; `1950–2023` use UN WPP 2024 estimates; `2024–2026` use UN WPP 2024 Medium Variant projections.
-- **Pre-1950 (Other Countries) & Subnational (Admin-1) Note:** In Phase 0, pre-1950 cohorts for the other 9 countries (`1926–1949`), Colombia `1926–1934`, and uncomputed Admin-1 subregions display honest letter placeholders (`entre A y B de cada 1.000`) rather than invented digits until Wave 1/2 real LAMBdA/HMD/NSO ingestion runs.
+- **Coverage:** Complete single-year Lexis-diagonal cohort survivorship for all 10 target countries (`CO, BR, MX, AR, ES, US, CA, FR, SE, JP`) for birth years `1950–2026`, **plus pre-1950 Brass-logit historical backcast for Colombia (`1935–1949`)** anchored to LAMBdA / DANE 1938 (`e0 = 37.5`), LAMBdA 1944 (`e0 = 42.5`), UN WPP 2024 1950 (`e0 = 48.31`), and literature-based pilot anchors for Colombia `1899–1934` (family view only, see below). Calendar years `1935–1949` (CO) are tagged as modeled historical backcast; `1950–2023` use UN WPP 2024 estimates; `2024–2026` use UN WPP 2024 Medium Variant projections.
+- **Pre-1950 (Other Countries) & Subnational (Admin-1) Note:** In Phase 0, pre-1950 cohorts for the other 9 countries (`1926–1949`), Colombia `1899–1934` in the main timeline/compare views (they are available only in the Colombia family-view pilot, shown dashed until 1950), and uncomputed Admin-1 subregions display honest letter placeholders (`entre A y B de cada 1.000`) rather than invented digits until Wave 1/2 real LAMBdA/HMD/NSO ingestion runs.
 
 ## Exact Formula
 
@@ -51,3 +51,15 @@ Phase 0 displays provisional epistemic half-widths (`±4/1000` for HMD Tier-1 co
 | 1935 (age 91 in 2026) | 34–92 (mid 63) | 677 |
 | 1940 (age 86 in 2026) | 150–208 (mid 179) | 716 |
 | 1945 (age 81 in 2026) | 326–372 (mid 349) | 765 |
+
+## Colombia Family-View Literature Estimates (1899–1934, family view only)
+
+For the Colombia family-view pilot, birth years **1899–1934** are available using the same Brass-logit relational scaling extended with approximate literature-based life-expectancy anchors (published pilot values, pending demographer review): `1899 ≈ 29.0`, `1910 ≈ 31.0`, `1920 ≈ 32.0`, `1930 ≈ 34.0`, joined to the approved `1935 = 36.2` anchor. The pilot chooses the conservative historical series consistent with the approved 1935 anchor; literature also reports a higher ~40-year series for the first decades of the 20th century.
+
+Sources: Flórez Nieto (2000), *Las transformaciones sociodemográficas en Colombia durante el siglo XX* (Banco de la República / Tercer Mundo); Flórez y Romero (2010), “La demografía de Colombia en el siglo XIX”, in Meisel y Ramírez (eds.), FCE / Banco de la República (cited in Borradores de Economía 1027, 2017); Ocampo y Romero Baquero (2024), *CEPAL Review* 143 (life expectancy ≈ 30 years in 1905; infant mortality ≈ 187 per 1,000). In the family graph these estimates — together with the 1935–1949 modeled backcast — are drawn as a **dashed line until 1950**, where official UN WPP 2024 estimates begin.
+
+| Colombia Birth Year | End of curve (per 1,000, pilot band) | Reached age 5 (per 1,000) |
+| :--- | :--- | :--- |
+| 1899 (age 100 in 1999; WPP table cap) | 0–28 (mid 2) | 575 |
+| 1905 (age 100 in 2005; WPP table cap) | 0–28 (mid 2) | 591 |
+| 1930 (age 96 in 2026) | 0–42 (mid 13) | 648 |

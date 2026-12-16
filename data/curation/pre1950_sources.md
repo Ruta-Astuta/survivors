@@ -19,7 +19,7 @@ explicitly allow it.
 
 | ISO2 | Country | Pre-1950 source(s) | Licence / terms | Verified source coverage | First supported birth year | Target `min_birth_year` | Verify-status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| CO | Colombia | **Implemented:** Brass-logit backcast anchored to LAMBdA/DANE 1938 & 1944 + UN WPP 1950; **candidate:** LAMBdA (UW–Madison CDHA), DANE historical life tables, HLTDB/HLD | LAMBdA: registration required, redistribution terms **not verified**; DANE: official statistics, licence **verify**; HMD/HLD user agreement **verify** | HLD/HLTDB tables only 1950, 1960, 1964, …; LAMBdA spans 1848–2014 (life tables unadjusted/adjusted) | **1935** implemented (1935 anchor currently uncited in code; 1926–1934 missing) | 1926 | **Partial:** 1938/1944 anchors documented in `prototype/SOURCES.md`; 1935 anchor needs citation or drop; LAMBdA licence unverified; demo sign-off pending |
+| CO | Colombia | **Implemented:** Brass-logit backcast anchored to LAMBdA/DANE 1938 & 1944 + UN WPP 1950; **family-view pilot:** literature-based estimates for 1899–1934 (Flórez 2000; Flórez y Romero 2010; Ocampo y Romero 2024; see `prototype/SOURCES.md`); **candidate:** LAMBdA (UW–Madison CDHA), DANE historical life tables, HLTDB/HLD | LAMBdA: registration required, redistribution terms **not verified**; DANE: official statistics, licence **verify**; HMD/HLD user agreement **verify** | HLD/HLTDB tables only 1950, 1960, 1964, …; LAMBdA spans 1848–2014 (life tables unadjusted/adjusted) | **1935** implemented for main views; **1899** family-view pilot only (1899–1934 literature estimates, dashed until 1950; 1926–1934 still missing from main views) | 1926 | **Partial:** 1938/1944 anchors documented in `prototype/SOURCES.md`; 1935 anchor needs citation or drop; 1899–1934 family estimates are pilot values pending demographer review; LAMBdA licence unverified; demo sign-off pending |
 | BR | Brazil | LAMBdA; IBGE historical statistics / `{censobr}` enhancement; HLD/HLTDB (only 1950+) | LAMBdA **verify**; IBGE official open data (verify terms); `{censobr}` academic licence (verify) | HLD/HLTDB tables 1950, 1960, 1970, …; LAMBdA 1848–2014 (registration) | **1950** (UN WPP 2024 only today) | 1926 | **Unverified / not ingested** — pre-1950 source and licence not cleared |
 | MX | Mexico | LAMBdA; CONAPO / INEGI historical life tables; HLD/HLTDB (only 1950+) | LAMBdA **verify**; CONAPO/INEGI official data (verify redistribution) | HLD/HLTDB tables 1950, 1959–1962, …; LAMBdA 1848–2014 (registration) | **1950** (UN WPP 2024 only today) | 1926 | **Unverified / not ingested** |
 | AR | Argentina | LAMBdA; INDEC historical tables; HLD/HLTDB | LAMBdA **verify**; INDEC official data (verify terms); HLD user agreement **verify** | HLD/HLTDB: 1914, 1946–1948, 1947, 1950, … (sparse, not continuous); LAMBdA 1848–2014 (registration) | **1950** (UN WPP 2024 only today) | 1926 | **Unverified / not ingested** — pre-1950 years need an interpolated/model method like Colombia's, anchored to LAMBdA/HLTDB/INDEC |
@@ -41,7 +41,9 @@ explicitly allow it.
 3. **Latin American 1926–1949 (BR, MX, AR, and CO 1926–1934)** — LAMBdA registration/licence and
    redistribution terms are unverified; HLD/HLTDB tables are sparse. Any Brass-logit backcast
    needs published anchors (and the uncited CO 1935 anchor must be sourced or dropped) and a
-   demographer-approved splice rule; see `docs/validation/science_gate.md`.
+   demographer-approved splice rule; see `docs/validation/science_gate.md`. The Colombia family
+   view pilot now exposes literature-based **1899–1934** estimates (dashed until 1950) pending
+   demographer review; these do not unlock the main timeline/compare views.
 4. **Demographer sign-off** — pre-registered methods were signed off 2026-12-17 (`science_gate.md`
    §7b); the ESP no-go requires a written method revision before Task 2 breadth.
 

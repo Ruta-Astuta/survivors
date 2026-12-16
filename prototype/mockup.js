@@ -734,6 +734,7 @@
     famDeathPh: "Fallecimiento (opcional)",
     famDeathAria: "Año de fallecimiento (opcional)",
     famDeathInvalid: "El año de fallecimiento debe ser un año entre el nacimiento y 2026.",
+    familyEstimateNote: "En Colombia la vista familiar admite nacimientos desde 1899: 1899–1934 son estimaciones basadas en la literatura y 1935–1949 un retrocálculo modelado. La línea discontinua marca ese tramo estimado hasta 1950; desde 1950 se usan datos UN WPP 2024.",
     familyIntro: "Coloca hasta 6 personas de tu familia o círculo cercano en una sola línea del tiempo. Si quieres, añade el año de fallecimiento de cada persona. Esta vista viaja únicamente en el fragmento del enlace (<code>#f=v1</code>): nunca se envía a un servidor, aunque cualquier persona que reciba el enlace podrá leerla.",
     fbQHistory: "¿Te ayudó el mapa histórico a entender el contexto?",
     fbBtnHistory: "Opinar sobre el mapa histórico",
@@ -758,6 +759,7 @@
     famDeathPh: "Falecimento (opcional)",
     famDeathAria: "Ano de falecimento (opcional)",
     famDeathInvalid: "O ano de falecimento deve ser um ano entre o nascimento e 2026.",
+    familyEstimateNote: "Na Colômbia, a visão familiar aceita nascimentos desde 1899: 1899–1934 são estimativas baseadas na literatura e 1935–1949 um retrocálculo modelado. A linha tracejada marca esse trecho estimado até 1950; a partir de 1950 usam-se dados UN WPP 2024.",
     familyIntro: "Coloque até 6 pessoas da sua família ou círculo próximo em uma única linha do tempo. Se quiser, adicione o ano de falecimento de cada pessoa. Esta visão viaja apenas no fragmento do link (<code>#f=v1</code>): nunca é enviada a um servidor, embora qualquer pessoa que receba o link possa lê-la.",
     fbQHistory: "O mapa histórico ajudou a entender o contexto?",
     fbBtnHistory: "Opinar sobre o mapa histórico",
@@ -782,6 +784,7 @@
     famDeathPh: "Death year (optional)",
     famDeathAria: "Year of death (optional)",
     famDeathInvalid: "Year of death must be a year between birth and 2026.",
+    familyEstimateNote: "In Colombia the family view accepts births from 1899: 1899–1934 are literature-based estimates and 1935–1949 a modeled backcast. The dashed line marks that estimated segment until 1950; from 1950 UN WPP 2024 data are used.",
     familyIntro: "Place up to 6 people from your family or close circle on a single timeline. If you like, add each person's year of death. This view travels only in the link fragment (<code>#f=v1</code>): it is never sent to a server, although anyone who receives the link can read it.",
     fbQHistory: "Did the history map help you understand the context?",
     fbBtnHistory: "Feedback on history map",
@@ -1014,6 +1017,11 @@
     return c && typeof c.min_year === "number" ? c.min_year : MIN_COMPUTED;
   }
 
+  function familyMinYear(iso2) {
+    const c = DATA.countries[iso2];
+    return c && typeof c.family_min_year === "number" ? c.family_min_year : countryMinYear(iso2);
+  }
+
   function decodeWidgetHash(hash) {
     if (!hash || !hash.startsWith("#w=v1&")) return null;
     const p = new URLSearchParams(hash.slice(6));
@@ -1051,6 +1059,35 @@
     if (year < countryMinYear(iso2) || year > REF_YEAR) return null;
     const c = DATA.countries[iso2];
     return c && c.cohorts[String(year)] ? c.cohorts[String(year)] : null;
+  }
+
+  function getFamilyCohort(iso2, year) {
+    if (year < familyMinYear(iso2) || year > REF_YEAR) return null;
+    const c = DATA.countries[iso2];
+    return c && c.cohorts[String(year)] ? c.cohorts[String(year)] : null;
+  }
+
+  function syncFamilyYearBounds(clampYear) {
+    const countrySel = document.getElementById("fam-country");
+    const yearInput = document.getElementById("fam-year");
+    const deathInput = document.getElementById("fam-death-year");
+    if (!countrySel || !yearInput) return;
+    const iso = countrySel.value || state.country;
+    const minY = familyMinYear(iso);
+    yearInput.min = String(minY);
+    if (clampYear) {
+      const y = Number(yearInput.value);
+      if (!Number.isFinite(y) || y < minY) yearInput.value = String(minY);
+      else if (y > 2025) yearInput.value = "2025";
+    }
+    if (deathInput) {
+      const yNow = Number(yearInput.value);
+      deathInput.min = String(Number.isFinite(yNow) && yNow >= minY ? Math.min(2025, Math.trunc(yNow)) : minY);
+      if (deathInput.value && Number(deathInput.value) < Number(deathInput.min)) {
+        deathInput.value = "";
+        deathInput.setCustomValidity("");
+      }
+    }
   }
 
   function isComputedView() {
@@ -1117,7 +1154,7 @@
       for (const item of items) {
         const [labelEnc, yrStr, iso2, deathStr] = item.split(",");
         const yr = parseInt(yrStr, 10);
-        if (labelEnc && !isNaN(yr) && DATA.countries[iso2] && yr >= countryMinYear(iso2) && yr <= 2025) {
+        if (labelEnc && !isNaN(yr) && DATA.countries[iso2] && yr >= familyMinYear(iso2) && yr <= 2025) {
           let cleanLabel = labelEnc;
           try { cleanLabel = decodeURIComponent(labelEnc); } catch (_) { /* keep raw */ }
           let deathYear = null;
@@ -2030,17 +2067,18 @@
       chips.appendChild(chip);
     });
 
-    // Shared calendar-year SVG (1950..=2026)
+    // Shared calendar-year SVG (1899..=2026); pre-1950 Colombia segments are dashed.
     const svg = document.getElementById("family-svg");
     const ns = "http://www.w3.org/2000/svg";
     svg.innerHTML = "";
     const W = 560, H = 230, padL = 44, padR = 64, padT = 18, padB = 30;
     const plotW = W - padL - padR, plotH = H - padT - padB;
-    const FAMILY_MIN_YEAR = 1935;
+    const FAMILY_MIN_YEAR = 1899;
+    const RELIABLE_FROM = 1950;
     const xOf = (yr) => padL + ((yr - FAMILY_MIN_YEAR) / (REF_YEAR - FAMILY_MIN_YEAR)) * plotW;
     const yOf = (val) => padT + (1 - val / 1000) * plotH;
 
-    for (const yr of [1950, 1970, 1990, 2010, 2026]) {
+    for (const yr of [1900, 1925, 1950, 1975, 2000, 2026]) {
       const lbl = document.createElementNS(ns, "text");
       lbl.setAttribute("x", String(xOf(yr)));
       lbl.setAttribute("y", String(H - 8));
@@ -2052,35 +2090,43 @@
     }
 
     state.family.forEach((m, idx) => {
-      const coh = getCohort(m.country, m.year);
+      const coh = getFamilyCohort(m.country, m.year);
       if (!coh) return;
       const col = palette[idx % palette.length];
-      let d = `M ${xOf(m.year)} ${yOf(coh.m[0])}`;
-      for (let a = 1; a < coh.m.length; a++) {
-        d += ` L ${xOf(m.year + a)} ${yOf(coh.m[a])}`;
-      }
-      const p = document.createElementNS(ns, "path");
-      p.setAttribute("d", d);
-      p.setAttribute("fill", "none");
-      p.setAttribute("stroke", col);
-      p.setAttribute("stroke-width", m.deathYear ? "1.8" : "2.4");
-      if (m.deathYear) p.setAttribute("stroke-opacity", "0.32");
-      svg.appendChild(p);
+      const maxAge = coh.m.length - 1;
+      const splitAge = RELIABLE_FROM - m.year;
+      const addCurve = (fromAge, toAge, width, opacity) => {
+        const spans = [];
+        if (m.year < RELIABLE_FROM && fromAge < splitAge) {
+          spans.push([fromAge, Math.min(toAge, splitAge), true]);
+          if (toAge > splitAge) spans.push([splitAge, toAge, false]);
+        } else {
+          spans.push([fromAge, toAge, false]);
+        }
+        for (const [a0, a1, dashed] of spans) {
+          if (a1 < a0) continue;
+          let d = "";
+          for (let a = a0; a <= a1; a++) {
+            d += `${a === a0 ? "M" : " L"} ${xOf(m.year + a)} ${yOf(coh.m[a])}`;
+          }
+          const p = document.createElementNS(ns, "path");
+          p.setAttribute("d", d);
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", col);
+          p.setAttribute("stroke-width", width);
+          if (opacity !== null) p.setAttribute("stroke-opacity", opacity);
+          if (dashed) p.setAttribute("stroke-dasharray", "5 4");
+          svg.appendChild(p);
+        }
+      };
+
+      addCurve(0, maxAge, m.deathYear ? 1.8 : 2.4, m.deathYear ? "0.32" : null);
 
       let labelY = yOf(coh.m[coh.m.length - 1]);
       let labelText = m.label;
       if (m.deathYear) {
-        const deathAge = Math.min(coh.m.length - 1, Math.max(0, m.deathYear - m.year));
-        let aliveD = `M ${xOf(m.year)} ${yOf(coh.m[0])}`;
-        for (let a = 1; a <= deathAge; a++) {
-          aliveD += ` L ${xOf(m.year + a)} ${yOf(coh.m[a])}`;
-        }
-        const alivePath = document.createElementNS(ns, "path");
-        alivePath.setAttribute("d", aliveD);
-        alivePath.setAttribute("fill", "none");
-        alivePath.setAttribute("stroke", col);
-        alivePath.setAttribute("stroke-width", "2.6");
-        svg.appendChild(alivePath);
+        const deathAge = Math.min(maxAge, Math.max(0, m.deathYear - m.year));
+        addCurve(0, deathAge, 2.6, null);
         const mx = xOf(m.year + deathAge);
         const my = yOf(coh.m[deathAge]);
         const marker = document.createElementNS(ns, "circle");
@@ -2107,7 +2153,7 @@
 
     // Update static WhatsApp preview card mock
     const lead = state.family[0] || { label: state.subjectLabel, year: state.birthYear, country: state.country };
-    const leadCoh = getCohort(lead.country, lead.year);
+    const leadCoh = getFamilyCohort(lead.country, lead.year);
     const brand = document.getElementById("brand-title").textContent;
     document.getElementById("wa-card-kicker").textContent = tr.waFamilyKicker(brand, countryName(lead.country), lead.year);
     document.getElementById("wa-card-big").textContent = leadCoh
@@ -2509,6 +2555,7 @@
     if (vFirst) vFirst.textContent = tr.variantsVoiceFirst;
     document.getElementById("wa-eyebrow-lbl").textContent = tr.waEyebrow;
     document.getElementById("family-intro").innerHTML = tr.familyIntro;
+    document.getElementById("family-estimate-note").textContent = tr.familyEstimateNote;
     document.getElementById("fam-label").placeholder = tr.famLabelPh;
     document.getElementById("fam-year").setAttribute("aria-label", tr.famYearAria);
     const famDeathInput = document.getElementById("fam-death-year");
@@ -2617,6 +2664,7 @@
       }
       sel.value = prev;
     }
+    syncFamilyYearBounds(true);
 
     // Cohort headline + crowd + a11y table
     const coh = getCohort(state.country, state.birthYear);
@@ -3168,6 +3216,8 @@
     // Family form & hash sharing (optional year of death)
     const famDeathInput = document.getElementById("fam-death-year");
     famDeathInput.addEventListener("input", () => famDeathInput.setCustomValidity(""));
+    document.getElementById("fam-country").addEventListener("change", () => syncFamilyYearBounds(true));
+    document.getElementById("fam-year").addEventListener("input", () => syncFamilyYearBounds(false));
     document.getElementById("family-add-form").addEventListener("submit", (e) => {
       e.preventDefault();
       if (state.family.length >= 6) return;
@@ -3175,7 +3225,7 @@
       const yrRaw = Number(document.getElementById("fam-year").value);
       const iso = document.getElementById("fam-country").value;
       if (!lbl || isNaN(yrRaw)) return;
-      const birthYear = Math.max(countryMinYear(iso), Math.min(2025, yrRaw));
+      const birthYear = Math.max(familyMinYear(iso), Math.min(2025, yrRaw));
       const deathRaw = famDeathInput.value.trim();
       let deathYear = null;
       if (deathRaw !== "") {

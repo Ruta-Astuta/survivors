@@ -49,10 +49,20 @@ REFERENCE_YEAR = 2026
 ESTIMATES_END_YEAR = 2023
 MIN_COMPUTED_YEAR = 1950
 CO_BACKCAST_MIN_YEAR = 1935
+# Family-view pilot only: allow Colombian births back to 1899 with literature-based estimates.
+CO_FAMILY_MIN_YEAR = 1899
 
 # Published LAMBdA (Palloni, Pinto-Aguirre & Beltrán-Sánchez, UW-Madison) & DANE 1938/Flórez (2000)
 # historical life expectancy anchors (e0, both sexes) for Colombia pre-1950 Brass-logit backcast.
+# 1899-1930 anchors are literature-based approximate pilot values (family view only; see SOURCES.md):
+# ~29 in 1900, ~30 in 1905 (Ocampo & Romero, CEPAL Review 143, 2024), ~32 at 19th-century end
+# (Flórez & Romero 2010) and the approved 1935 anchor (36.2). Literature also has a higher ~40-year
+# series for the early 20th century; the pilot uses the series consistent with the approved 1935 anchor.
 CO_PRE1950_E0_ANCHORS = [
+    (1899, 29.0),
+    (1910, 31.0),
+    (1920, 32.0),
+    (1930, 34.0),
     (1935, 36.2),
     (1938, 37.5),  # LAMBdA 1938 benchmark (~36.0 male / ~39.0 female)
     (1944, 42.5),  # LAMBdA 1944 inflection benchmark
@@ -132,9 +142,11 @@ def provisional_half_width(tier: str, birth_year: int, current_year: int) -> flo
 
 def brass_backcast_colombia(table: dict[tuple[int, int], float]) -> float:
     """
-    Populate Colombia qx for 1935..=1949 using Brass logit relational scaling
+    Populate Colombia qx for 1899..=1949 using Brass logit relational scaling
     anchored to Colombia's 1950 UN WPP 2024 period life table and published
-    LAMBdA / DANE 1938 & 1944 life expectancy benchmarks.
+    LAMBdA / DANE 1938 & 1944 life expectancy benchmarks. Years 1935-1949 are the
+    approved modeled backcast; 1899-1934 extend the same method with literature-based
+    anchors for the family-view pilot only.
     Returns computed 1950 e0 for provenance logging.
     """
     # Build 1950 standard period survival lx[0..=100]
@@ -171,7 +183,7 @@ def brass_backcast_colombia(table: dict[tuple[int, int], float]) -> float:
             out.append(1.0 / (1.0 + math.exp(2.0 * y)))
         return out
 
-    for yr in range(CO_BACKCAST_MIN_YEAR, MIN_COMPUTED_YEAR):
+    for yr in range(CO_FAMILY_MIN_YEAR, MIN_COMPUTED_YEAR):
         want = target_e0(yr)
         lo_a, hi_a = -0.5, 1.5
         for _ in range(50):
@@ -197,9 +209,11 @@ def build_cohorts(qx: dict[str, dict[tuple[int, int], float]]) -> tuple[dict, li
     for iso2, meta in TARGET_COUNTRIES.items():
         table = qx[iso2]
         min_year = CO_BACKCAST_MIN_YEAR if iso2 == "CO" else MIN_COMPUTED_YEAR
+        cohort_min_year = CO_FAMILY_MIN_YEAR if iso2 == "CO" else MIN_COMPUTED_YEAR
         cohorts = {}
-        for birth_year in range(min_year, REFERENCE_YEAR + 1):
-            max_age = REFERENCE_YEAR - birth_year
+        for birth_year in range(cohort_min_year, REFERENCE_YEAR + 1):
+            # WPP life tables end at age 100; cap very old cohorts there (covers 1899-1925 family pilot).
+            max_age = min(REFERENCE_YEAR - birth_year, 100)
             surv = 1.0
             curve_mid_per_1000 = [1000]
             curve_low_per_1000 = [1000]
@@ -266,12 +280,15 @@ def build_cohorts(qx: dict[str, dict[tuple[int, int], float]]) -> tuple[dict, li
             if iqr_high == 0 and p_surv <= 0.25:
                 iqr_high = age + 1
 
-        countries_out[iso2] = {
+        country_out = {
             **meta,
             "min_year": min_year,
             "period_2023_iqr": [iqr_low or 72, median_age or 82, iqr_high or 90],
             "cohorts": cohorts,
         }
+        if iso2 == "CO":
+            country_out["family_min_year"] = CO_FAMILY_MIN_YEAR
+        countries_out[iso2] = country_out
 
         c50 = cohorts["1950"]
         c90 = cohorts["1990"]
@@ -316,8 +333,8 @@ def main() -> int:
         f.write(f"- **Compiled on:** {payload['vintage']['retrieved_utc']}\n")
         f.write("- **Dataset Vintage:** UN World Population Prospects 2024 (verified active as of December 2026; UN postponed next revision to July 11, 2027)\n")
         f.write("- **Reference Convention:** As of mid-2026 edition; age reached in 2026 (`age = 2026 - birth_year`).\n")
-        f.write("- **Coverage:** Complete single-year Lexis-diagonal cohort survivorship for all 10 target countries (`CO, BR, MX, AR, ES, US, CA, FR, SE, JP`) for birth years `1950–2026`, **plus pre-1950 Brass-logit historical backcast for Colombia (`1935–1949`)** anchored to LAMBdA / DANE 1938 (`e0 = 37.5`), LAMBdA 1944 (`e0 = 42.5`), and UN WPP 2024 1950 (`e0 = " + f"{co_e0_1950:.2f}" + "`). Calendar years `1935–1949` (CO) are tagged as modeled historical backcast; `1950–2023` use UN WPP 2024 estimates; `2024–2026` use UN WPP 2024 Medium Variant projections.\n")
-        f.write("- **Pre-1950 (Other Countries) & Subnational (Admin-1) Note:** In Phase 0, pre-1950 cohorts for the other 9 countries (`1926–1949`), Colombia `1926–1934`, and uncomputed Admin-1 subregions display honest letter placeholders (`entre A y B de cada 1.000`) rather than invented digits until Wave 1/2 real LAMBdA/HMD/NSO ingestion runs.\n\n")
+        f.write("- **Coverage:** Complete single-year Lexis-diagonal cohort survivorship for all 10 target countries (`CO, BR, MX, AR, ES, US, CA, FR, SE, JP`) for birth years `1950–2026`, **plus pre-1950 Brass-logit historical backcast for Colombia (`1935–1949`)** anchored to LAMBdA / DANE 1938 (`e0 = 37.5`), LAMBdA 1944 (`e0 = 42.5`), UN WPP 2024 1950 (`e0 = " + f"{co_e0_1950:.2f}" + "`), and literature-based pilot anchors for Colombia `1899–1934` (family view only, see below). Calendar years `1935–1949` (CO) are tagged as modeled historical backcast; `1950–2023` use UN WPP 2024 estimates; `2024–2026` use UN WPP 2024 Medium Variant projections.\n")
+        f.write("- **Pre-1950 (Other Countries) & Subnational (Admin-1) Note:** In Phase 0, pre-1950 cohorts for the other 9 countries (`1926–1949`), Colombia `1899–1934` in the main timeline/compare views (they are available only in the Colombia family-view pilot, shown dashed until 1950), and uncomputed Admin-1 subregions display honest letter placeholders (`entre A y B de cada 1.000`) rather than invented digits until Wave 1/2 real LAMBdA/HMD/NSO ingestion runs.\n\n")
         f.write("## Exact Formula\n\n")
         f.write("For birth year $c \\in [1950, 2026]$ and target age $a \\in [0, 2026 - c]$:\n\n")
         f.write("$$S(c, a) = \\prod_{k=0}^{a-1} (1 - q_{k,\\, c+k})$$\n\n")
@@ -344,6 +361,17 @@ def main() -> int:
         f.write(f"| 1935 (age 91 in 2026) | {c35['l'][-1]}–{c35['h'][-1]} (mid {c35['m'][-1]}) | {c35['m'][5]} |\n")
         f.write(f"| 1940 (age 86 in 2026) | {c40['l'][-1]}–{c40['h'][-1]} (mid {c40['m'][-1]}) | {c40['m'][5]} |\n")
         f.write(f"| 1945 (age 81 in 2026) | {c45['l'][-1]}–{c45['h'][-1]} (mid {c45['m'][-1]}) | {c45['m'][5]} |\n")
+        f.write("\n## Colombia Family-View Literature Estimates (1899–1934, family view only)\n\n")
+        f.write("For the Colombia family-view pilot, birth years **1899–1934** are available using the same Brass-logit relational scaling extended with approximate literature-based life-expectancy anchors (published pilot values, pending demographer review): `1899 ≈ 29.0`, `1910 ≈ 31.0`, `1920 ≈ 32.0`, `1930 ≈ 34.0`, joined to the approved `1935 = 36.2` anchor. The pilot chooses the conservative historical series consistent with the approved 1935 anchor; literature also reports a higher ~40-year series for the first decades of the 20th century.\n\n")
+        f.write("Sources: Flórez Nieto (2000), *Las transformaciones sociodemográficas en Colombia durante el siglo XX* (Banco de la República / Tercer Mundo); Flórez y Romero (2010), “La demografía de Colombia en el siglo XIX”, in Meisel y Ramírez (eds.), FCE / Banco de la República (cited in Borradores de Economía 1027, 2017); Ocampo y Romero Baquero (2024), *CEPAL Review* 143 (life expectancy ≈ 30 years in 1905; infant mortality ≈ 187 per 1,000). In the family graph these estimates — together with the 1935–1949 modeled backcast — are drawn as a **dashed line until 1950**, where official UN WPP 2024 estimates begin.\n\n")
+        c1899 = countries_out["CO"]["cohorts"]["1899"]
+        c1905 = countries_out["CO"]["cohorts"]["1905"]
+        c1930 = countries_out["CO"]["cohorts"]["1930"]
+        f.write("| Colombia Birth Year | End of curve (per 1,000, pilot band) | Reached age 5 (per 1,000) |\n")
+        f.write("| :--- | :--- | :--- |\n")
+        f.write(f"| 1899 (age 100 in 1999; WPP table cap) | {c1899['l'][-1]}–{c1899['h'][-1]} (mid {c1899['m'][-1]}) | {c1899['m'][5]} |\n")
+        f.write(f"| 1905 (age 100 in 2005; WPP table cap) | {c1905['l'][-1]}–{c1905['h'][-1]} (mid {c1905['m'][-1]}) | {c1905['m'][5]} |\n")
+        f.write(f"| 1930 (age 96 in 2026) | {c1930['l'][-1]}–{c1930['h'][-1]} (mid {c1930['m'][-1]}) | {c1930['m'][5]} |\n")
 
     print(f"Wrote {data_js_path} ({os.path.getsize(data_js_path):,} bytes) and {sources_md_path}")
     return 0

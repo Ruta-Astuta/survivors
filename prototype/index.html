@@ -57,7 +57,13 @@
   <header class="site-header">
     <div class="container header-row">
       <div class="brand-group">
-        <span id="brand-title" class="brand-title">Seguimos aquí</span>
+        <span class="brand-lockup">
+          <picture class="brand-logo">
+            <source media="(prefers-reduced-motion: reduce)" srcset="brand-logo-static.png" />
+            <img src="brand-logo.gif" alt="" width="32" height="32" />
+          </picture>
+          <span id="brand-title" class="brand-title">Seguimos aquí</span>
+        </span>
         <span id="edition-badge" class="edition-badge">Datos a 2026</span>
         <a href="#sources-dialog" id="open-sources-link" class="preview-chip">Vista previa · UN WPP 2024</a>
       </div>
@@ -394,8 +400,8 @@
 
         <form id="family-add-form" class="family-form">
           <input type="text" id="fam-label" placeholder="Ej. Mamá, Abuela" maxlength="18" required />
-          <input type="number" id="fam-year" min="1935" max="2025" value="1975" required aria-label="Año de nacimiento" />
-          <input type="number" id="fam-death-year" min="1935" max="2026" inputmode="numeric" placeholder="Fallecimiento (opcional)" aria-label="Año de fallecimiento (opcional)" />
+          <input type="number" id="fam-year" min="1899" max="2025" value="1975" required aria-label="Año de nacimiento" />
+          <input type="number" id="fam-death-year" min="1899" max="2026" inputmode="numeric" placeholder="Fallecimiento (opcional)" aria-label="Año de fallecimiento (opcional)" />
           <select id="fam-country" aria-label="País"></select>
           <button type="submit" class="btn-primary" id="fam-add-btn">Agregar persona</button>
         </form>
@@ -405,6 +411,7 @@
         <div class="family-visual-grid">
           <div class="svg-wrap">
             <svg id="family-svg" viewBox="0 0 560 230" role="img" aria-label="Línea de tiempo familiar compartida"></svg>
+            <p id="family-estimate-note" class="subtle-note family-estimate-note"></p>
           </div>
 
           <!-- Static WhatsApp Preview Card Mock -->
