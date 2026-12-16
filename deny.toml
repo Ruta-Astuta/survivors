@@ -27,7 +27,7 @@ multiple-versions = "warn"
 wildcards = "deny"
 highlight = "all"
 deny = [
-    { name = "tokio", wrappers = [] },
+    { name = "tokio", wrappers = ["wasm-bindgen-futures"], reason = "wasm-bindgen-futures lists tokio only for cfg(all(target_os = \"emscripten\", wasm_bindgen_unstable_tokio)); not built for our targets" },
     { name = "reqwest", wrappers = [] },
     { name = "hyper", wrappers = [] },
     { name = "openssl-sys", wrappers = [] },
