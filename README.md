@@ -9,6 +9,10 @@
 
 *(Hosted on GitHub Pages strictly as the Phase 0 usability prototype; production Rust/WASM deployment targets Cloudflare Pages per [docs/specs/2026-12-16-survivors-design-rev2.md](docs/specs/2026-12-16-survivors-design-rev2.md).)*
 
+[![Animated preview: the 1,000-dot crowd for Colombia 1950 as the timeline is scrubbed from birth to 2026](docs/assets/demo-scrub.gif)](https://ruta-astuta.github.io/survivors/)
+
+*Two visual styles — Linear-inspired dark SaaS and shadcn/ui zinc — are chosen with small animated colour GIF swatches in the header (no words). Local E2E verification: `cd e2e && npm ci && npx playwright install chromium && npm test`.*
+
 **Survivors** is an open-source, non-profit, zero-tracking demographic web app and citable open dataset. Using real single-year cohort life tables along the **Lexis diagonal** (not misleading period life expectancy), it shows how many people born in your country and region in your birth year remain alive as of the current edition — with honest uncertainty ranges, side-by-side comparisons, a privacy-preserving `#fragment` Family View, and a classroom kit in **Spanish, Portuguese, and English**.
 
 * **Technical specification (Rev 2.1):** [docs/specs/2026-12-16-survivors-design-rev2.md](docs/specs/2026-12-16-survivors-design-rev2.md)

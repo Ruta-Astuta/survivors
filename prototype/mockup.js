@@ -345,6 +345,373 @@
     },
   };
 
+  // Copy added during the preview-polish pass (all three languages; overrides a few legacy strings).
+  const I18N_EXTRA = {
+    es: {
+      sourcesLink: "Vista previa · UN WPP 2024",
+      feedbackBtn: "Danos tu opinión",
+      shareBtn: "Compartir",
+      shareCopyLink: "Copiar enlace",
+      shareCopied: "Enlace copiado",
+      tabWidget: "Crear tarjeta para compartir",
+      pageTitle: "Seguimos aquí — ¿Cuántos de tu generación siguen aquí?",
+      regionBarLabel: "Regiones próximamente:",
+      regionRoadmap: "Antioquia, Bogotá D.C. y Valle del Cauca (Colombia) · California, Nueva York y Texas (EE. UU.)",
+      footerCredits: "Datos: UN World Population Prospects 2024 (Naciones Unidas) · Vista previa sin rastreadores ni solicitudes externas.",
+      requestTitle: "Aún no hemos compilado este país",
+      requestBack: "Volver a los 10 países",
+      reqGithub: "Pedir este país en GitHub",
+      reqCsv: "Cómo aportar datos censales (CSV)",
+      searchTagCountry: "País",
+      searchTagRequest: "Solicitar país",
+      searchNoResults: "Sin resultados. Prueba con otro nombre.",
+      variantsTitle: "Panel de pruebas",
+      variantsVoice: "Voz del titular:",
+      variantsVoiceThird: "3.ª persona («personas nacidas en…»)",
+      variantsVoiceFirst: "1.ª plural («que nacimos en…»)",
+      variantsIqr: "Mostrar rango intercuartílico de duración de vida",
+      lblScrub: "Recorrer edad en la línea del tiempo",
+      waEyebrow: "Vista previa al compartir en WhatsApp (maqueta)",
+      wcUrlLabel: "Enlace generado (solo cliente):",
+      wcCopiedLink: "Enlace copiado (el nombre y saludo solo viajan en #w=v1).",
+      wcCopiedIframe: "Código <iframe> seguro (sandbox=\"allow-scripts\") copiado.",
+      familyIntro: "Coloca hasta 6 personas de tu familia o círculo cercano en una sola línea del tiempo. Esta vista viaja únicamente en el fragmento del enlace (<code>#f=v1</code>): nunca se envía a un servidor, aunque cualquier persona que reciba el enlace podrá leerla.",
+      famLabelPh: "Ej. Mamá, Abuela",
+      famYearAria: "Año de nacimiento",
+      famCountryAria: "País",
+      famAddBtn: "Agregar persona",
+      famRemoveAria: (name) => `Quitar ${name}`,
+      famLinkSaved: (hash) => `Enlace guardado en la barra de direcciones (${hash})`,
+      familySharedBanner: (list) => `Vista familiar compartida (${list}). ¿Quieres explorar también tu generación?`,
+      waFamilyKicker: (brand, place, yr) => `${brand} · ${place} (${yr})`,
+      waFamilyBig: (lo, hi, n) => `Entre ${fmt(lo, "es")} y ${fmt(hi, "es")} de cada ${fmt(n, "es")}`,
+      waFamilyPlaceholder: "Entre A y B de cada 1.000",
+      waFamilySub: (list) => `Vista familiar: ${list}`,
+      waMetaDesc: "Toca para ver la línea de tiempo y comparar con tu generación.",
+      wcIntro: "Crea una tarjeta interactiva para enviársela a una persona conocida (o incrustarla en un aula o artículo). Primero le pregunta su intuición sobre cuántos de su generación siguen aquí, luego revela los datos reales de la ONU y la invita a explorar o apoyar el proyecto. El nombre y saludo viajan solo en el fragmento del enlace (<code>#w=v1</code>), nunca se envían a un servidor.",
+      wcLblKind: "Tipo de tarjeta",
+      wcKindGuess: "Adivina cuántos de tu generación siguen aquí",
+      wcKindProgress: "Adivina el progreso en 30 años (llegar a los 5 años)",
+      wcLblCountry: "Lugar de nacimiento",
+      wcLblYear: "Año de nacimiento",
+      wcLblTo: "Nombre de tu conocido (opcional, máx. 24 caracteres)",
+      wcToPh: "Ej. Carlos",
+      wcLblMsg: "Saludo breve (opcional, máx. 80 caracteres)",
+      wcMsgPh: "Ej. ¿Cuántos crees que siguen aquí de tu año?",
+      wcPreviewEyebrow: "Vista previa de la pregunta que recibirá",
+      wcPreviewHint: "El destinatario moverá un control con su estimación antes de revelar la cifra real y el botón para apoyar el proyecto.",
+      wpDisclosure: "Alguien te compartió esta pregunta interactiva — el nombre y mensaje vienen solo en tu enlace, no de este sitio.",
+      wpGuessLabel: "Tu estimación (de cada 1.000)",
+      wpBarGuess: "Tu estimación",
+      wpBarReal: "Rango real (ONU WPP 2024)",
+      wpHola: "Hola",
+      wpPara: "Para",
+      wpSubGuess: "Mueve el control con tu intuición y luego compárala con los datos reales de la ONU (WPP 2024).",
+      wpSubProgress: "Mueve el control con tu intuición antes de descubrir cómo cambió la supervivencia infantil en 30 años.",
+      wpVerdictLow: (lo, hi, guess) => `Estimaste más bajo que la realidad: en realidad son entre ${fmt(lo, "es")} y ${fmt(hi, "es")} de cada 1.000 (estimaste ${fmt(guess, "es")}).`,
+      wpVerdictHigh: (lo, hi, guess) => `Estimaste un poco más alto: el rango real está entre ${fmt(lo, "es")} y ${fmt(hi, "es")} de cada 1.000 (estimaste ${fmt(guess, "es")}).`,
+      wpVerdictWithin: (lo, hi, guess) => `¡Muy cerca! Tu intuición (${fmt(guess, "es")}) cayó dentro del rango real: entre ${fmt(lo, "es")} y ${fmt(hi, "es")} de cada 1.000.`,
+      wpNoteProgress: (e5, yrEarlier, place, n) => `Treinta años antes (${yrEarlier}), solo alrededor de ${fmt(e5, "es")} de cada ${fmt(n, "es")} llegaban a los 5 años en ${place} (UN WPP 2024).`,
+      wpNoteProgressFallback: "Datos calculados a partir de UN WPP 2024 (sin decimales, con banda de incertidumbre provisional).",
+      wpNoteGuess: (place, yr) => `Calculado sobre la diagonal de cohorte real de UN WPP 2024 para ${place} (${yr} → ${REF_YEAR}). Este proyecto es sin fines de lucro y de código abierto: ayúdanos a mejorarlo.`,
+      dialogTitle: "Fuentes, certeza y límites de esta vista previa",
+      dialogClose: "Cerrar",
+      dialogBody: (v) => `<p><strong>Fuente principal:</strong> ${v.source_name}.</p>
+        <p><strong>Vigencia verificada:</strong> ${v.next_un_revision_note}</p>
+        <p><strong>Fórmula exacta (diagonal de Lexis):</strong> <code>S(c, a) = ∏ (1 − q(k, c + k))</code> para <code>k = 0 .. a − 1</code>.</p>
+        <p><strong>Cobertura y proyecciones:</strong> Los años 1950–${EST_END} son estimaciones oficiales de la ONU; ${EST_END + 1}–${REF_YEAR} son proyecciones de variante media, señaladas en la franja bajo la línea del tiempo. Colombia incluye un retrocálculo histórico modelado para 1935–1949.</p>
+        <p><strong>Bandas provisionales (Fase 0):</strong> El rango mostrado en esta vista previa es provisional para evaluar la comprensión de los puntos a medio tono; la versión 1 calibrará los márgenes contra HMD, IPUMS y <code>censobr</code>.</p>
+        <p><strong>Supervivencia vs. residencia:</strong> Mide supervivencia biológica en cualquier lugar del mundo aplicando las tasas del país de origen (no descuenta emigración).</p>`,
+      fbDialogTitle: "Tu opinión mejora este prototipo",
+      fbClose: "Cerrar",
+      fbSurfacePrefix: "Sección:",
+      fbLblRole: "Perfil / edad (opcional)",
+      fbLblSignal: "¿Cómo te pareció esta sección?",
+      fbLblDots: "¿Qué escala de puntos prefieres?",
+      fbLblComment: "Comentario (español, portugués o inglés)",
+      fbCommentPh: "Cuéntanos qué te llamó la atención, qué te confundió o qué cambiarías…",
+      fbLblJson: "Ver el paquete JSON exacto (cero datos personales, listo para revisión)",
+      fbRoleOpts: ["Prefiero no decir", "Adulto 60+", "Adulto 40–59", "Menor de 40", "Docente", "Demógrafo / investigador", "Desarrollador / diseño"],
+      fbSignalOpts: ["Muy claro / útil", "Me emocionó / generó curiosidad", "Confuso / difícil de leer", "Incómodo / tono sensible", "Error técnico o de datos", "Idea nueva"],
+      fbDotsOpts: ["Sin preferencia todavía", "1.000 puntos", "100 puntos"],
+      fbGithubBtn: "Enviar en GitHub (pre-llenado)",
+      fbCopyBtn: "Copiar JSON (WhatsApp/correo)",
+      fbSaveBtn: "Guardar y descargar .jsonl",
+      fbNeedComment: "Por favor escribe un breve comentario antes de enviar.",
+      fbNeedCommentCopy: "Por favor escribe un breve comentario antes de copiar.",
+      fbNeedCommentSave: "Por favor escribe un breve comentario antes de guardar.",
+      fbGithubOpened: "Se abrió GitHub con el reporte pre-llenado.",
+      fbJsonCopied: "JSON copiado. Puedes pegarlo en WhatsApp o correo para revisión.",
+      fbSaved: (n) => `Guardado (${n} nota(s) en esta sesión) y descargado en .jsonl.`,
+      fbDownloadBtn: "Descargar notas de sesión (.jsonl)",
+      fbSurfaces: { landing_map: "Mapa y buscador de lugar", cohort_crowd: "Multitud de puntos y rango", timeline_coverage: "Línea del tiempo y cobertura", compare: "Comparar generaciones", family_view: "Vista familiar (#f=v1)", notables: "Memoria compartida (21+)", widget_creator: "Creador de tarjetas (#w=v1)", widget_player: "Tarjeta interactiva (adivina)", general: "Comentario general" },
+      notablesEmpty: "Sin registros en esta muestra reducida de vista previa para esta edad y país.",
+      notablesInternational: (name) => `${name} (muestra internacional)`,
+      notableLifeDeceased: (b, d, age) => `n. ${b} – f. ${d} (${age} años)`,
+      notableLifeLiving: (b, age) => `n. ${b} · ${age} años`,
+      placeholderSubline: "Esta vista previa solo muestra números reales calculados para los 10 países completos (1950–2025; Colombia desde 1935).",
+      supportBtn: "Apoyar el proyecto",
+      supportFooterBtn: "Apoyar / Colaborar con el proyecto",
+      supportTitle: "Apoya este proyecto abierto y sin fines de lucro",
+      supportClose: "Cerrar",
+      supportIntro: "Seguimos aquí es gratuito, sin anuncios ni rastreadores, y publica sus datos y código abiertamente. Puedes apoyarlo hoy a través de estos canales verificados:",
+      supportTax: "Transparencia: no aceptamos donaciones monetarias ni cargamos pasarelas de pago hasta que la cuenta fiscal verificada esté activa y publicada en el repositorio.",
+      supCards: [
+        ["Aportar datos censales (CSV)", "Comparte tablas oficiales de tu país o región siguiendo nuestro esquema abierto."],
+        ["Traducciones, pruebas y código", "Ayuda con revisiones ES/PT/EN, pruebas con adultos mayores o desarrollo en Rust."],
+        ["Alianzas y patrocinio institucional", "Escríbenos en GitHub Discussions si representas un aula, fundación o patrocinador."],
+        ["Hoja de ruta sin fines de lucro", "Consulta nuestro proceso transparente para habilitar patrocinio fiscal antes de aceptar donaciones."]
+      ],
+      unsupportedDesc: (name) => `${name} todavía no forma parte de los 10 países iniciales. Puedes abrir una solicitud en GitHub o consultar cómo aportar datos censales verificables.`,
+    },
+    pt: {
+      sourcesLink: "Prévia · UN WPP 2024",
+      feedbackBtn: "Dê sua opinião",
+      shareBtn: "Compartilhar",
+      shareCopyLink: "Copiar link",
+      shareCopied: "Link copiado",
+      tabWidget: "Criar cartão para compartilhar",
+      pageTitle: "Seguimos aqui — Quantos da sua geração continuam aqui?",
+      regionBarLabel: "Regiões em breve:",
+      regionRoadmap: "Antioquia, Bogotá D.C. e Valle del Cauca (Colômbia) · Califórnia, Nova York e Texas (EUA)",
+      footerCredits: "Dados: UN World Population Prospects 2024 (Nações Unidas) · Prévia sem rastreadores nem solicitações externas.",
+      requestTitle: "Ainda não compilamos este país",
+      requestBack: "Voltar aos 10 países",
+      reqGithub: "Pedir este país no GitHub",
+      reqCsv: "Como contribuir dados censitários (CSV)",
+      searchTagCountry: "País",
+      searchTagRequest: "Solicitar país",
+      searchNoResults: "Sem resultados. Tente outro nome.",
+      variantsTitle: "Painel de testes",
+      variantsVoice: "Voz da manchete:",
+      variantsVoiceThird: "3.ª pessoa («pessoas nascidas em…»)",
+      variantsVoiceFirst: "1.ª pessoa do plural («que nascemos em…»)",
+      variantsIqr: "Mostrar intervalo interquartil de duração da vida",
+      lblScrub: "Percorrer idade na linha do tempo",
+      waEyebrow: "Prévia ao compartilhar no WhatsApp (maquete)",
+      wcUrlLabel: "Link gerado (somente no cliente):",
+      wcCopiedLink: "Link copiado (o nome e o cumprimento só viajam em #w=v1).",
+      wcCopiedIframe: "Código <iframe> seguro (sandbox=\"allow-scripts\") copiado.",
+      familyIntro: "Coloque até 6 pessoas da sua família ou círculo próximo em uma única linha do tempo. Esta visão viaja apenas no fragmento do link (<code>#f=v1</code>): nunca é enviada a um servidor, embora qualquer pessoa que receba o link possa lê-la.",
+      famLabelPh: "Ex.: Mãe, Avó",
+      famYearAria: "Ano de nascimento",
+      famCountryAria: "País",
+      famAddBtn: "Adicionar pessoa",
+      famRemoveAria: (name) => `Remover ${name}`,
+      famLinkSaved: (hash) => `Link salvo na barra de endereços (${hash})`,
+      familySharedBanner: (list) => `Visão familiar compartilhada (${list}). Quer explorar também a sua geração?`,
+      waFamilyKicker: (brand, place, yr) => `${brand} · ${place} (${yr})`,
+      waFamilyBig: (lo, hi, n) => `Entre ${fmt(lo, "pt")} e ${fmt(hi, "pt")} de cada ${fmt(n, "pt")}`,
+      waFamilyPlaceholder: "Entre A e B de cada 1.000",
+      waFamilySub: (list) => `Visão familiar: ${list}`,
+      waMetaDesc: "Toque para ver a linha do tempo e comparar com a sua geração.",
+      wcIntro: "Crie um cartão interativo para enviar a uma pessoa conhecida (ou incorporar em uma aula ou artigo). Primeiro pergunta a intuição sobre quantos da sua geração continuam aqui, depois revela os dados reais da ONU e convida a explorar ou apoiar o projeto. O nome e a saudação viajam apenas no fragmento do link (<code>#w=v1</code>), nunca são enviados a um servidor.",
+      wcLblKind: "Tipo de cartão",
+      wcKindGuess: "Adivinhe quantos da sua geração continuam aqui",
+      wcKindProgress: "Adivinhe o progresso em 30 anos (chegar aos 5 anos)",
+      wcLblCountry: "Local de nascimento",
+      wcLblYear: "Ano de nascimento",
+      wcLblTo: "Nome da pessoa (opcional, máx. 24 caracteres)",
+      wcToPh: "Ex.: Carlos",
+      wcLblMsg: "Saudação curta (opcional, máx. 80 caracteres)",
+      wcMsgPh: "Ex.: Quantos você acha que continuam aqui do seu ano?",
+      wcPreviewEyebrow: "Prévia da pergunta que receberá",
+      wcPreviewHint: "A pessoa moverá um controle com sua estimativa antes de revelar o número real e o botão para apoiar o projeto.",
+      wpDisclosure: "Alguém compartilhou esta pergunta interativa com você — o nome e a mensagem vêm apenas no seu link, não deste site.",
+      wpGuessLabel: "Sua estimativa (de cada 1.000)",
+      wpBarGuess: "Sua estimativa",
+      wpBarReal: "Faixa real (ONU WPP 2024)",
+      wpHola: "Olá",
+      wpPara: "Para",
+      wpSubGuess: "Mova o controle com sua intuição e depois compare com os dados reais da ONU (WPP 2024).",
+      wpSubProgress: "Mova o controle com sua intuição antes de descobrir como mudou a sobrevivência infantil em 30 anos.",
+      wpVerdictLow: (lo, hi, guess) => `Você estimou menos do que a realidade: na verdade são entre ${fmt(lo, "pt")} e ${fmt(hi, "pt")} de cada 1.000 (você estimou ${fmt(guess, "pt")}).`,
+      wpVerdictHigh: (lo, hi, guess) => `Você estimou um pouco mais alto: a faixa real está entre ${fmt(lo, "pt")} e ${fmt(hi, "pt")} de cada 1.000 (você estimou ${fmt(guess, "pt")}).`,
+      wpVerdictWithin: (lo, hi, guess) => `Muito perto! Sua intuição (${fmt(guess, "pt")}) ficou dentro da faixa real: entre ${fmt(lo, "pt")} e ${fmt(hi, "pt")} de cada 1.000.`,
+      wpNoteProgress: (e5, yrEarlier, place, n) => `Trinta anos antes (${yrEarlier}), apenas cerca de ${fmt(e5, "pt")} de cada ${fmt(n, "pt")} chegavam aos 5 anos em ${place} (UN WPP 2024).`,
+      wpNoteProgressFallback: "Dados calculados a partir do UN WPP 2024 (sem decimais, com faixa de incerteza provisória).",
+      wpNoteGuess: (place, yr) => `Calculado sobre a diagonal de coorte real do UN WPP 2024 para ${place} (${yr} → ${REF_YEAR}). Este projeto é sem fins lucrativos e de código aberto: ajude-nos a melhorá-lo.`,
+      dialogTitle: "Fontes, certeza e limites desta prévia",
+      dialogClose: "Fechar",
+      dialogBody: (v) => `<p><strong>Fonte principal:</strong> ${v.source_name}.</p>
+        <p><strong>Vigência verificada:</strong> ${v.next_un_revision_note}</p>
+        <p><strong>Fórmula exata (diagonal de Lexis):</strong> <code>S(c, a) = ∏ (1 − q(k, c + k))</code> para <code>k = 0 .. a − 1</code>.</p>
+        <p><strong>Cobertura e projeções:</strong> Os anos 1950–${EST_END} são estimativas oficiais da ONU; ${EST_END + 1}–${REF_YEAR} são projeções de variante média, indicadas na faixa abaixo da linha do tempo. A Colômbia inclui um retrocálculo histórico modelado para 1935–1949.</p>
+        <p><strong>Faixas provisórias (Fase 0):</strong> A faixa exibida nesta prévia é provisória para avaliar a compreensão dos pontos em meio-tom; a versão 1 calibrará as margens contra HMD, IPUMS e <code>censobr</code>.</p>
+        <p><strong>Sobrevivência vs. residência:</strong> Mede a sobrevivência biológica em qualquer lugar do mundo aplicando as taxas do país de origem (não desconta a emigração).</p>`,
+      fbDialogTitle: "Sua opinião melhora este protótipo",
+      fbClose: "Fechar",
+      fbSurfacePrefix: "Seção:",
+      fbLblRole: "Perfil / idade (opcional)",
+      fbLblSignal: "Como foi esta seção?",
+      fbLblDots: "Qual escala de pontos você prefere?",
+      fbLblComment: "Comentário (espanhol, português ou inglês)",
+      fbCommentPh: "Conte o que chamou sua atenção, o que confundiu ou o que mudaria…",
+      fbLblJson: "Ver o pacote JSON exato (zero dados pessoais, pronto para revisão)",
+      fbRoleOpts: ["Prefiro não dizer", "Adulto 60+", "Adulto 40–59", "Menor de 40", "Docente", "Demógrafo / pesquisador", "Desenvolvedor / design"],
+      fbSignalOpts: ["Muito claro / útil", "Emocionou / gerou curiosidade", "Confuso / difícil de ler", "Desconfortável / tom sensível", "Erro técnico ou de dados", "Ideia nova"],
+      fbDotsOpts: ["Sem preferência ainda", "1.000 pontos", "100 pontos"],
+      fbGithubBtn: "Enviar no GitHub (pré-preenchido)",
+      fbCopyBtn: "Copiar JSON (WhatsApp/e-mail)",
+      fbSaveBtn: "Salvar e baixar .jsonl",
+      fbNeedComment: "Escreva um breve comentário antes de enviar.",
+      fbNeedCommentCopy: "Escreva um breve comentário antes de copiar.",
+      fbNeedCommentSave: "Escreva um breve comentário antes de salvar.",
+      fbGithubOpened: "O GitHub foi aberto com o relatório pré-preenchido.",
+      fbJsonCopied: "JSON copiado. Você pode colá-lo no WhatsApp ou e-mail para revisão.",
+      fbSaved: (n) => `Salvo (${n} nota(s) nesta sessão) e baixado em .jsonl.`,
+      fbDownloadBtn: "Baixar notas da sessão (.jsonl)",
+      fbSurfaces: { landing_map: "Mapa e busca de local", cohort_crowd: "Multidão de pontos e faixa", timeline_coverage: "Linha do tempo e cobertura", compare: "Comparar gerações", family_view: "Visão familiar (#f=v1)", notables: "Memória compartilhada (21+)", widget_creator: "Criador de cartões (#w=v1)", widget_player: "Cartão interativo (adivinhe)", general: "Comentário geral" },
+      notablesEmpty: "Sem registros nesta amostra reduzida da prévia para esta idade e país.",
+      notablesInternational: (name) => `${name} (amostra internacional)`,
+      notableLifeDeceased: (b, d, age) => `n. ${b} – f. ${d} (${age} anos)`,
+      notableLifeLiving: (b, age) => `n. ${b} · ${age} anos`,
+      placeholderSubline: "Esta prévia mostra apenas números reais calculados para os 10 países completos (1950–2025; Colômbia desde 1935).",
+      supportBtn: "Apoiar o projeto",
+      supportFooterBtn: "Apoiar / Colaborar com o projeto",
+      supportTitle: "Apoie este projeto aberto e sem fins lucrativos",
+      supportClose: "Fechar",
+      supportIntro: "Seguimos aqui é gratuito, sem anúncios nem rastreadores, e publica seus dados e código abertamente. Você pode apoiá-lo hoje por estes canais verificados:",
+      supportTax: "Transparência: não aceitamos doações em dinheiro nem carregamos gateways de pagamento até que a conta fiscal verificada esteja ativa e publicada no repositório.",
+      supCards: [
+        ["Contribuir com dados censitários (CSV)", "Compartilhe tabelas oficiais do seu país ou região seguindo nosso esquema aberto."],
+        ["Traduções, testes e código", "Ajude com revisões ES/PT/EN, testes com adultos mais velhos ou desenvolvimento em Rust."],
+        ["Parcerias e patrocínio institucional", "Fale conosco no GitHub Discussions se você representa uma sala de aula, fundação ou patrocinador."],
+        ["Roteiro sem fins lucrativos", "Consulte nosso processo transparente para habilitar patrocínio fiscal antes de aceitar doações."]
+      ],
+      unsupportedDesc: (name) => `${name} ainda não está entre os 10 países iniciais. Você pode abrir uma solicitação no GitHub ou ver como contribuir com dados censitários verificáveis.`,
+    },
+    en: {
+      sourcesLink: "Preview · UN WPP 2024",
+      feedbackBtn: "Give feedback",
+      shareBtn: "Share",
+      shareCopyLink: "Copy link",
+      shareCopied: "Link copied",
+      tabWidget: "Create a shareable card",
+      pageTitle: "Still Here — How many of your generation are still here?",
+      regionBarLabel: "Regions coming soon:",
+      regionRoadmap: "Antioquia, Bogotá D.C. & Valle del Cauca (Colombia) · California, New York & Texas (US)",
+      footerCredits: "Data: UN World Population Prospects 2024 (United Nations) · Preview with zero trackers or third-party requests.",
+      requestTitle: "We haven't compiled this country yet",
+      requestBack: "Back to the 10 countries",
+      reqGithub: "Request this country on GitHub",
+      reqCsv: "How to contribute census data (CSV)",
+      searchTagCountry: "Country",
+      searchTagRequest: "Request country",
+      searchNoResults: "No results. Try another name.",
+      variantsTitle: "Testing panel",
+      variantsVoice: "Headline voice:",
+      variantsVoiceThird: "Third person (“people born in…”)",
+      variantsVoiceFirst: "First person plural (“we born in…”)",
+      variantsIqr: "Show interquartile lifespan span",
+      lblScrub: "Scrub age on the timeline",
+      waEyebrow: "WhatsApp share preview (mock)",
+      wcUrlLabel: "Generated link (client-side only):",
+      wcCopiedLink: "Link copied (name and greeting travel only in #w=v1).",
+      wcCopiedIframe: "Safe <iframe> code (sandbox=\"allow-scripts\") copied.",
+      familyIntro: "Place up to 6 people from your family or close circle on a single timeline. This view travels only in the link fragment (<code>#f=v1</code>): it is never sent to a server, although anyone who receives the link can read it.",
+      famLabelPh: "e.g. Mom, Grandma",
+      famYearAria: "Birth year",
+      famCountryAria: "Country",
+      famAddBtn: "Add person",
+      famRemoveAria: (name) => `Remove ${name}`,
+      famLinkSaved: (hash) => `Link saved in the address bar (${hash})`,
+      familySharedBanner: (list) => `Shared family view (${list}). Want to explore your own generation too?`,
+      waFamilyKicker: (brand, place, yr) => `${brand} · ${place} (${yr})`,
+      waFamilyBig: (lo, hi, n) => `Between ${fmt(lo, "en")} and ${fmt(hi, "en")} of every ${fmt(n, "en")}`,
+      waFamilyPlaceholder: "Between A and B of every 1,000",
+      waFamilySub: (list) => `Family view: ${list}`,
+      waMetaDesc: "Tap to see the timeline and compare with your generation.",
+      wcIntro: "Create an interactive card to send to someone you know (or embed in a classroom or article). First it asks them to guess how many of their generation are still here, then reveals the real UN data and invites them to explore or support the project. The name and greeting travel only in the link fragment (<code>#w=v1</code>), never sent to a server.",
+      wcLblKind: "Card type",
+      wcKindGuess: "Guess how many of your generation are still here",
+      wcKindProgress: "Guess progress over 30 years (reaching age 5)",
+      wcLblCountry: "Birthplace",
+      wcLblYear: "Birth year",
+      wcLblTo: "Recipient name (optional, max 24 characters)",
+      wcToPh: "e.g. Carlos",
+      wcLblMsg: "Short greeting (optional, max 80 characters)",
+      wcMsgPh: "e.g. How many do you think are still here from your year?",
+      wcPreviewEyebrow: "Preview of the question they will receive",
+      wcPreviewHint: "The recipient will move a slider with their estimate before revealing the real figure and the support button.",
+      wpDisclosure: "Someone shared this interactive question with you — the name and message come only from your link, not from this site.",
+      wpGuessLabel: "Your estimate (of every 1,000)",
+      wpBarGuess: "Your estimate",
+      wpBarReal: "Actual range (UN WPP 2024)",
+      wpHola: "Hello",
+      wpPara: "For",
+      wpSubGuess: "Move the slider with your intuition, then compare it with the real UN data (WPP 2024).",
+      wpSubProgress: "Move the slider with your intuition before discovering how child survival changed over 30 years.",
+      wpVerdictLow: (lo, hi, guess) => `You guessed lower than reality: the actual range is between ${fmt(lo, "en")} and ${fmt(hi, "en")} of every 1,000 (you guessed ${fmt(guess, "en")}).`,
+      wpVerdictHigh: (lo, hi, guess) => `You guessed a little higher: the actual range is between ${fmt(lo, "en")} and ${fmt(hi, "en")} of every 1,000 (you guessed ${fmt(guess, "en")}).`,
+      wpVerdictWithin: (lo, hi, guess) => `Very close! Your intuition (${fmt(guess, "en")}) fell within the actual range: between ${fmt(lo, "en")} and ${fmt(hi, "en")} of every 1,000.`,
+      wpNoteProgress: (e5, yrEarlier, place, n) => `Thirty years earlier (${yrEarlier}), only about ${fmt(e5, "en")} of every ${fmt(n, "en")} reached age 5 in ${place} (UN WPP 2024).`,
+      wpNoteProgressFallback: "Computed from UN WPP 2024 (no decimals, provisional uncertainty band).",
+      wpNoteGuess: (place, yr) => `Computed along the real UN WPP 2024 cohort diagonal for ${place} (${yr} → ${REF_YEAR}). This project is non-profit and open source: help us improve it.`,
+      dialogTitle: "Sources, certainty and limits of this preview",
+      dialogClose: "Close",
+      dialogBody: (v) => `<p><strong>Primary source:</strong> ${v.source_name}.</p>
+        <p><strong>Verified vintage:</strong> ${v.next_un_revision_note}</p>
+        <p><strong>Exact formula (Lexis diagonal):</strong> <code>S(c, a) = ∏ (1 − q(k, c + k))</code> for <code>k = 0 .. a − 1</code>.</p>
+        <p><strong>Coverage and projections:</strong> Years 1950–${EST_END} are official UN estimates; ${EST_END + 1}–${REF_YEAR} are medium-variant projections, marked in the stripe beneath the timeline. Colombia includes a modeled historical backcast for 1935–1949.</p>
+        <p><strong>Provisional bands (Phase 0):</strong> The range shown in this preview is provisional, to test comprehension of the half-tone dots; version 1 will calibrate margins against HMD, IPUMS and <code>censobr</code>.</p>
+        <p><strong>Survival vs. residence:</strong> Measures biological survival anywhere in the world by applying origin-country rates (does not subtract emigration).</p>`,
+      fbDialogTitle: "Your feedback improves this prototype",
+      fbClose: "Close",
+      fbSurfacePrefix: "Section:",
+      fbLblRole: "Profile / age (optional)",
+      fbLblSignal: "How did this section feel?",
+      fbLblDots: "Which dot scale do you prefer?",
+      fbLblComment: "Comment (Spanish, Portuguese or English)",
+      fbCommentPh: "Tell us what caught your eye, what confused you, or what you would change…",
+      fbLblJson: "View the exact JSON package (zero personal data, ready for review)",
+      fbRoleOpts: ["Prefer not to say", "Adult 60+", "Adult 40–59", "Under 40", "Teacher", "Demographer / researcher", "Developer / design"],
+      fbSignalOpts: ["Very clear / useful", "Moved / sparked curiosity", "Confusing / hard to read", "Uncomfortable / sensitive tone", "Technical or data error", "New idea"],
+      fbDotsOpts: ["No preference yet", "1,000 dots", "100 dots"],
+      fbGithubBtn: "Send on GitHub (prefilled)",
+      fbCopyBtn: "Copy JSON (WhatsApp/email)",
+      fbSaveBtn: "Save and download .jsonl",
+      fbNeedComment: "Please write a short comment before sending.",
+      fbNeedCommentCopy: "Please write a short comment before copying.",
+      fbNeedCommentSave: "Please write a short comment before saving.",
+      fbGithubOpened: "GitHub opened with the prefilled report.",
+      fbJsonCopied: "JSON copied. You can paste it in WhatsApp or email for review.",
+      fbSaved: (n) => `Saved (${n} note(s) in this session) and downloaded as .jsonl.`,
+      fbDownloadBtn: "Download session notes (.jsonl)",
+      fbSurfaces: { landing_map: "Map & place search", cohort_crowd: "Dot crowd & range", timeline_coverage: "Timeline & coverage", compare: "Compare generations", family_view: "Family view (#f=v1)", notables: "Shared memory (21+)", widget_creator: "Card creator (#w=v1)", widget_player: "Interactive card (guess)", general: "General comment" },
+      notablesEmpty: "No entries in this small preview sample for this age and country.",
+      notablesInternational: (name) => `${name} (international sample)`,
+      notableLifeDeceased: (b, d, age) => `b. ${b} – d. ${d} (age ${age})`,
+      notableLifeLiving: (b, age) => `b. ${b} · age ${age}`,
+      placeholderSubline: "This preview only shows real computed numbers for the complete 10 countries (1950–2025; Colombia from 1935).",
+      supportBtn: "Support the project",
+      supportFooterBtn: "Support / Contribute to the project",
+      supportTitle: "Support this open-source, non-profit project",
+      supportClose: "Close",
+      supportIntro: "Seguimos aquí is free, ad-free, tracker-free, and publishes its data and code openly. You can support it today through these verified channels:",
+      supportTax: "Transparency: we do not accept monetary donations or load payment gateways until the verified fiscal account is active and published in the repository.",
+      supCards: [
+        ["Contribute census data (CSV)", "Share official tables from your country or region following our open schema."],
+        ["Translations, testing and code", "Help with ES/PT/EN reviews, testing with older adults, or Rust development."],
+        ["Partnerships and institutional sponsorship", "Write to us on GitHub Discussions if you represent a classroom, foundation or sponsor."],
+        ["Non-profit roadmap", "See our transparent process for enabling fiscal sponsorship before accepting donations."]
+      ],
+      unsupportedDesc: (name) => `${name} is not yet among the initial 10 countries. You can open a request on GitHub or see how to submit verifiable census data.`,
+    },
+  };
+  for (const lang of Object.keys(I18N)) {
+    Object.assign(I18N[lang], I18N_EXTRA[lang]);
+  }
+  I18N.es.projectionTag = "Proyección ONU · WPP 2024";
+  I18N.pt.projectionTag = "Projeção ONU · WPP 2024";
+  I18N.en.projectionTag = "UN projection · WPP 2024";
+  I18N.es.themeLinearAria = "Estilo Linear (SaaS oscuro)";
+  I18N.es.themeShadcnAria = "Estilo shadcn/ui (zinc claro)";
+  I18N.pt.themeLinearAria = "Estilo Linear (SaaS escuro)";
+  I18N.pt.themeShadcnAria = "Estilo shadcn/ui (zinc claro)";
+  I18N.en.themeLinearAria = "Linear style (dark SaaS)";
+  I18N.en.themeShadcnAria = "shadcn/ui style (light zinc)";
+
   function fmt(num, lang) {
     return new Intl.NumberFormat(I18N[lang].locale, { maximumFractionDigits: 0 }).format(num);
   }
@@ -455,7 +822,7 @@
 
   const state = {
     lang: DETECTED.lang,
-    theme: "light",
+    theme: (typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "linear" : "shadcn",
     birthYear: 1950,
     country: DETECTED.country,
     regionIdx: 0,
@@ -570,12 +937,47 @@
     return scale === 100 ? Math.round(per1000 / 10) : per1000;
   }
 
-  // Parse ?variants=1 and #f=v1 family fragment on boot
+  // Parse query state (?lang, ?c, ?y, ?theme, ?scale, ?variants=1, ?usability=1) and #f/#w fragments on boot
   function initFromUrl() {
     const params = new URLSearchParams(window.location.search);
+    if (params.get("usability") === "1") {
+      document.body.classList.add("usability-mode");
+    }
     if (params.get("variants") === "1") {
       document.getElementById("variants-bar").hidden = false;
     }
+    const langParam = (params.get("lang") || "").toLowerCase();
+    if (langParam === "es" || langParam === "pt" || langParam === "en") {
+      const prevDefault = I18N[state.lang].defaultSubject;
+      state.lang = langParam;
+      if (state.subjectLabel === prevDefault) state.subjectLabel = I18N[state.lang].defaultSubject;
+      state.family = [
+        { label: state.lang === "en" ? "Grandma" : state.lang === "pt" ? "Avó" : "Abuela", year: 1950, country: state.country },
+        { label: state.lang === "en" ? "Mom" : state.lang === "pt" ? "Mãe" : "Mamá", year: 1974, country: state.country },
+        { label: state.lang === "en" ? "Me" : state.lang === "pt" ? "Eu" : "Yo", year: 1998, country: state.country },
+      ];
+    }
+    const cParam = (params.get("c") || params.get("country") || "").toUpperCase();
+    if (cParam && DATA.countries[cParam]) {
+      state.country = cParam;
+      state.regionIdx = 0;
+      state.cmpCountry = cParam === "JP" ? "SE" : "JP";
+      state.widgetCreator.country = cParam;
+      state.family = state.family.map((m) => ({ ...m, country: cParam }));
+    }
+    const yParam = parseInt(params.get("y") || params.get("year") || "", 10);
+    if (!isNaN(yParam)) {
+      const minY = countryMinYear(state.country);
+      state.birthYear = Math.max(minY, Math.min(2025, yParam));
+      state.scrubAge = REF_YEAR - state.birthYear;
+    }
+    if (params.get("scale") === "100") state.dotScale = 100;
+    else if (params.get("scale") === "1000") state.dotScale = 1000;
+    const themeParam = params.get("theme");
+    if (themeParam === "linear" || themeParam === "shadcn" || themeParam === "projector") state.theme = themeParam;
+    else if (themeParam === "dark") state.theme = "linear";
+    else if (themeParam === "light") state.theme = "shadcn";
+    if (params.get("voice") === "first" || params.get("voice") === "third") state.voice = params.get("voice");
     if (window.location.hash.startsWith("#f=v1&")) {
       const raw = new URLSearchParams(window.location.hash.slice(6));
       const items = (raw.get("m") || "").split(";").filter(Boolean).slice(0, 6);
@@ -583,8 +985,10 @@
       for (const item of items) {
         const [label, yrStr, iso2] = item.split(",");
         const yr = parseInt(yrStr, 10);
-        if (label && !isNaN(yr) && yr >= 1950 && yr <= 2025 && DATA.countries[iso2]) {
-          parsed.push({ label: decodeURIComponent(label).slice(0, 18), year: yr, country: iso2 });
+        if (label && !isNaN(yr) && DATA.countries[iso2] && yr >= countryMinYear(iso2) && yr <= 2025) {
+          let cleanLabel = label;
+          try { cleanLabel = decodeURIComponent(label); } catch (_) { /* keep raw */ }
+          parsed.push({ label: cleanLabel.slice(0, 18), year: yr, country: iso2 });
         }
       }
       if (parsed.length > 0) {
@@ -596,7 +1000,7 @@
         const rb = document.getElementById("receiver-banner");
         rb.hidden = false;
         document.getElementById("receiver-text").textContent =
-          `Vista familiar compartida (${parsed.map((p) => `${p.label} ${p.year}`).join(" · ")}). ¿Quieres explorar también tu generación?`;
+          I18N[state.lang].familySharedBanner(parsed.map((p) => `${p.label} ${p.year}`).join(" · "));
       }
     }
     const parsedWidget = decodeWidgetHash(window.location.hash);
@@ -611,8 +1015,81 @@
       track(`widget_opened:${parsedWidget.kind}`);
     }
     track("view_loaded");
-    // Always default to Paper Light on Phase 0 unless user explicitly prefers dark or clicks toggle
+    document.documentElement.lang = state.lang;
     document.documentElement.setAttribute("data-theme", state.theme);
+  }
+
+  function fallbackCopy(text) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function buildShareUrl() {
+    const p = new URLSearchParams();
+    p.set("c", state.country);
+    p.set("y", String(state.birthYear));
+    p.set("lang", state.lang);
+    p.set("theme", state.theme);
+    p.set("scale", String(state.dotScale));
+    return `${window.location.origin}${window.location.pathname}?${p.toString()}`;
+  }
+
+  function currentShareText() {
+    const tr = I18N[state.lang];
+    if (isComputedView()) {
+      const coh = getCohort(state.country, state.birthYear);
+      if (coh) {
+        const lo = scaleVal(coh.l[state.scrubAge], state.dotScale);
+        const hi = scaleVal(coh.h[state.scrubAge], state.dotScale);
+        return state.voice === "first"
+          ? tr.headlineFirst(state.dotScale, activePlaceLabel(), state.birthYear, lo, hi)
+          : tr.headlineThird(state.dotScale, activePlaceLabel(), state.birthYear, lo, hi);
+      }
+    }
+    return `${tr.heroQ} — ${tr.brandName}`;
+  }
+
+  function syncShareLinks() {
+    const url = buildShareUrl();
+    const text = currentShareText();
+    const wa = document.getElementById("res-share-wa");
+    const tg = document.getElementById("res-share-tg");
+    if (wa) wa.href = `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`;
+    if (tg) tg.href = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  }
+
+  let urlSyncTimer = null;
+  function scheduleUrlSync() {
+    if (window.location.hash.startsWith("#f=") || window.location.hash.startsWith("#w=") || state.activeWidget) return;
+    if (urlSyncTimer) clearTimeout(urlSyncTimer);
+    urlSyncTimer = setTimeout(() => {
+      const p = new URLSearchParams(window.location.search);
+      p.set("c", state.country);
+      p.set("y", String(state.birthYear));
+      p.set("lang", state.lang);
+      p.set("theme", state.theme);
+      p.set("scale", String(state.dotScale));
+      window.history.replaceState(null, "", `${window.location.pathname}?${p.toString()}${window.location.hash}`);
+    }, 180);
   }
 
   function encodeFamilyHash() {
@@ -623,11 +1100,35 @@
     return `#f=v1&m=${encoded}`;
   }
 
+  function parseHexColor(hex) {
+    const s = (hex || "").trim();
+    const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
+    if (m) {
+      let h = m[1];
+      if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+      return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+    }
+    const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/i.exec(s);
+    if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+    return null;
+  }
+
+  function mixColor(lowHex, highHex, t) {
+    const a = parseHexColor(lowHex) || [217, 236, 234];
+    const b = parseHexColor(highHex) || [29, 107, 104];
+    const u = Math.max(0, Math.min(1, t));
+    const c = a.map((v, i) => Math.round(v + (b[i] - v) * u));
+    return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+  }
+
   // Render Atlas SVG with live choropleth re-coloring
   function renderAtlas() {
     const svg = document.getElementById("world-atlas");
     svg.innerHTML = "";
     const ns = "http://www.w3.org/2000/svg";
+    const rootStyles = getComputedStyle(document.documentElement);
+    const colLow = rootStyles.getPropertyValue("--alive-soft").trim() || "#d9ecea";
+    const colHigh = rootStyles.getPropertyValue("--alive").trim() || "#1d6b68";
 
     // Subtle equirectangular graticule lines
     for (let y = 76; y < 380; y += 76) {
@@ -656,15 +1157,20 @@
         const coh = getCohort(s.iso2, state.birthYear);
         if (coh) {
           const ratio = coh.m[coh.m.length - 1] / 1000;
-          // Map survival ratio [0.45..1.0] to perceptually smooth teal lightness
+          // Map survival ratio [0.45..1.0] between the low/high survival tokens (canvas/SVG-safe rgb).
           const norm = Math.max(0, Math.min(1, (ratio - 0.45) / 0.55));
-          const lightness = (0.83 - norm * 0.41).toFixed(3);
-          const chroma = (0.025 + norm * 0.08).toFixed(3);
-          path.style.fill = `oklch(${lightness} ${chroma} 198)`;
+          path.style.fill = mixColor(colLow, colHigh, norm);
+          const last = coh.l.length - 1;
+          path.setAttribute(
+            "aria-label",
+            `${fullName}: ${I18N[state.lang].cmpStatRange(coh.l[last], coh.h[last], 1000)}`
+          );
         } else {
           path.style.fill = "var(--model-stripe)";
         }
-        if (s.iso2 === state.country && !state.unsupported) {
+        const isSelected = s.iso2 === state.country && !state.unsupported;
+        path.setAttribute("aria-pressed", String(isSelected));
+        if (isSelected) {
           path.classList.add("selected");
         }
       }
@@ -732,10 +1238,10 @@
     ctx.clearRect(0, 0, cssW, cssH);
 
     const styles = getComputedStyle(document.documentElement);
-    const colAlive = isPrimary ? styles.getPropertyValue("--alive").trim() : styles.getPropertyValue("--compare").trim();
-    const colUnc = styles.getPropertyValue("--uncertain").trim();
-    const colDep = styles.getPropertyValue("--departed").trim();
-    const colSub = styles.getPropertyValue("--subject").trim();
+    const colAlive = (isPrimary ? styles.getPropertyValue("--alive").trim() : styles.getPropertyValue("--compare").trim()) || "#1d6b68";
+    const colUnc = styles.getPropertyValue("--uncertain").trim() || "#7aa7a4";
+    const colDep = styles.getPropertyValue("--departed").trim() || "#d0d5da";
+    const colSub = styles.getPropertyValue("--subject").trim() || "#c4681c";
 
     const cols = scale === 100 ? 10 : 40;
     const rows = scale === 100 ? 10 : 25;
@@ -826,12 +1332,74 @@
     }
   }
 
+  function prefersReducedMotion() {
+    return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  // Ola-style smooth interpolation for the visual dot states. Text/readouts always show the final
+  // computed integers immediately; only the canvas visual eases between two computed endpoints.
+  function animateCrowd(canvas, low, high, scale, isPrimary, subjectLabel, aspectRatio) {
+    const existing = canvas._crowdAnim;
+    if (existing && existing.targetLow === low && existing.targetHigh === high && existing.scale === scale) {
+      return;
+    }
+    if (existing && existing.raf) cancelAnimationFrame(existing.raf);
+    const canAnimate =
+      existing &&
+      existing.scale === scale &&
+      !prefersReducedMotion() &&
+      low !== null &&
+      high !== null &&
+      existing.curLow !== null &&
+      existing.curHigh !== null &&
+      !canvas.hidden;
+    if (!canAnimate) {
+      drawCrowd(canvas, low, high, scale, isPrimary, subjectLabel, aspectRatio);
+      canvas._crowdAnim = { curLow: low, curHigh: high, targetLow: low, targetHigh: high, scale, raf: 0 };
+      return;
+    }
+    const fromLow = existing.curLow;
+    const fromHigh = existing.curHigh;
+    const anim = { curLow: fromLow, curHigh: fromHigh, targetLow: low, targetHigh: high, scale, raf: 0 };
+    canvas._crowdAnim = anim;
+    const startTime = performance.now();
+    const duration = isPrimary ? 240 : 190;
+    const tick = (now) => {
+      const t = Math.min(1, (now - startTime) / duration);
+      const e = 1 - Math.pow(1 - t, 3);
+      anim.curLow = fromLow + (low - fromLow) * e;
+      anim.curHigh = fromHigh + (high - fromHigh) * e;
+      drawCrowd(canvas, anim.curLow, anim.curHigh, scale, isPrimary, subjectLabel, aspectRatio);
+      if (t < 1) {
+        anim.raf = requestAnimationFrame(tick);
+      } else {
+        anim.curLow = low;
+        anim.curHigh = high;
+        anim.raf = 0;
+      }
+    };
+    anim.raf = requestAnimationFrame(tick);
+  }
+
+  function resetCrowdAnimation() {
+    for (const id of ["crowd-canvas", "cmp-canvas-left", "cmp-canvas-right", "wp-crowd-canvas"]) {
+      const c = document.getElementById(id);
+      if (c) delete c._crowdAnim;
+    }
+  }
+
+  let timelineHoverPoints = null;
+  let timelineHoverMeta = null;
+  let lastTimelineCohortKey = "";
+
   // Render Timeline SVG + Dotted Last-Data Line + Colored "Today*" Line + Star Footnote
   function renderTimeline(coh) {
     const tr = I18N[state.lang];
     const svg = document.getElementById("timeline-svg");
     const ns = "http://www.w3.org/2000/svg";
     svg.innerHTML = "";
+    const tooltipEl = document.getElementById("timeline-tooltip");
+    if (tooltipEl) tooltipEl.hidden = true;
     const W = 560, H = 264;
     const padL = 46, padR = 32, padT = 32, padB = 34;
     const plotW = W - padL - padR;
@@ -846,6 +1414,49 @@
 
     const xOf = (age) => padL + (age / maxAge) * plotW;
     const yOf = (per1000) => padT + (1 - per1000 / 1000) * plotH;
+
+    // Gradient stroke/fill for the observed curve (Cult UI Analytics Chart-inspired, resolved colors for SVG safety).
+    const tlStyles = getComputedStyle(document.documentElement);
+    const tlAliveHex = tlStyles.getPropertyValue("--alive").trim() || "#1d6b68";
+    const tlCompareHex = tlStyles.getPropertyValue("--compare").trim() || "#3b5ba5";
+    const defs = document.createElementNS(ns, "defs");
+    const strokeGrad = document.createElementNS(ns, "linearGradient");
+    strokeGrad.setAttribute("id", "tl-stroke-grad");
+    strokeGrad.setAttribute("x1", "0");
+    strokeGrad.setAttribute("y1", "0");
+    strokeGrad.setAttribute("x2", "1");
+    strokeGrad.setAttribute("y2", "0");
+    const stopA = document.createElementNS(ns, "stop");
+    stopA.setAttribute("offset", "0%");
+    stopA.setAttribute("stop-color", tlAliveHex);
+    const stopB = document.createElementNS(ns, "stop");
+    stopB.setAttribute("offset", "100%");
+    stopB.setAttribute("stop-color", tlCompareHex);
+    strokeGrad.appendChild(stopA);
+    strokeGrad.appendChild(stopB);
+    defs.appendChild(strokeGrad);
+    const areaGrad = document.createElementNS(ns, "linearGradient");
+    areaGrad.setAttribute("id", "tl-area-grad");
+    areaGrad.setAttribute("x1", "0");
+    areaGrad.setAttribute("y1", "0");
+    areaGrad.setAttribute("x2", "0");
+    areaGrad.setAttribute("y2", "1");
+    const areaStopA = document.createElementNS(ns, "stop");
+    areaStopA.setAttribute("offset", "0%");
+    areaStopA.setAttribute("stop-color", tlAliveHex);
+    areaStopA.setAttribute("stop-opacity", "0.14");
+    const areaStopB = document.createElementNS(ns, "stop");
+    areaStopB.setAttribute("offset", "100%");
+    areaStopB.setAttribute("stop-color", tlAliveHex);
+    areaStopB.setAttribute("stop-opacity", "0");
+    areaGrad.appendChild(areaStopA);
+    areaGrad.appendChild(areaStopB);
+    defs.appendChild(areaGrad);
+    svg.appendChild(defs);
+
+    const cohortKey = `${state.country}:${state.birthYear}`;
+    const shouldDrawCurve = !prefersReducedMotion() && cohortKey !== lastTimelineCohortKey && Boolean(coh) && isComputedView();
+    if (coh && isComputedView()) lastTimelineCohortKey = cohortKey;
 
     // Horizontal grid & Y labels (integer per 1000 or 100)
     for (const tick of [0, 250, 500, 750, 1000]) {
@@ -934,17 +1545,56 @@
         svg.appendChild(modPath);
       }
 
-      // Observed solid segment (max(birthYear, 1950)..=2023)
+      // Soft gradient area + gradient-stroked observed segment (max(birthYear, 1950)..=2023)
       if (estEndAge > obsStartAge) {
         let obsD = `M ${xOf(obsStartAge)} ${yOf(coh.m[obsStartAge])}`;
         for (let a = obsStartAge + 1; a <= estEndAge; a++) obsD += ` L ${xOf(a)} ${yOf(coh.m[a])}`;
+        const areaD = `${obsD} L ${xOf(estEndAge)} ${padT + plotH} L ${xOf(obsStartAge)} ${padT + plotH} Z`;
+        const areaPath = document.createElementNS(ns, "path");
+        areaPath.setAttribute("d", areaD);
+        areaPath.setAttribute("fill", "url(#tl-area-grad)");
+        areaPath.setAttribute("stroke", "none");
+        svg.appendChild(areaPath);
         const obsPath = document.createElementNS(ns, "path");
         obsPath.setAttribute("d", obsD);
         obsPath.setAttribute("fill", "none");
-        obsPath.setAttribute("stroke", "var(--alive)");
-        obsPath.setAttribute("stroke-width", "2.6");
+        obsPath.setAttribute("stroke", "url(#tl-stroke-grad)");
+        obsPath.setAttribute("stroke-width", "2.8");
+        obsPath.setAttribute("stroke-linecap", "round");
+        obsPath.setAttribute("stroke-linejoin", "round");
         svg.appendChild(obsPath);
+        if (shouldDrawCurve && typeof obsPath.getTotalLength === "function" && typeof obsPath.animate === "function") {
+          const len = obsPath.getTotalLength();
+          if (len > 0) {
+            obsPath.style.strokeDasharray = `${len}`;
+            obsPath.style.strokeDashoffset = `${len}`;
+            const drawAnim = obsPath.animate(
+              [{ strokeDashoffset: len }, { strokeDashoffset: 0 }],
+              { duration: 520, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "both" }
+            );
+            const clearDraw = () => {
+              obsPath.style.strokeDasharray = "";
+              obsPath.style.strokeDashoffset = "";
+            };
+            drawAnim.addEventListener("finish", clearDraw);
+            drawAnim.addEventListener("cancel", clearDraw);
+          }
+        }
       }
+
+      timelineHoverPoints = [];
+      for (let a = 0; a <= maxAge; a++) {
+        timelineHoverPoints.push({
+          age: a,
+          year: state.birthYear + a,
+          x: xOf(a),
+          y: yOf(coh.m[a]),
+          lo: coh.l[a],
+          hi: coh.h[a],
+          proj: state.birthYear + a > EST_END,
+        });
+      }
+      timelineHoverMeta = { W, H, padL, plotW, padT, plotH, maxAge };
 
       // Projected dashed segment (2023..=2026) in distinct projection color
       if (maxAge > estEndAge) {
@@ -1051,6 +1701,9 @@
       document.getElementById("timeline-readout").textContent =
         tr.timelineReadout(scrubYear, state.scrubAge, lo, hi, state.dotScale);
     } else {
+      timelineHoverPoints = null;
+      timelineHoverMeta = null;
+      lastTimelineCohortKey = "";
       const msg = document.createElementNS(ns, "text");
       msg.setAttribute("x", String(W / 2));
       msg.setAttribute("y", String(H / 2));
@@ -1114,8 +1767,8 @@
 
     if (!coh || !isComputedView()) {
       verdict.textContent = "Selecciona un país completo entre 1950 y 2025 para ver comparaciones con cifras reales calculadas.";
-      drawCrowd(leftCanvas, null, null, 100, true, "", 0.56);
-      drawCrowd(rightCanvas, null, null, 100, false, "", 0.56);
+      animateCrowd(leftCanvas, null, null, 100, true, "", 0.56);
+      animateCrowd(rightCanvas, null, null, 100, false, "", 0.56);
       return;
     }
 
@@ -1184,14 +1837,15 @@
         ? tr.cmpStatRange(scaleVal(rLo, state.dotScale), scaleVal(rHi, state.dotScale), state.dotScale)
         : "entre A y B";
 
-    drawCrowd(leftCanvas, lLo, lHi, Math.min(state.dotScale, 100), true, "", 0.56);
-    drawCrowd(rightCanvas, rLo, rHi, Math.min(state.dotScale, 100), false, "", 0.56);
+    animateCrowd(leftCanvas, lLo, lHi, Math.min(state.dotScale, 100), true, "", 0.56);
+    animateCrowd(rightCanvas, rLo, rHi, Math.min(state.dotScale, 100), false, "", 0.56);
   }
 
   function renderFamily() {
+    const tr = I18N[state.lang];
     const chips = document.getElementById("family-chips");
     chips.innerHTML = "";
-    const palette = ["var(--alive)", "var(--subject)", "var(--compare)", "oklch(0.52 0.11 155)", "oklch(0.50 0.11 320)", "oklch(0.45 0.08 40)"];
+    const palette = ["var(--alive)", "var(--subject)", "var(--compare)", "#2f855a", "#805ad5", "#b7791f"];
 
     state.family.forEach((m, idx) => {
       const chip = document.createElement("span");
@@ -1206,7 +1860,7 @@
       if (state.family.length > 1) {
         const rm = document.createElement("button");
         rm.type = "button";
-        rm.setAttribute("aria-label", `Quitar ${m.label}`);
+        rm.setAttribute("aria-label", tr.famRemoveAria(m.label));
         rm.textContent = "×";
         rm.addEventListener("click", () => {
           state.family.splice(idx, 1);
@@ -1266,14 +1920,14 @@
     const lead = state.family[0] || { label: state.subjectLabel, year: state.birthYear, country: state.country };
     const leadCoh = getCohort(lead.country, lead.year);
     const brand = document.getElementById("brand-title").textContent;
-    document.getElementById("wa-card-kicker").textContent = `${brand} · ${countryName(lead.country)} (${lead.year})`;
+    document.getElementById("wa-card-kicker").textContent = tr.waFamilyKicker(brand, countryName(lead.country), lead.year);
     document.getElementById("wa-card-big").textContent = leadCoh
-      ? `Entre ${fmt(leadCoh.l[leadCoh.l.length - 1], state.lang)} y ${fmt(leadCoh.h[leadCoh.h.length - 1], state.lang)} de cada ${fmt(1000, state.lang)}`
-      : "Entre A y B de cada 1.000";
+      ? tr.waFamilyBig(leadCoh.l[leadCoh.l.length - 1], leadCoh.h[leadCoh.h.length - 1], 1000)
+      : tr.waFamilyPlaceholder;
     document.getElementById("wa-card-sub").textContent =
-      `Vista familiar: ${state.family.map((f) => `${f.label} (${f.year})`).join(" · ")}`;
+      tr.waFamilySub(state.family.map((f) => `${f.label} (${f.year})`).join(" · "));
     document.getElementById("wa-meta-title").textContent = `${brand} — ${countryName(lead.country)} ${lead.year}`;
-    document.getElementById("wa-meta-desc").textContent = "Toca para ver la línea de tiempo y comparar con tu generación.";
+    document.getElementById("wa-meta-desc").textContent = tr.waMetaDesc;
   }
 
   function renderNotables() {
@@ -1308,17 +1962,17 @@
       if (items.length === 0) {
         const p = document.createElement("p");
         p.className = "subtle-note";
-        p.textContent = "Sin registros en esta muestra reducida de prototipo para esta edad y país.";
+        p.textContent = tr.notablesEmpty;
         container.appendChild(p);
         return;
       }
       for (const person of items) {
         const card = document.createElement("article");
         card.className = "notable-card";
-        const badgeScope = person.country === state.country ? person.region : `${countryName(person.country)} (cohorte internacional de muestra)`;
+        const badgeScope = person.country === state.country ? person.region : tr.notablesInternational(countryName(person.country));
         const lifeLine = isDeceased
-          ? `n. ${person.birth} – f. ${person.death} (${person.age} años)`
-          : `n. ${person.birth} · ${REF_YEAR - person.birth} años`;
+          ? tr.notableLifeDeceased(person.birth, person.death, person.age)
+          : tr.notableLifeLiving(person.birth, REF_YEAR - person.birth);
         card.innerHTML = `
           <div class="medallion ${isDeceased ? "deceased" : ""}" aria-hidden="true">${person.initials}</div>
           <div class="notable-meta">
@@ -1334,7 +1988,8 @@
         card.querySelector(".report-btn").addEventListener("click", (e) => {
           e.target.textContent = "✓";
           e.target.title = tr.reportedMsg;
-          alert(tr.reportedMsg);
+          const sr = document.getElementById("sr-status");
+          if (sr) sr.textContent = tr.reportedMsg;
         });
         container.appendChild(card);
       }
@@ -1353,9 +2008,9 @@
     }
     document.getElementById("region-bar-label").textContent = tr.regionBarLabel;
     document.getElementById("footer-credits").textContent = tr.footerCredits;
-    document.getElementById("proto-banner-text").textContent = tr.banner;
     document.getElementById("open-sources-link").textContent = tr.sourcesLink;
     document.getElementById("edition-badge").textContent = tr.edition;
+    document.getElementById("header-feedback-btn").textContent = tr.feedbackBtn;
     document.getElementById("main-question").textContent = tr.heroQ;
     document.getElementById("hero-sub").textContent = tr.heroSub;
     document.getElementById("lbl-birth-year").textContent = tr.birthYear;
@@ -1364,14 +2019,27 @@
     document.getElementById("map-caption").textContent = tr.mapCaption;
     document.getElementById("lbl-legend-low").textContent = tr.low;
     document.getElementById("lbl-legend-high").textContent = tr.high;
-    document.getElementById("btn-theme-light").textContent = tr.themeLight;
-    document.getElementById("btn-theme-dark").textContent = tr.themeDark;
-    document.getElementById("btn-theme-proj").textContent = tr.themeProj;
+    document.documentElement.setAttribute("data-theme", state.theme);
+    const themeLinearBtn = document.getElementById("btn-theme-linear");
+    const themeShadcnBtn = document.getElementById("btn-theme-shadcn");
+    if (themeLinearBtn) {
+      themeLinearBtn.setAttribute("aria-label", tr.themeLinearAria);
+      themeLinearBtn.title = tr.themeLinearAria;
+    }
+    if (themeShadcnBtn) {
+      themeShadcnBtn.setAttribute("aria-label", tr.themeShadcnAria);
+      themeShadcnBtn.title = tr.themeShadcnAria;
+    }
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", state.theme === "linear" ? "#08090a" : state.theme === "projector" ? "#ffffff" : "#fafafa");
     document.getElementById("btn-scale-1000").textContent = tr.scale1000;
     document.getElementById("btn-scale-100").textContent = tr.scale100;
     document.getElementById("lbl-subject-dot").textContent = tr.subjectDot;
     document.getElementById("open-provenance-btn").textContent = tr.provenanceBtn;
-    document.getElementById("leg-subject").textContent = state.subjectLabel || "Tú";
+    document.getElementById("share-result-btn").textContent = tr.shareBtn;
+    document.getElementById("res-share-copy").textContent = tr.shareCopyLink;
+    document.getElementById("lbl-scrub").textContent = tr.lblScrub;
+    document.getElementById("leg-subject").textContent = state.subjectLabel || tr.defaultSubject;
     document.getElementById("leg-alive").textContent = tr.legAlive;
     document.getElementById("leg-uncertain").textContent = tr.legUncertain;
     document.getElementById("leg-departed").textContent = tr.legDeparted;
@@ -1425,39 +2093,99 @@
     document.getElementById("cmp-btn-bench").textContent = tr.cmpBench;
     document.getElementById("lbl-cmp-country").textContent = tr.cmpWith;
     document.getElementById("footer-grief").textContent = tr.footerGrief;
+    document.getElementById("close-request-btn").textContent = tr.requestBack;
+    document.getElementById("req-github-link").textContent = tr.reqGithub;
+    document.getElementById("req-csv-link").textContent = tr.reqCsv;
+    document.getElementById("variants-title-lbl").textContent = tr.variantsTitle;
+    document.getElementById("variants-voice-lbl").textContent = tr.variantsVoice;
+    document.getElementById("variants-iqr-lbl").textContent = tr.variantsIqr;
+    const vThird = document.querySelector('#variant-voice option[value="third"]');
+    const vFirst = document.querySelector('#variant-voice option[value="first"]');
+    if (vThird) vThird.textContent = tr.variantsVoiceThird;
+    if (vFirst) vFirst.textContent = tr.variantsVoiceFirst;
+    document.getElementById("wa-eyebrow-lbl").textContent = tr.waEyebrow;
+    document.getElementById("family-intro").innerHTML = tr.familyIntro;
+    document.getElementById("fam-label").placeholder = tr.famLabelPh;
+    document.getElementById("fam-year").setAttribute("aria-label", tr.famYearAria);
+    document.getElementById("fam-country").setAttribute("aria-label", tr.famCountryAria);
+    document.getElementById("fam-add-btn").textContent = tr.famAddBtn;
+    document.getElementById("wc-intro").innerHTML = tr.wcIntro;
+    document.getElementById("wc-lbl-kind").textContent = tr.wcLblKind;
+    document.getElementById("wc-kind").options[0].textContent = tr.wcKindGuess;
+    document.getElementById("wc-kind").options[1].textContent = tr.wcKindProgress;
+    document.getElementById("wc-lbl-country").textContent = tr.wcLblCountry;
+    document.getElementById("wc-lbl-year").textContent = tr.wcLblYear;
+    document.getElementById("wc-lbl-to").textContent = tr.wcLblTo;
+    document.getElementById("wc-to").placeholder = tr.wcToPh;
+    document.getElementById("wc-lbl-msg").textContent = tr.wcLblMsg;
+    document.getElementById("wc-msg").placeholder = tr.wcMsgPh;
+    document.getElementById("wc-url-lbl").textContent = tr.wcUrlLabel;
+    document.getElementById("wc-preview-eyebrow").textContent = tr.wcPreviewEyebrow;
+    document.getElementById("wc-preview-hint").textContent = tr.wcPreviewHint;
+    document.getElementById("wp-disclosure").textContent = tr.wpDisclosure;
+    document.getElementById("wp-guess-label").textContent = tr.wpGuessLabel;
+    document.getElementById("wp-bar-guess-lbl").textContent = tr.wpBarGuess;
+    document.getElementById("wp-bar-real-lbl").textContent = tr.wpBarReal;
+    document.getElementById("dialog-title").textContent = tr.dialogTitle;
+    document.getElementById("close-dialog-btn").textContent = tr.dialogClose;
+    document.getElementById("fb-dialog-title").textContent = tr.fbDialogTitle;
+    document.getElementById("close-fb-btn").textContent = tr.fbClose;
+    document.getElementById("fb-lbl-role").textContent = tr.fbLblRole;
+    document.getElementById("fb-lbl-signal").textContent = tr.fbLblSignal;
+    document.getElementById("fb-lbl-dots").textContent = tr.fbLblDots;
+    document.getElementById("fb-lbl-comment").textContent = tr.fbLblComment;
+    document.getElementById("fb-comment").placeholder = tr.fbCommentPh;
+    document.getElementById("fb-lbl-json").textContent = tr.fbLblJson;
+    document.getElementById("fb-github-btn").textContent = tr.fbGithubBtn;
+    document.getElementById("fb-copy-btn").textContent = tr.fbCopyBtn;
+    document.getElementById("fb-save-local-btn").textContent = tr.fbSaveBtn;
+    document.getElementById("download-session-fb-btn").textContent = tr.fbDownloadBtn;
+    for (const [selId, labels] of [["fb-role", tr.fbRoleOpts], ["fb-signal", tr.fbSignalOpts], ["fb-dots-pref", tr.fbDotsOpts]]) {
+      const sel = document.getElementById(selId);
+      for (let i = 0; i < sel.options.length && i < labels.length; i += 1) sel.options[i].textContent = labels[i];
+    }
+
+    // Keep state consistent with per-country supported years (Colombia has a 1935–1949 backcast).
+    const minYear = countryMinYear(state.country);
+    if (state.birthYear < minYear) state.birthYear = minYear;
+    if (state.birthYear > 2025) state.birthYear = 2025;
+    const maxAge = REF_YEAR - state.birthYear;
+    if (state.scrubAge > maxAge) state.scrubAge = maxAge;
+    if (state.scrubAge < 0) state.scrubAge = 0;
 
     // Sync birth year controls
-    document.getElementById("birth-year-range").value = String(state.birthYear);
+    const yearRange = document.getElementById("birth-year-range");
+    yearRange.min = String(minYear);
+    yearRange.value = String(state.birthYear);
+    const preset1938 = document.getElementById("preset-1938");
+    if (preset1938) preset1938.hidden = state.country !== "CO";
     document.getElementById("birth-year-out").textContent = String(state.birthYear);
     document.getElementById("age-chip").textContent = tr.ageChip(REF_YEAR - state.birthYear);
 
-    // Sync Admin-1 preview chips when CO or US selected
+    // Regional road-map note (Admin-1 curves are not computed in this preview)
     const regionBar = document.getElementById("region-bar");
-    const regionChips = document.getElementById("region-chips");
-    if (ADMIN1_PREVIEW[state.country] && !state.unsupported) {
+    if ((state.country === "CO" || state.country === "US") && !state.unsupported) {
       regionBar.hidden = false;
-      regionChips.innerHTML = "";
-      ADMIN1_PREVIEW[state.country].forEach((lbl, idx) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip-btn" + (idx === state.regionIdx ? " active" : "");
-        b.textContent = lbl;
-        b.addEventListener("click", () => {
-          state.regionIdx = idx;
-          renderAll();
-        });
-        regionChips.appendChild(b);
-      });
+      document.getElementById("region-roadmap-note").textContent = tr.regionRoadmap;
     } else {
       regionBar.hidden = true;
     }
 
-    // Unsupported country sheet
+    // Unsupported country sheet (honest links only — no fake form or email capture)
     const reqSheet = document.getElementById("request-sheet");
     if (state.unsupported) {
       reqSheet.hidden = false;
-      document.getElementById("request-title").textContent = `${state.unsupported.name}`;
+      document.getElementById("request-title").textContent = tr.requestTitle;
       document.getElementById("request-desc").textContent = tr.unsupportedDesc(state.unsupported.name);
+      const gh = document.getElementById("req-github-link");
+      const ghBody = `Country: ${state.unsupported.name} (${state.unsupported.iso2})\n\nWhy this country matters to me:\n`;
+      gh.href =
+        "https://github.com/Ruta-Astuta/survivors/issues/new?template=feature_request.yml&title=" +
+        encodeURIComponent(`[Country request] ${state.unsupported.name} (${state.unsupported.iso2})`) +
+        "&body=" +
+        encodeURIComponent(ghBody);
+      const csvLink = document.getElementById("req-csv-link");
+      csvLink.href = "https://github.com/Ruta-Astuta/survivors/blob/main/data/curation/country_submission_schema.md";
     } else {
       reqSheet.hidden = true;
     }
@@ -1498,7 +2226,7 @@
       const age5Idx = Math.min(5, coh.m.length - 1);
       sublineEl.textContent = tr.sublineAge5(scaleVal(coh.m[age5Idx], state.dotScale), state.dotScale);
 
-      drawCrowd(document.getElementById("crowd-canvas"), coh.l[state.scrubAge], coh.h[state.scrubAge], state.dotScale, true, state.subjectLabel);
+      animateCrowd(document.getElementById("crowd-canvas"), coh.l[state.scrubAge], coh.h[state.scrubAge], state.dotScale, true, state.subjectLabel);
 
       const depCount = Math.max(0, state.dotScale - hi);
       const uncCount = Math.max(0, hi - lo);
@@ -1509,8 +2237,8 @@
       `;
     } else {
       headlineEl.textContent = tr.headlinePlaceholder(state.dotScale, place, state.birthYear);
-      sublineEl.textContent = "Este prototipo solo muestra números reales calculados para los 10 países completos (1950–2025).";
-      drawCrowd(document.getElementById("crowd-canvas"), null, null, state.dotScale, true, state.subjectLabel);
+      sublineEl.textContent = tr.placeholderSubline;
+      animateCrowd(document.getElementById("crowd-canvas"), null, null, state.dotScale, true, state.subjectLabel);
       tbody.innerHTML = `<tr><td>${tr.legAlive}</td><td>entre A y B</td></tr>`;
     }
 
@@ -1522,12 +2250,14 @@
     renderWidgetCreator();
     renderWidgetPlayer();
     syncButtons();
+    syncShareLinks();
+    scheduleUrlSync();
   }
 
   function widgetQuestionText(cfg) {
     const place = countryName(cfg.country);
     if (cfg.kind === "progress") {
-      const yrNow = Math.max(MIN_COMPUTED + 30, cfg.year);
+      const yrNow = Math.max(countryMinYear(cfg.country) + 30, cfg.year);
       if (state.lang === "pt") {
         return `De cada 1.000 bebês nascidos em ${place} em ${yrNow}, quantos você acha que chegaram aos 5 anos de idade?`;
       }
@@ -1549,6 +2279,7 @@
     const cfg = state.widgetCreator;
     const baseUrl = window.location.origin + window.location.pathname;
     const shareUrl = baseUrl + encodeWidgetHash(cfg, false);
+    const tr = I18N[state.lang];
 
     document.getElementById("wc-kind").value = cfg.kind;
     document.getElementById("wc-year").value = String(cfg.year);
@@ -1559,7 +2290,7 @@
     const cleanMsg = sanitizePlainText(cfg.msg, 80);
     if (cleanTo || cleanMsg) {
       greetEl.hidden = false;
-      greetEl.textContent = cleanTo && cleanMsg ? `${cleanTo}: «${cleanMsg}»` : cleanTo ? `Para ${cleanTo}` : `«${cleanMsg}»`;
+      greetEl.textContent = cleanTo && cleanMsg ? `${cleanTo}: «${cleanMsg}»` : cleanTo ? `${tr.wpPara} ${cleanTo}` : `«${cleanMsg}»`;
     } else {
       greetEl.hidden = true;
     }
@@ -1588,20 +2319,18 @@
       return;
     }
     stage.hidden = false;
+    const tr = I18N[state.lang];
 
     const greetEl = document.getElementById("wp-greeting");
     if (w.to || w.msg) {
       greetEl.hidden = false;
-      greetEl.textContent = w.to && w.msg ? `Hola ${w.to} — «${w.msg}»` : w.to ? `Hola ${w.to}` : `«${w.msg}»`;
+      greetEl.textContent = w.to && w.msg ? `${tr.wpHola} ${w.to} — «${w.msg}»` : w.to ? `${tr.wpHola} ${w.to}` : `«${w.msg}»`;
     } else {
       greetEl.hidden = true;
     }
 
     document.getElementById("wp-question").textContent = widgetQuestionText(w);
-    document.getElementById("wp-sub").textContent =
-      w.kind === "progress"
-        ? "Mueve el control con tu intuición antes de descubrir cómo cambió la supervivencia infantil en 30 años."
-        : "Mueve el control con tu intuición y luego compárala con los datos reales de la ONU (WPP 2024).";
+    document.getElementById("wp-sub").textContent = w.kind === "progress" ? tr.wpSubProgress : tr.wpSubGuess;
 
     const slider = document.getElementById("wp-guess-slider");
     slider.value = String(w.guess);
@@ -1614,7 +2343,7 @@
 
     if (!w.revealed) return;
 
-    const targetYear = w.kind === "progress" ? Math.max(MIN_COMPUTED + 30, w.year) : w.year;
+    const targetYear = w.kind === "progress" ? Math.max(countryMinYear(w.country) + 30, w.year) : w.year;
     const coh = getCohort(w.country, targetYear);
     if (!coh) return;
 
@@ -1625,29 +2354,28 @@
 
     let verdict = "";
     if (w.guess < lo) {
-      verdict = `Estimaste más bajo que la realidad: en realidad son entre ${fmt(lo, state.lang)} y ${fmt(hi, state.lang)} de cada 1.000 (estimaste ${fmt(w.guess, state.lang)}).`;
+      verdict = tr.wpVerdictLow(lo, hi, w.guess);
     } else if (w.guess > hi) {
-      verdict = `Estimaste un poco más alto: el rango real está entre ${fmt(lo, state.lang)} y ${fmt(hi, state.lang)} de cada 1.000 (estimaste ${fmt(w.guess, state.lang)}).`;
+      verdict = tr.wpVerdictHigh(lo, hi, w.guess);
     } else {
-      verdict = `¡Muy cerca! Tu intuición (${fmt(w.guess, state.lang)}) cayó dentro del rango real: entre ${fmt(lo, state.lang)} y ${fmt(hi, state.lang)} de cada 1.000.`;
+      verdict = tr.wpVerdictWithin(lo, hi, w.guess);
     }
     document.getElementById("wp-verdict").textContent = verdict;
     document.getElementById("wp-bar-guess-fill").style.width = `${(w.guess / 10).toFixed(1)}%`;
-    document.getElementById("wp-bar-guess-val").textContent = `${fmt(w.guess, state.lang)} / 1.000`;
+    document.getElementById("wp-bar-guess-val").textContent = `${fmt(w.guess, state.lang)} / ${fmt(1000, state.lang)}`;
     document.getElementById("wp-bar-real-fill").style.width = `${(mid / 10).toFixed(1)}%`;
     document.getElementById("wp-bar-real-val").textContent = `${fmt(lo, state.lang)}–${fmt(hi, state.lang)}`;
 
-    drawCrowd(document.getElementById("wp-crowd-canvas"), lo, hi, 100, true, w.to || "Tú", 0.46);
+    animateCrowd(document.getElementById("wp-crowd-canvas"), lo, hi, 100, true, w.to || tr.defaultSubject, 0.46);
 
     if (w.kind === "progress") {
       const earlier = getCohort(w.country, targetYear - 30);
       const e5 = earlier ? earlier.m[Math.min(5, earlier.m.length - 1)] : null;
       document.getElementById("wp-real-note").textContent = e5
-        ? `Treinta años antes (${targetYear - 30}), solo alrededor de ${fmt(e5, state.lang)} de cada 1.000 llegaban a los 5 años en ${countryName(w.country)} (UN WPP 2024).`
-        : "Datos calculados a partir de UN WPP 2024 (sin decimales, con banda de incertidumbre provisional).";
+        ? tr.wpNoteProgress(e5, targetYear - 30, countryName(w.country), 1000)
+        : tr.wpNoteProgressFallback;
     } else {
-      document.getElementById("wp-real-note").textContent =
-        `Calculado sobre la diagonal de cohorte real de UN WPP 2024 para ${countryName(w.country)} (${w.year} → ${REF_YEAR}). Este proyecto es sin fines de lucro y de código abierto: ayúdanos a mejorarlo.`;
+      document.getElementById("wp-real-note").textContent = tr.wpNoteGuess(countryName(w.country), w.year);
     }
   }
 
@@ -1662,6 +2390,7 @@
       const pnl = document.getElementById("panel-" + tab);
       const active = state.activeTab === tab;
       btn.setAttribute("aria-selected", String(active));
+      btn.tabIndex = active ? 0 : -1;
       pnl.hidden = !active;
     }
   }
@@ -1682,6 +2411,7 @@
       b.addEventListener("click", () => {
         state.theme = b.dataset.themeBtn;
         document.documentElement.setAttribute("data-theme", state.theme);
+        resetCrowdAnimation();
         track(`theme_changed:${state.theme}`);
         renderAll();
       })
@@ -1705,7 +2435,8 @@
     );
 
     const setYear = (yr) => {
-      state.birthYear = Math.max(1926, Math.min(2025, yr));
+      const minY = countryMinYear(state.country);
+      state.birthYear = Math.max(minY, Math.min(2025, yr));
       state.scrubAge = REF_YEAR - state.birthYear;
       renderAll();
     };
@@ -1732,11 +2463,27 @@
       renderAll();
     });
 
-    for (const tab of ["compare", "family", "notables", "widget"]) {
-      document.getElementById("tab-" + tab).addEventListener("click", () => {
+    const TAB_ORDER = ["compare", "family", "notables", "widget"];
+    for (const tab of TAB_ORDER) {
+      const tabBtn = document.getElementById("tab-" + tab);
+      tabBtn.addEventListener("click", () => {
         state.activeTab = tab;
         track(`tab_opened:${tab}`);
         renderAll();
+      });
+      tabBtn.addEventListener("keydown", (e) => {
+        const idx = TAB_ORDER.indexOf(tab);
+        let next = idx;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (idx + 1) % TAB_ORDER.length;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (idx - 1 + TAB_ORDER.length) % TAB_ORDER.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = TAB_ORDER.length - 1;
+        else return;
+        e.preventDefault();
+        state.activeTab = TAB_ORDER[next];
+        track(`tab_opened:${state.activeTab}`);
+        renderAll();
+        document.getElementById("tab-" + state.activeTab).focus();
       });
     }
 
@@ -1780,7 +2527,7 @@
         navigator.clipboard.writeText(url).catch(() => {});
       }
       track(`widget_created:${state.widgetCreator.kind}`);
-      document.getElementById("wc-status").textContent = "Enlace copiado (el nombre y saludo solo viajan en #w=v1).";
+      document.getElementById("wc-status").textContent = I18N[state.lang].wcCopiedLink;
     });
 
     document.getElementById("wc-copy-iframe-btn").addEventListener("click", () => {
@@ -1791,7 +2538,7 @@
         navigator.clipboard.writeText(code).catch(() => {});
       }
       track(`widget_created:${state.widgetCreator.kind}`);
-      document.getElementById("wc-status").textContent = "Código <iframe> seguro (sandbox=\"allow-scripts\") copiado.";
+      document.getElementById("wc-status").textContent = I18N[state.lang].wcCopiedIframe;
     });
 
     // Widget Player bindings
@@ -1861,71 +2608,145 @@
       }
     });
 
-    // Visible birthplace search (accent-folded)
+    // Visible birthplace search (accent-folded) with ARIA combobox keyboard support
     const searchInput = document.getElementById("place-search");
     const resultsUl = document.getElementById("search-results");
+    let searchHits = [];
+    let activeSearchIdx = -1;
+
+    const closeSearch = () => {
+      resultsUl.hidden = true;
+      resultsUl.innerHTML = "";
+      searchHits = [];
+      activeSearchIdx = -1;
+      searchInput.setAttribute("aria-expanded", "false");
+      searchInput.removeAttribute("aria-activedescendant");
+    };
+
     const buildSearchIndex = () => {
+      const tr = I18N[state.lang];
       const items = [];
       for (const iso2 of Object.keys(DATA.countries)) {
         const c = DATA.countries[iso2];
-        items.push({ label: countryName(iso2), search: fold(`${c.name_es} ${c.name_pt} ${c.name_en} ${iso2}`), supported: true, iso2, regionIdx: 0, tag: "País" });
-        if (ADMIN1_PREVIEW[iso2]) {
-          ADMIN1_PREVIEW[iso2].slice(1).forEach((r, i) => {
-            items.push({ label: `${r.replace(/\s*\(.*\)/, "")}, ${countryName(iso2)}`, search: fold(`${r} ${c.name_es} ${c.name_en}`), supported: true, iso2, regionIdx: i + 1, tag: "Región (Fase 2)" });
-          });
-        }
+        items.push({
+          label: countryName(iso2),
+          search: fold(`${c.name_es} ${c.name_pt} ${c.name_en} ${iso2}`),
+          supported: true,
+          iso2,
+          tag: tr.searchTagCountry,
+        });
       }
       for (const s of MAP_SHAPES.filter((m) => !m.supported)) {
-        items.push({ label: s.name, search: fold(`${s.name} ${s.iso2}`), supported: false, iso2: s.iso2, name: s.name, tag: "Solicitar país" });
+        items.push({
+          label: s.name,
+          search: fold(`${s.name} ${s.iso2}`),
+          supported: false,
+          iso2: s.iso2,
+          name: s.name,
+          tag: tr.searchTagRequest,
+        });
       }
       return items;
     };
 
+    const selectSearchHit = (hit) => {
+      if (!hit) return;
+      searchInput.value = hit.label;
+      closeSearch();
+      if (hit.supported) {
+        state.unsupported = null;
+        state.country = hit.iso2;
+        state.regionIdx = 0;
+        const minY = countryMinYear(hit.iso2);
+        if (state.birthYear < minY) state.birthYear = minY;
+        state.scrubAge = REF_YEAR - state.birthYear;
+      } else {
+        state.unsupported = { iso2: hit.iso2, name: hit.name };
+      }
+      renderAll();
+    };
+
+    const setActiveHit = (idx) => {
+      activeSearchIdx = idx;
+      const opts = resultsUl.querySelectorAll('[role="option"]');
+      opts.forEach((el, i) => {
+        const on = i === idx;
+        el.setAttribute("aria-selected", String(on));
+        if (on) {
+          searchInput.setAttribute("aria-activedescendant", el.id);
+          el.scrollIntoView({ block: "nearest" });
+        }
+      });
+      if (idx < 0) searchInput.removeAttribute("aria-activedescendant");
+    };
+
     searchInput.addEventListener("input", () => {
       const q = fold(searchInput.value);
-      if (!q) { resultsUl.hidden = true; return; }
-      const hits = buildSearchIndex().filter((it) => it.search.includes(q)).slice(0, 7);
+      if (!q) { closeSearch(); return; }
+      const tr = I18N[state.lang];
+      searchHits = buildSearchIndex().filter((it) => it.search.includes(q)).slice(0, 7);
       resultsUl.innerHTML = "";
-      if (hits.length === 0) { resultsUl.hidden = true; return; }
-      for (const hit of hits) {
+      activeSearchIdx = -1;
+      searchInput.setAttribute("aria-expanded", "true");
+      searchInput.removeAttribute("aria-activedescendant");
+      if (searchHits.length === 0) {
         const li = document.createElement("li");
+        li.className = "search-empty";
+        li.setAttribute("role", "presentation");
+        li.textContent = tr.searchNoResults;
+        resultsUl.appendChild(li);
+        resultsUl.hidden = false;
+        return;
+      }
+      searchHits.forEach((hit, i) => {
+        const li = document.createElement("li");
+        li.setAttribute("role", "presentation");
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.innerHTML = `<span>${hit.label}</span><span class="search-tag">${hit.tag}</span>`;
-        btn.addEventListener("click", () => {
-          searchInput.value = hit.label;
-          resultsUl.hidden = true;
-          if (hit.supported) {
-            state.unsupported = null;
-            state.country = hit.iso2;
-            state.regionIdx = hit.regionIdx;
-          } else {
-            state.unsupported = { iso2: hit.iso2, name: hit.name };
-          }
-          renderAll();
-        });
+        btn.id = `search-opt-${i}`;
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", "false");
+        btn.tabIndex = -1;
+        const span1 = document.createElement("span");
+        span1.textContent = hit.label;
+        const span2 = document.createElement("span");
+        span2.className = "search-tag";
+        span2.textContent = hit.tag;
+        btn.appendChild(span1);
+        btn.appendChild(span2);
+        btn.addEventListener("click", () => selectSearchHit(hit));
         li.appendChild(btn);
         resultsUl.appendChild(li);
-      }
+      });
       resultsUl.hidden = false;
+    });
+
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!resultsUl.hidden) {
+          e.preventDefault();
+          closeSearch();
+        }
+        return;
+      }
+      if (resultsUl.hidden || searchHits.length === 0) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveHit((activeSearchIdx + 1) % searchHits.length);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveHit((activeSearchIdx - 1 + searchHits.length) % searchHits.length);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        selectSearchHit(activeSearchIdx >= 0 ? searchHits[activeSearchIdx] : searchHits[0]);
+      }
     });
 
     document.getElementById("close-request-btn").addEventListener("click", () => {
       state.unsupported = null;
       searchInput.value = "";
+      closeSearch();
       renderAll();
-    });
-    document.getElementById("request-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      document.getElementById("request-feedback").textContent =
-        "Voto registrado localmente en el prototipo (no se envió ningún dato a internet).";
-    });
-    document.getElementById("req-sponsor-btn").addEventListener("click", () => {
-      supportDialog.showModal();
-    });
-    document.getElementById("req-csv-btn").addEventListener("click", () => {
-      document.getElementById("request-feedback").textContent =
-        "Demógrafos y colaboradores podrán enviar un archivo CSV + ficha de fuentes sin escribir código Rust.";
     });
 
     // Family form & hash sharing
@@ -1936,19 +2757,17 @@
       const yr = Number(document.getElementById("fam-year").value);
       const iso = document.getElementById("fam-country").value;
       if (!lbl || isNaN(yr)) return;
-      state.family.push({ label: lbl.slice(0, 18), year: Math.max(1950, Math.min(2025, yr)), country: iso });
+      state.family.push({ label: lbl.slice(0, 18), year: Math.max(countryMinYear(iso), Math.min(2025, yr)), country: iso });
       document.getElementById("fam-label").value = "";
       renderFamily();
     });
 
     document.getElementById("copy-family-link").addEventListener("click", () => {
       const hash = encodeFamilyHash();
+      const url = window.location.origin + window.location.pathname + window.location.search + hash;
       window.history.replaceState(null, "", hash);
-      const url = window.location.href;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).catch(() => {});
-      }
-      document.getElementById("copy-status").textContent = "Enlace guardado en la barra de direcciones (" + hash + ")";
+      copyText(url);
+      document.getElementById("copy-status").textContent = I18N[state.lang].famLinkSaved(hash);
     });
 
     document.getElementById("receiver-reset-btn").addEventListener("click", () => {
@@ -1984,26 +2803,31 @@
     const dialog = document.getElementById("sources-dialog");
     const openDialog = (e) => {
       if (e) e.preventDefault();
-      document.getElementById("dialog-body").innerHTML = `
-        <p><strong>Fuente principal:</strong> ${DATA.vintage.source_name}.</p>
-        <p><strong>Vigencia verificada:</strong> ${DATA.vintage.next_un_revision_note}</p>
-        <p><strong>Fórmula exacta (diagonal de Lexis):</strong> <code>S(c, a) = ∏ (1 − q(k, c + k))</code> para <code>k = 0 .. a − 1</code>.</p>
-        <p><strong>Cobertura y proyecciones:</strong> Los años 1950–${EST_END} son estimaciones oficiales de la ONU; ${EST_END + 1}–${REF_YEAR} son proyecciones de variante media, señaladas en la franja bajo la línea del tiempo.</p>
-        <p><strong>Bandas provisionales (Fase 0):</strong> El rango mostrado en este prototipo es provisional para evaluar la comprensión de los puntos a medio tono; la versión 1 calibrará los márgenes contra HMD, IPUMS y <code>censobr</code>.</p>
-        <p><strong>Supervivencia vs. residencia:</strong> Mide supervivencia biológica en cualquier lugar del mundo aplicando tasas del país de origen (no descuenta emigración).</p>
-      `;
+      document.getElementById("dialog-body").innerHTML = I18N[state.lang].dialogBody(DATA.vintage);
       dialog.showModal();
     };
     document.getElementById("open-provenance-btn").addEventListener("click", openDialog);
     document.getElementById("open-sources-link").addEventListener("click", openDialog);
     document.getElementById("close-dialog-btn").addEventListener("click", () => dialog.close());
 
-    // ?variants=1 A/B test controls
-    document.getElementById("variant-name").addEventListener("change", (e) => {
-      state.customBrand = true;
-      document.getElementById("brand-title").textContent = e.target.value;
-      renderFamily();
+    // Share-result controls (URL state is query-encoded; no third-party calls).
+    const shareBtn = document.getElementById("share-result-btn");
+    const shareBar = document.getElementById("share-result-bar");
+    shareBtn.addEventListener("click", () => {
+      const willOpen = shareBar.hidden;
+      shareBar.hidden = !willOpen;
+      shareBtn.setAttribute("aria-expanded", String(willOpen));
+      document.getElementById("res-share-toast").textContent = "";
+      syncShareLinks();
     });
+    document.getElementById("res-share-copy").addEventListener("click", () => {
+      const url = buildShareUrl();
+      copyText(url).then((ok) => {
+        document.getElementById("res-share-toast").textContent = ok ? I18N[state.lang].shareCopied : url;
+      });
+    });
+
+    // ?variants=1 A/B test controls
     document.getElementById("variant-voice").addEventListener("change", (e) => {
       state.voice = e.target.value;
       renderAll();
@@ -2015,17 +2839,6 @@
 
     // Multi-surface Structured Feedback Dialog (Zero Backend, LLM-Reviewable JSON)
     const fbDialog = document.getElementById("feedback-dialog");
-    const SURFACE_LABELS = {
-      landing_map: "Mapa y buscador de lugar",
-      cohort_crowd: "Multitud de puntos y rango",
-      timeline_coverage: "Línea del tiempo y cobertura",
-      compare: "Comparar generaciones",
-      family_view: "Vista familiar (#f=v1)",
-      notables: "Memoria compartida (21+)",
-      widget_creator: "Creador de widgets (#w=v1)",
-      widget_player: "Tarjeta interactiva (adivina)",
-      general: "Comentario general",
-    };
     let activeFbSurface = "general";
     const sessionFeedbackLog = [];
 
@@ -2059,9 +2872,10 @@
 
     document.querySelectorAll("[data-feedback-surface]").forEach((btn) => {
       btn.addEventListener("click", () => {
+        const tr = I18N[state.lang];
         activeFbSurface = btn.dataset.feedbackSurface || "general";
         document.getElementById("fb-surface-badge").textContent =
-          `Sección: ${SURFACE_LABELS[activeFbSurface] || activeFbSurface}`;
+          `${tr.fbSurfacePrefix} ${tr.fbSurfaces[activeFbSurface] || activeFbSurface}`;
         document.getElementById("fb-status").textContent = "";
         refreshFbPreview();
         fbDialog.showModal();
@@ -2089,9 +2903,10 @@
     };
 
     document.getElementById("fb-github-btn").addEventListener("click", () => {
+      const tr = I18N[state.lang];
       const payload = buildFeedbackPayload();
       if (!payload.comment) {
-        document.getElementById("fb-status").textContent = "Por favor escribe un breve comentario antes de enviar.";
+        document.getElementById("fb-status").textContent = tr.fbNeedComment;
         return;
       }
       sessionFeedbackLog.push(payload);
@@ -2114,28 +2929,27 @@
           body,
         }).toString();
       window.open(url, "_blank", "noopener,noreferrer");
-      document.getElementById("fb-status").textContent = "Se abrió GitHub con el reporte pre-llenado.";
+      document.getElementById("fb-status").textContent = tr.fbGithubOpened;
     });
 
     document.getElementById("fb-copy-btn").addEventListener("click", () => {
+      const tr = I18N[state.lang];
       const payload = buildFeedbackPayload();
       if (!payload.comment) {
-        document.getElementById("fb-status").textContent = "Por favor escribe un breve comentario antes de copiar.";
+        document.getElementById("fb-status").textContent = tr.fbNeedCommentCopy;
         return;
       }
       sessionFeedbackLog.push(payload);
       document.getElementById("download-session-fb-btn").hidden = false;
-      const text = JSON.stringify(payload, null, 2);
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-      }
-      document.getElementById("fb-status").textContent = "JSON copiado. Puedes pegarlo en WhatsApp o correo para revisión.";
+      copyText(JSON.stringify(payload, null, 2));
+      document.getElementById("fb-status").textContent = tr.fbJsonCopied;
     });
 
     document.getElementById("fb-save-local-btn").addEventListener("click", () => {
+      const tr = I18N[state.lang];
       const payload = buildFeedbackPayload();
       if (!payload.comment) {
-        document.getElementById("fb-status").textContent = "Por favor escribe un breve comentario antes de guardar.";
+        document.getElementById("fb-status").textContent = tr.fbNeedCommentSave;
         return;
       }
       sessionFeedbackLog.push(payload);
@@ -2143,15 +2957,70 @@
       downloadJsonl(sessionFeedbackLog);
       document.getElementById("fb-comment").value = "";
       refreshFbPreview();
-      document.getElementById("fb-status").textContent =
-        `Guardado (${sessionFeedbackLog.length} nota(s) en esta sesión) y descargado en .jsonl.`;
+      document.getElementById("fb-status").textContent = tr.fbSaved(sessionFeedbackLog.length);
     });
 
     document.getElementById("download-session-fb-btn").addEventListener("click", () => {
       if (sessionFeedbackLog.length > 0) downloadJsonl(sessionFeedbackLog);
     });
 
-    window.addEventListener("resize", () => renderAll());
+    // Timeline hover/pointer tooltip: analytics-style card with computed figures only.
+    const timelineSvg = document.getElementById("timeline-svg");
+    const timelineTip = document.getElementById("timeline-tooltip");
+    const hideTimelineTip = () => {
+      if (timelineTip) timelineTip.hidden = true;
+    };
+    const showTimelineTip = (evt) => {
+      if (!timelineTip || !timelineHoverPoints || !timelineHoverMeta || !isComputedView()) return;
+      const rect = timelineSvg.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const xVb = ((evt.clientX - rect.left) / rect.width) * timelineHoverMeta.W;
+      const ratio = (xVb - timelineHoverMeta.padL) / timelineHoverMeta.plotW;
+      const age = Math.max(0, Math.min(timelineHoverMeta.maxAge, Math.round(ratio * timelineHoverMeta.maxAge)));
+      const pt = timelineHoverPoints[age];
+      if (!pt) return;
+      const tr = I18N[state.lang];
+      timelineTip.textContent = "";
+      const row = document.createElement("div");
+      row.className = "tt-row";
+      const dot = document.createElement("span");
+      dot.className = "tt-dot";
+      row.appendChild(dot);
+      const txt = document.createElement("span");
+      txt.textContent = tr.timelineReadout(
+        pt.year,
+        pt.age,
+        scaleVal(pt.lo, state.dotScale),
+        scaleVal(pt.hi, state.dotScale),
+        state.dotScale
+      );
+      row.appendChild(txt);
+      timelineTip.appendChild(row);
+      if (pt.proj) {
+        const tag = document.createElement("span");
+        tag.className = "tt-tag";
+        tag.textContent = tr.projectionTag;
+        timelineTip.appendChild(tag);
+      }
+      const leftPct = Math.max(14, Math.min(86, (pt.x / timelineHoverMeta.W) * 100));
+      const topPct = Math.max(6, (pt.y / timelineHoverMeta.H) * 100);
+      timelineTip.style.left = `${leftPct}%`;
+      timelineTip.style.top = `${topPct}%`;
+      timelineTip.hidden = false;
+    };
+    timelineSvg.addEventListener("pointermove", showTimelineTip);
+    timelineSvg.addEventListener("pointerdown", showTimelineTip);
+    timelineSvg.addEventListener("pointerleave", hideTimelineTip);
+    timelineSvg.addEventListener("pointercancel", hideTimelineTip);
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      if (resizeTimer) clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        resetCrowdAnimation();
+        renderAll();
+      }, 150);
+    });
   }
 
   initFromUrl();

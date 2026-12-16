@@ -1,37 +1,46 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es" data-theme="shadcn">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Seguimos aquí — Prototipo de prueba (Fase 0)</title>
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#fafafa" />
+  <title>Seguimos aquí — ¿Cuántos de tu generación siguen aquí?</title>
+  <meta
+    name="description"
+    content="De todas las personas que nacieron en tu lugar el mismo año que tú, ¿cuántas siguen aquí hoy? Explorador abierto de supervivencia de cohortes con datos reales de la ONU (WPP 2024), sin rastreadores."
+  />
+  <link rel="canonical" href="https://ruta-astuta.github.io/survivors/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Seguimos aquí" />
+  <meta property="og:title" content="Seguimos aquí — ¿Cuántos de tu generación siguen aquí?" />
+  <meta
+    property="og:description"
+    content="Explora cuántas personas nacidas en tu país y tu mismo año siguen aquí hoy, con datos reales de la ONU (WPP 2024) y cero rastreadores."
+  />
+  <meta property="og:url" content="https://ruta-astuta.github.io/survivors/" />
+  <meta property="og:image" content="https://ruta-astuta.github.io/survivors/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Seguimos aquí — ¿Cuántos de tu generación siguen aquí?" />
+  <meta
+    name="twitter:description"
+    content="Explorador abierto de supervivencia de cohortes (UN WPP 2024, ES/PT/EN, cero rastreadores)."
+  />
+  <meta name="twitter:image" content="https://ruta-astuta.github.io/survivors/og-card.png" />
   <link rel="stylesheet" href="mockup.css" />
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Ir al contenido principal</a>
-
-  <!-- Persistent Phase 0 prototype notice (Spec §1.3) -->
-  <div class="proto-banner" role="status">
-    <span id="proto-banner-text">
-      Prototipo de prueba — cifras nacionales calculadas de UN WPP 2024 (1950–2026), pendientes de validación externa.
-    </span>
-    <a href="#sources-dialog" id="open-sources-link" class="banner-link">Ver fuentes y fórmula</a>
-  </div>
+  <a class="skip-link" href="#main-content" id="skip-link">Ir al contenido principal</a>
 
   <!-- Optional A/B variant bar (?variants=1) -->
-  <aside id="variants-bar" class="variants-bar" hidden aria-label="Panel de variantes para pruebas de usabilidad">
+  <aside id="variants-bar" class="variants-bar" hidden aria-label="Panel de pruebas">
     <div class="variants-inner">
-      <strong class="variants-title">Pruebas A/B (?variants=1)</strong>
+      <strong class="variants-title" id="variants-title-lbl">Panel de pruebas</strong>
       <label class="variant-control">
-        <span>Nombre:</span>
-        <select id="variant-name">
-          <option value="Seguimos aquí">Seguimos aquí</option>
-          <option value="Los de mi año">Los de mi año</option>
-          <option value="Mi generación">Mi generación</option>
-          <option value="Survivors">Survivors</option>
-        </select>
-      </label>
-      <label class="variant-control">
-        <span>Voz del titular:</span>
+        <span id="variants-voice-lbl">Voz del titular:</span>
         <select id="variant-voice">
           <option value="third">3.ª persona («personas nacidas en…»)</option>
           <option value="first">1.ª plural («que nacimos en…»)</option>
@@ -39,9 +48,9 @@
       </label>
       <label class="variant-control checkbox-control">
         <input type="checkbox" id="variant-iqr" />
-        <span>Mostrar dispersión intercuartílica (IQR período 2023 — D11)</span>
+        <span id="variants-iqr-lbl">Mostrar rango intercuartílico de duración de vida</span>
       </label>
-      <span id="monitor-count-badge" class="subtle-note">Monitor sin PII: 0 eventos</span>
+      <span id="monitor-count-badge" class="subtle-note" hidden>0 eventos locales</span>
     </div>
   </aside>
 
@@ -50,18 +59,23 @@
       <div class="brand-group">
         <span id="brand-title" class="brand-title">Seguimos aquí</span>
         <span id="edition-badge" class="edition-badge">Datos a 2026</span>
+        <a href="#sources-dialog" id="open-sources-link" class="preview-chip">Vista previa · UN WPP 2024</a>
       </div>
       <div class="utility-controls" role="group" aria-label="Idioma y apariencia">
+        <button type="button" id="header-feedback-btn" class="btn-ghost" data-feedback-surface="general">Danos tu opinión</button>
         <button type="button" id="header-support-btn" class="btn-support" data-open-support="1">Apoyar el proyecto</button>
         <div class="segmented" role="group" aria-label="Idioma">
           <button type="button" class="seg-btn" data-lang="es" aria-pressed="true">ES</button>
           <button type="button" class="seg-btn" data-lang="pt" aria-pressed="false">PT</button>
           <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
-        <div class="segmented" role="group" aria-label="Tema visual">
-          <button type="button" class="seg-btn" data-theme-btn="light" aria-pressed="true" id="btn-theme-light">Papel</button>
-          <button type="button" class="seg-btn" data-theme-btn="dark" aria-pressed="false" id="btn-theme-dark">Oscuro</button>
-          <button type="button" class="seg-btn" data-theme-btn="projector" aria-pressed="false" id="btn-theme-proj">Proyector</button>
+        <div class="style-picker" role="group" aria-label="Estilo visual">
+          <button type="button" class="style-gif-btn" data-theme-btn="linear" id="btn-theme-linear" aria-pressed="false" aria-label="Estilo Linear (SaaS oscuro)" title="Estilo Linear (SaaS oscuro)">
+            <img src="style-linear.gif" alt="" width="46" height="29" />
+          </button>
+          <button type="button" class="style-gif-btn" data-theme-btn="shadcn" id="btn-theme-shadcn" aria-pressed="true" aria-label="Estilo shadcn/ui (zinc claro)" title="Estilo shadcn/ui (zinc claro)">
+            <img src="style-shadcn.gif" alt="" width="46" height="29" />
+          </button>
         </div>
       </div>
     </div>
@@ -127,7 +141,7 @@
           <button type="button" id="wp-explore-btn" class="btn-primary">Explorar la línea del tiempo completa</button>
           <button type="button" id="wp-create-own-btn" class="btn-secondary">Crear una pregunta para alguien más</button>
           <button type="button" id="wp-support-btn" class="btn-support" data-open-support="1">Apoyar el proyecto</button>
-          <button type="button" class="fb-trigger-btn" data-feedback-surface="widget_player">Opinar sobre esta tarjeta</button>
+          <button type="button" id="wp-feedback-btn" class="fb-trigger-btn fb-surface-only" data-feedback-surface="widget_player">Opinar sobre esta tarjeta</button>
         </div>
       </div>
     </section>
@@ -157,14 +171,14 @@
             <input
               type="range"
               id="birth-year-range"
-              min="1926"
+              min="1950"
               max="2025"
               value="1950"
               step="1"
               class="year-slider"
             />
             <div class="era-presets" role="group" aria-label="Años frecuentes">
-              <button type="button" class="chip-btn" data-preset-year="1938">1938</button>
+              <button type="button" id="preset-1938" class="chip-btn" data-preset-year="1938">1938</button>
               <button type="button" class="chip-btn" data-preset-year="1950">1950</button>
               <button type="button" class="chip-btn" data-preset-year="1965">1965</button>
               <button type="button" class="chip-btn" data-preset-year="1980">1980</button>
@@ -179,6 +193,8 @@
               <input
                 type="search"
                 id="place-search"
+                role="combobox"
+                aria-expanded="false"
                 autocomplete="off"
                 placeholder="Ej. Colombia, Brasil, Japón…"
                 aria-autocomplete="list"
@@ -187,13 +203,13 @@
               <ul id="search-results" class="search-results" role="listbox" hidden></ul>
             </div>
             <div id="region-bar" class="region-bar" hidden>
-              <span id="region-bar-label" class="region-bar-label">Regiones (vista preliminar):</span>
-              <div id="region-chips" class="region-chips"></div>
+              <span id="region-bar-label" class="region-bar-label">Regiones próximamente:</span>
+              <span id="region-roadmap-note" class="subtle-note"></span>
             </div>
           </div>
         </div>
 
-        <!-- Right column: Stylized Interactive Vector Map -->
+        <!-- Right column: Interactive Vector Map -->
         <div class="map-column">
           <div class="map-header">
             <span id="map-caption" class="map-caption">Toca un país en el mapa (el color refleja supervivencia para el año elegido)</span>
@@ -203,42 +219,35 @@
             </span>
           </div>
           <div class="atlas-frame">
-            <svg id="world-atlas" viewBox="0 0 820 380" role="img" aria-label="Mapa interactivo de los 10 países iniciales y otros países solicitables"></svg>
+            <svg id="world-atlas" viewBox="0 0 820 380" role="group" aria-label="Mapa interactivo de los 10 países iniciales y otros países solicitables"></svg>
           </div>
           <div class="country-quick-row" id="country-quick-row" role="group" aria-label="Países disponibles"></div>
           <div class="fb-inline-bar">
             <span id="fb-q-map" class="subtle-note">¿Fue fácil encontrar tu lugar de nacimiento?</span>
-            <button type="button" id="fb-btn-map" class="fb-trigger-btn" data-feedback-surface="landing_map">Opinar sobre el mapa</button>
+            <button type="button" id="fb-btn-map" class="fb-trigger-btn fb-surface-only" data-feedback-surface="landing_map">Opinar sobre el mapa</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Unsupported Country Request Sheet (inline, non-modal disruption) -->
+    <!-- Unsupported Country Request Sheet (Honest, Zero Fake Forms) -->
     <section id="request-sheet" class="request-sheet" hidden aria-labelledby="request-title">
       <div class="request-head">
         <h2 id="request-title">Aún no hemos compilado este país</h2>
         <button type="button" id="close-request-btn" class="btn-secondary">Volver a los 10 países</button>
       </div>
       <p id="request-desc" class="body-measure"></p>
-      <div class="request-actions">
-        <form id="request-form" class="inline-form">
-          <label for="req-email" class="sr-only">Correo opcional para aviso</label>
-          <input type="email" id="req-email" placeholder="Tu correo (opcional)" />
-          <button type="submit" class="btn-primary" id="req-submit-btn">Votar por este país</button>
-        </form>
-        <div class="request-links">
-          <button type="button" class="btn-secondary" id="req-sponsor-btn">Apadrinar su incorporación</button>
-          <button type="button" class="btn-secondary" id="req-csv-btn">Aportar datos censales (CSV)</button>
-        </div>
+      <div class="request-links">
+        <a id="req-github-link" class="btn-primary" target="_blank" rel="noopener noreferrer">Pedir este país en GitHub</a>
+        <a id="req-csv-link" class="btn-secondary" href="https://github.com/Ruta-Astuta/survivors/blob/main/data/curation/country_submission_schema.md" target="_blank" rel="noopener noreferrer">Cómo aportar datos censales (CSV)</a>
       </div>
-      <p id="request-feedback" class="subtle-note" role="status"></p>
     </section>
 
     <!-- LAYER 2: Cohort Constellation + Timeline + Coverage Stripe -->
     <section id="cohort-stage" class="cohort-stage" aria-labelledby="cohort-headline">
       <div class="headline-block">
-        <h2 id="cohort-headline" class="cohort-headline" aria-live="polite"></h2>
+        <h2 id="cohort-headline" class="cohort-headline"></h2>
+        <span id="sr-status" class="sr-only" aria-live="polite"></span>
         <p id="cohort-subline" class="cohort-subline"></p>
         <div class="headline-actions">
           <div class="segmented" role="group" aria-label="Escala de puntos">
@@ -249,8 +258,15 @@
             <span id="lbl-subject-dot">Punto cálido:</span>
             <input type="text" id="subject-label-input" value="Tú" maxlength="18" class="relabel-input" />
           </label>
+          <button type="button" id="share-result-btn" class="btn-secondary">Compartir</button>
           <button type="button" id="open-provenance-btn" class="btn-ghost">Fuente y certeza</button>
-          <button type="button" id="fb-btn-crowd" class="fb-trigger-btn" data-feedback-surface="cohort_crowd">Opinar sobre los puntos</button>
+          <button type="button" id="fb-btn-crowd" class="fb-trigger-btn fb-surface-only" data-feedback-surface="cohort_crowd">Opinar sobre los puntos</button>
+        </div>
+        <div id="share-result-bar" class="share-result-bar" hidden>
+          <a id="res-share-wa" class="share-pill" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a id="res-share-tg" class="share-pill" target="_blank" rel="noopener noreferrer">Telegram</a>
+          <button type="button" id="res-share-copy" class="share-pill">Copiar enlace</button>
+          <span id="res-share-toast" class="subtle-note" role="status"></span>
         </div>
       </div>
 
@@ -290,8 +306,9 @@
             <button type="button" id="play-timeline-btn" class="btn-secondary">Reproducir</button>
           </div>
 
-          <div class="svg-wrap">
+          <div class="svg-wrap timeline-wrap">
             <svg id="timeline-svg" viewBox="0 0 560 264" role="img" aria-label="Curva de supervivencia de la cohorte a lo largo de la edad"></svg>
+            <div id="timeline-tooltip" class="chart-tooltip" hidden aria-hidden="true"></div>
           </div>
           <p id="timeline-star-footnote" class="star-footnote"></p>
 
@@ -331,7 +348,7 @@
         <button type="button" role="tab" id="tab-compare" aria-selected="true" aria-controls="panel-compare" class="tab-btn">Comparar</button>
         <button type="button" role="tab" id="tab-family" aria-selected="false" aria-controls="panel-family" class="tab-btn">Vista familiar</button>
         <button type="button" role="tab" id="tab-notables" aria-selected="false" aria-controls="panel-notables" class="tab-btn">Memoria compartida (21+)</button>
-        <button type="button" role="tab" id="tab-widget" aria-selected="false" aria-controls="panel-widget" class="tab-btn">Crear widget para compartir</button>
+        <button type="button" role="tab" id="tab-widget" aria-selected="false" aria-controls="panel-widget" class="tab-btn">Crear tarjeta para compartir</button>
       </div>
 
       <!-- TAB 1: Comparisons -->
@@ -390,8 +407,8 @@
 
           <!-- Static WhatsApp Preview Card Mock -->
           <div class="whatsapp-mock">
-            <span class="wa-eyebrow">Vista previa al compartir en WhatsApp (maqueta)</span>
-            <div class="wa-card">
+            <span id="wa-eyebrow-lbl" class="wa-eyebrow">Vista previa al compartir en WhatsApp (maqueta)</span>
+            <div class="wa-card shadow-card">
               <div class="wa-card-img">
                 <div id="wa-card-kicker" class="wa-kicker"></div>
                 <div id="wa-card-big" class="wa-big"></div>
@@ -404,7 +421,7 @@
             </div>
             <div class="wa-actions">
               <button type="button" id="copy-family-link" class="btn-primary">Copiar enlace familiar (#f=v1)</button>
-              <button type="button" id="fb-btn-family" class="fb-trigger-btn" data-feedback-surface="family_view">Opinar sobre vista familiar</button>
+              <button type="button" id="fb-btn-family" class="fb-trigger-btn fb-surface-only" data-feedback-surface="family_view">Opinar sobre vista familiar</button>
               <span id="copy-status" class="subtle-note" role="status"></span>
             </div>
           </div>
@@ -468,7 +485,7 @@
               <button type="button" id="wc-preview-btn" class="btn-primary">Probar como destinatario</button>
               <button type="button" id="wc-copy-link-btn" class="btn-secondary">Copiar enlace (#w=v1)</button>
               <button type="button" id="wc-copy-iframe-btn" class="btn-ghost">Copiar &lt;iframe&gt;</button>
-              <button type="button" id="fb-btn-widget" class="fb-trigger-btn" data-feedback-surface="widget_creator">Opinar sobre el creador</button>
+              <button type="button" id="fb-btn-widget" class="fb-trigger-btn fb-surface-only" data-feedback-surface="widget_creator">Opinar sobre el creador</button>
             </div>
             <div class="share-platforms" role="group" aria-label="Compartir widget en plataformas">
               <span id="wc-share-lbl" class="subtle-note">Compartir directo en:</span>
@@ -484,13 +501,13 @@
             <p id="wc-status" class="subtle-note" role="status"></p>
           </form>
 
-          <div class="wc-preview-card">
+          <div class="wc-preview-card shadow-card">
             <span class="wa-eyebrow" id="wc-preview-eyebrow">Vista previa de la pregunta que recibirá</span>
             <p id="wc-preview-greeting" class="wp-greeting" hidden></p>
             <h4 id="wc-preview-question" class="wc-preview-q"></h4>
             <p class="subtle-note" id="wc-preview-hint">El destinatario moverá un control con su estimación antes de revelar la cifra real y el botón para apoyar el proyecto.</p>
             <label class="wc-field">
-              <span class="subtle-note">Enlace generado (solo cliente):</span>
+              <span id="wc-url-lbl" class="subtle-note">Enlace generado (solo cliente):</span>
               <input type="text" id="wc-generated-url" readonly class="wc-url-box" />
             </label>
           </div>
@@ -515,7 +532,7 @@
     </div>
   </footer>
 
-  <!-- Support / Donation Dialog (Common Services, Zero Embedded Payment Trackers) -->
+  <!-- Support / Contribution Dialog (Verified Live Links Only, Zero Embedded Payment Trackers) -->
   <dialog id="support-dialog" class="info-dialog" aria-labelledby="support-dialog-title">
     <div class="dialog-head">
       <h2 id="support-dialog-title">Apoya este proyecto abierto y sin fines de lucro</h2>
@@ -523,28 +540,28 @@
     </div>
     <div class="dialog-body">
       <p id="support-intro">
-        Este proyecto es gratuito, sin anuncios ni rastreadores, y publica sus datos y código abiertamente. Puedes apoyarlo con una donación voluntaria o colaborando en la comunidad:
+        Seguimos aquí es gratuito, sin anuncios ni rastreadores, y publica sus datos y código abiertamente. Puedes apoyarlo hoy a través de estos canales verificados:
       </p>
       <div class="support-grid">
-        <a class="support-card" href="https://github.com/sponsors/Ruta-Astuta" target="_blank" rel="noopener noreferrer">
-          <strong id="sup-c1-title">GitHub Sponsors</strong>
-          <span id="sup-c1-desc">Aporte mensual o único sin comisiones para proyectos abiertos.</span>
+        <a class="support-card" href="https://github.com/Ruta-Astuta/survivors/blob/main/data/curation/country_submission_schema.md" target="_blank" rel="noopener noreferrer">
+          <strong id="sup-c1-title">Aportar datos censales (CSV)</strong>
+          <span id="sup-c1-desc">Comparte tablas oficiales de tu país o región siguiendo nuestro esquema abierto.</span>
+        </a>
+        <a class="support-card" href="https://github.com/Ruta-Astuta/survivors/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">
+          <strong id="sup-c2-title">Traducciones, pruebas y código</strong>
+          <span id="sup-c2-desc">Ayuda con revisiones ES/PT/EN, pruebas con adultos mayores o desarrollo en Rust.</span>
+        </a>
+        <a class="support-card" href="https://github.com/Ruta-Astuta/survivors/discussions" target="_blank" rel="noopener noreferrer">
+          <strong id="sup-c3-title">Alianzas y patrocinio institucional</strong>
+          <span id="sup-c3-desc">Escríbenos en GitHub Discussions si representas un aula, fundación o patrocinador.</span>
         </a>
         <a class="support-card" href="https://github.com/Ruta-Astuta/survivors/blob/main/governance/NONPROFIT_SETUP.md" target="_blank" rel="noopener noreferrer">
-          <strong id="sup-c2-title">Patrocinador fiscal 501(c)(3) (en trámite)</strong>
-          <span id="sup-c2-desc">Cuenta pública transparente (Code for Science &amp; Society / HCB). Deducible solo en EE. UU.</span>
-        </a>
-        <a class="support-card" href="https://ko-fi.com/" target="_blank" rel="noopener noreferrer">
-          <strong id="sup-c3-title">Ko-fi / Tarjeta (Stripe &amp; PayPal)</strong>
-          <span id="sup-c3-desc">Donación rápida con tarjeta o PayPal (enlace definitivo en configuración previa al lanzamiento).</span>
-        </a>
-        <a class="support-card" href="https://github.com/Ruta-Astuta/survivors#how-you-can-join--contribute-today" target="_blank" rel="noopener noreferrer">
-          <strong id="sup-c4-title">Apoyo sin dinero (Datos, traducciones y pruebas)</strong>
-          <span id="sup-c4-desc">Comparte datos censales en CSV, revisa traducciones ES/PT/EN o prueba el prototipo.</span>
+          <strong id="sup-c4-title">Hoja de ruta sin fines de lucro</strong>
+          <span id="sup-c4-desc">Consulta nuestro proceso transparente para habilitar patrocinio fiscal antes de aceptar donaciones.</span>
         </a>
       </div>
       <p id="support-tax-note" class="subtle-note">
-        Transparencia: no cargamos scripts de pasarelas de pago en esta página. Los botones abren el servicio externo solo cuando haces clic. La deducción fiscal depende del país del patrocinador (un 501(c)(3) estadounidense aplica únicamente en Estados Unidos).
+        Transparencia: no aceptamos donaciones monetarias ni cargamos pasarelas de pago hasta que la cuenta fiscal verificada esté activa y publicada en el repositorio.
       </p>
     </div>
   </dialog>
@@ -570,7 +587,7 @@
     <form id="fb-form" class="fb-form">
       <div class="wc-row-2">
         <label class="wc-field">
-          <span>Perfil / edad (opcional)</span>
+          <span id="fb-lbl-role">Perfil / edad (opcional)</span>
           <select id="fb-role">
             <option value="unspecified">Prefiero no decir</option>
             <option value="adult_60_plus">Adulto 60+</option>
@@ -582,7 +599,7 @@
           </select>
         </label>
         <label class="wc-field">
-          <span>¿Cómo te pareció esta sección?</span>
+          <span id="fb-lbl-signal">¿Cómo te pareció esta sección?</span>
           <select id="fb-signal">
             <option value="clear_useful">Muy claro / útil</option>
             <option value="moving_curious">Me emocionó / generó curiosidad</option>
@@ -594,7 +611,7 @@
         </label>
       </div>
       <label class="wc-field">
-        <span>¿Qué escala de puntos prefieres?</span>
+        <span id="fb-lbl-dots">¿Qué escala de puntos prefieres?</span>
         <select id="fb-dots-pref">
           <option value="no_preference">Sin preferencia todavía</option>
           <option value="1000">1.000 puntos</option>
@@ -602,11 +619,11 @@
         </select>
       </label>
       <label class="wc-field">
-        <span>Comentario (español, portugués o inglés)</span>
+        <span id="fb-lbl-comment">Comentario (español, portugués o inglés)</span>
         <textarea id="fb-comment" rows="3" maxlength="1000" placeholder="Cuéntanos qué te llamó la atención, qué te confundió o qué cambiarías…" required></textarea>
       </label>
       <details class="a11y-table-details">
-        <summary>Ver el paquete JSON exacto (cero datos personales, listo para revisión)</summary>
+        <summary id="fb-lbl-json">Ver el paquete JSON exacto (cero datos personales, listo para revisión)</summary>
         <pre id="fb-json-preview" class="fb-json-pre"></pre>
       </details>
       <div class="wc-btn-row">
