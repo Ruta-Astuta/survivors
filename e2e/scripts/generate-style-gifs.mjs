@@ -1,4 +1,4 @@
-// Generates the two tiny animated style-picker GIFs (Linear dark SaaS / shadcn zinc)
+// Generates the tiny animated style-picker GIFs (Claude warm paper / Linear dark SaaS / shadcn zinc)
 // using gifenc. No text/words in the image; they are pure colour previews.
 //   cd e2e && node scripts/generate-style-gifs.mjs
 import { writeFile } from "node:fs/promises";
@@ -38,11 +38,12 @@ function makeFrame(kind, f) {
   const buf = new Uint8Array(W * H * 4);
   const t = f / FRAMES;
   const linear = kind === "linear";
+  const claude = kind === "claude";
   for (let y = 0; y < H; y += 1) {
     for (let x = 0; x < W; x += 1) {
       const px = x + 0.5;
       const py = y + 0.5;
-      let col = linear ? [8, 9, 10] : [244, 244, 245];
+      let col = linear ? [8, 9, 10] : claude ? [250, 249, 245] : [244, 244, 245];
       if (linear) {
         // subtle ambient indigo/cyan glow sweeping across the mini card
         const cx = 14 + t * 36;
@@ -50,6 +51,9 @@ function makeFrame(kind, f) {
         col = mix(col, [94, 106, 210], g1 * 0.62);
         const g2 = Math.exp(-((px - (58 - t * 30)) ** 2 + (py - 8) ** 2) / (2 * 10 ** 2));
         col = mix(col, [79, 209, 197], g2 * 0.18);
+      } else if (claude) {
+        const g = Math.exp(-((px - (10 + t * 44)) ** 2 + (py - 8) ** 2) / (2 * 16 ** 2));
+        col = mix(col, [255, 253, 247], g * 0.65);
       } else {
         const g = Math.exp(-((px - (10 + t * 44)) ** 2 + (py - 8) ** 2) / (2 * 16 ** 2));
         col = mix(col, [255, 255, 255], g * 0.7);
@@ -72,6 +76,11 @@ function makeFrame(kind, f) {
           const g1 = Math.exp(-((px - cx) ** 2 + (py - 20) ** 2) / (2 * 13 ** 2));
           col = mix([16, 17, 20], [94, 106, 210], g1 * 0.5);
           if (!inner) col = mix(col, [70, 78, 140], 0.7);
+        } else if (claude) {
+          col = [255, 253, 248];
+          if (!inner) col = [209, 207, 197];
+          const sheen = Math.exp(-((px - (10 + t * 44)) ** 2) / (2 * 10 ** 2));
+          col = mix(col, [255, 251, 242], inner ? sheen * 0.6 : 0);
         } else {
           col = [255, 255, 255];
           if (!inner) col = [228, 228, 231];
@@ -94,6 +103,15 @@ function makeFrame(kind, f) {
     const pulse = 0.55 + 0.35 * Math.sin(t * Math.PI * 2);
     for (let y = 9; y < 19; y += 1) for (let x = 9; x < 19; x += 1) {
       if ((x - 14) ** 2 + (y - 14) ** 2 <= 2.6 ** 2) setPx(buf, x, y, [79, 209, 197], pulse);
+    }
+  } else if (claude) {
+    bar(19, 45, 12, 15, [20, 20, 19], 0.88);
+    bar(12, 38, 20, 22, [100, 100, 98], 0.58);
+    bar(12, 30, 26, 28, [198, 97, 63], 0.9);
+    // breathing terracotta accent dot
+    const pulse = 0.55 + 0.35 * Math.sin(t * Math.PI * 2);
+    for (let y = 9; y < 19; y += 1) for (let x = 9; x < 19; x += 1) {
+      if ((x - 14) ** 2 + (y - 14) ** 2 <= 2.6 ** 2) setPx(buf, x, y, [198, 97, 63], pulse);
     }
   } else {
     bar(20, 46, 12, 15, [9, 9, 11], 0.8);
@@ -119,6 +137,7 @@ async function encode(kind, name) {
   await writeFile(resolve(outDir, name), gif.bytes());
 }
 
+await encode("claude", "style-claude.gif");
 await encode("linear", "style-linear.gif");
 await encode("shadcn", "style-shadcn.gif");
 
@@ -129,6 +148,7 @@ async function writeStatic(kind, name) {
   png.data.set(Buffer.from(frame));
   await writeFile(resolve(outDir, name), PNG.sync.write(png));
 }
+await writeStatic("claude", "style-claude-static.png");
 await writeStatic("linear", "style-linear-static.png");
 await writeStatic("shadcn", "style-shadcn-static.png");
-console.log("Wrote prototype/style-{linear,shadcn}.gif and static PNG fallbacks");
+console.log("Wrote prototype/style-{claude,linear,shadcn}.gif and static PNG fallbacks");

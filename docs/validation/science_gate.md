@@ -329,6 +329,22 @@ Mechanism in the failing Spanish cohorts: for the 1950 cohort, HMD cohort-specif
 
 **Purpose.** Separate the effect of the period→cohort diagonal approximation from WPP-vs-HMD data disagreement before choosing a method revision. This diagnostic changes neither the pre-registered `<= 0.5 pp` bar nor the gate decision.
 
+**Reproducible Rust command (integrated 2026-12-17; no new crate dependency).** `survivors-data hmd-period-diagnostic` parses HMD's published `STATS/bltper_1x1.txt` period `qx` table (`parse_hmd_period_qx`, fail-closed) and drives the existing `check_hmd_country` checker with the same HMD Lexis cohort reference and declared span, using a diagnostic vintage capped at `L_hmd` (so no WPP projections are needed). Build and run against the gitignored raw files:
+
+```bash
+cargo build --release -p survivors-data
+./target/release/survivors-data hmd-period-diagnostic ES \
+  data/raw/hmd/ESP/STATS/bltper_1x1.txt \
+  data/raw/hmd/ESP/STATS/Deaths_lexis.txt \
+  data/raw/hmd/ESP/STATS/Exposures_lexis.txt sources.lock.json
+./target/release/survivors-data hmd-period-diagnostic US \
+  data/raw/hmd/USA/STATS/bltper_1x1.txt \
+  data/raw/hmd/USA/STATS/Deaths_lexis.txt \
+  data/raw/hmd/USA/STATS/Exposures_lexis.txt sources.lock.json
+```
+
+Output JSON wraps `{"driver":"hmd_bltper_1x1","iso2":...,"period_table_year_range":[...],"last_hmd_year":...,"report":...}`; verified 2026-12-17: ESP 71/73 single (max 0.797 pp, 1951 @ age 9; 1950 0.677 @ age 1), 72/73 adjacent (max 0.892 pp, 1950 @ age 38); USA 74/74 both (single max 0.315 pp, 1951 @ age 70; adjacent max 0.207 pp, 1958 @ age 62). No dependency was added: FrankenNumPy's `fnp-*` crates / `ndarray` / `statrs` / `rslife` were considered (see review note) but the diagnostic needs only triangle aggregation, existing fixed-width parsing and the existing Rust accuracy checker.
+
 **Inputs.** The user-supplied zips `/Users/macbookpro/Downloads/ESP.zip` and `USA.zip` matched the pinned SHA-256 values exactly (`27f6aad7…`, `48d2689b…`) and were extracted under gitignored `data/raw/hmd/`; raw WPP files are the same pinned downloads used in §8.2. For each country the same HMD Lexis cohort reference (signed-off identity, `a_x = 0.5`, same span) was compared against both diagonal variants driven by HMD's **own** published period `qx` from `STATS/bltper_1x1.txt` (the HMD period life table, which uses age-specific infant `a_x ≈ 0.31`, not uniform 0.5). As a cross-check, period `q(t,x) = D(t,x) / (E(t,x) + 0.5·D(t,x))` computed from the same Lexis triangles gives the same failing Spanish cohorts (single 1950/1951, adjacent 1950).
 
 | Driver (period qx) | Country | `single_year` | `adjacent_average` |

@@ -41,7 +41,7 @@ Comparison sheet (row 1: Stripe, Vercel; row 2: Notion, Claude; row 3: Linear, e
 - **Claude** — warm paper (`#faf9f5`), serif display, dark pill buttons, terracotta accent; most distinctive and humanistic, fits the memorial/archival tone of *Seguimos aquí*; required dropping the extracted dark `surface` token for light cards, and Georgia is only a fallback for Anthropic's unshipped serif. Strongest candidate if adding a third “editorial paper” style, but it changes typography personality.
 - **Linear** — confirms our existing dark style is already nearly token-identical (near-black `#08090a`, hairline borders, 8px radius); the extracted primary is off-white (`#e5e5e6`) with pink accent rather than our purple title, both AA-clean.
 
-**Recommendation:** keep current shadcn light + Linear dark selectable styles unchanged for now; if one of the five is adopted, **Vercel** is the safest light replacement and **Claude** the most distinctive editorial option. No production theme was changed by this test.
+**Recommendation:** **Claude** is the most distinctive editorial option and **Vercel** the safest light replacement. **Follow-up (2026-12-17): the user chose to adopt Claude first for testing** — implemented as `data-theme="claude"` default light style (with AA-adjusted terracotta `#a64b2a`), keeping Linear dark default and shadcn as alternate. This report documents the test itself; production implementation lives in `prototype/` and `DESIGN.md`.
 
 ## Limitations / skipped
 

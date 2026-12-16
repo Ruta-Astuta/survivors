@@ -50,6 +50,36 @@
     --primary-ink: #ffffff;
   }
 
+  /* Claude-inspired editorial paper — warm cream, dark ink, serif display, terracotta accent */
+  [data-theme="claude"] {
+    color-scheme: light;
+    --surface: #faf9f5;
+    --surface-subtle: #e8e7e3;
+    --surface-raised: #faf9f5;
+    --border: #d1cfc5;
+    --border-strong: #bab9b6;
+    --ink: #141413;
+    --ink-muted: #646462;
+    --alive: #141413;
+    --alive-soft: #d5d4d1;
+    --uncertain: #7b7b79;
+    --departed: #d1d0cc;
+    --subject: #a64b2a;
+    --brand: #141413;
+    --compare: #3b5ba5;
+    --proj-stripe: #a64b2a;
+    --model-stripe: #c0c0bc;
+    --banner-bg: #e8e7e3;
+    --banner-ink: #141413;
+    --focus: #141413;
+    --radius: 9.5px;
+    --display: Georgia, "Times New Roman", serif;
+    --header-bg: rgba(250, 249, 245, 0.9);
+    --ambient-glow: none;
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 24px -18px rgba(0, 0, 0, 0.16);
+    --primary-ink: #ffffff;
+  }
+
   /* Linear-inspired style — dark SaaS, sleek, hairline 1px borders, subtle ambient glow */
   [data-theme="linear"],
   [data-theme="dark"] {
@@ -1336,4 +1366,8 @@
 
 @layer components {
   .family-estimate-note { margin-top: 0.45rem; max-width: 62ch; }
+}
+
+@layer components {
+  .footer-gate-note { font-size: 0.8rem; color: var(--ink-muted); max-width: 75ch; }
 }

@@ -17,7 +17,7 @@ use survivors_core::types::{
 };
 use survivors_core::vintage::DatasetVintage;
 
-pub(crate) const UN_WPP_START_YEAR: u16 = 1950;
+pub const UN_WPP_START_YEAR: u16 = 1950;
 const CO_BACKCAST_MIN_YEAR: u16 = 1935;
 const CO_PRE1950_E0_ANCHORS: [(u16, f64); 3] = [(1935, 36.2), (1938, 37.5), (1944, 42.5)];
 
@@ -89,6 +89,9 @@ pub enum DataError {
     InvalidHmdLexisRow {
         line: usize,
     },
+    InvalidHmdPeriodRow {
+        line: usize,
+    },
     MismatchedHmdLexisCells,
 }
 
@@ -128,6 +131,9 @@ impl fmt::Display for DataError {
             ),
             Self::InvalidHmdLexisRow { line } => {
                 write!(f, "invalid HMD Lexis-triangle file row at line {line}")
+            }
+            Self::InvalidHmdPeriodRow { line } => {
+                write!(f, "invalid HMD period life-table row at line {line}")
             }
             Self::MismatchedHmdLexisCells => {
                 write!(f, "HMD deaths and exposures Lexis triangles do not match")

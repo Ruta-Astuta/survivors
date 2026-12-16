@@ -25,12 +25,12 @@ test.describe("Seguimos aquí preview", () => {
     expect(og.headers()["content-type"]).toContain("image/png");
     const fav = await page.request.get("/favicon.svg");
     expect(fav.status()).toBe(200);
-    for (const gif of ["/style-linear.gif", "/style-shadcn.gif"]) {
+    for (const gif of ["/style-claude.gif", "/style-linear.gif", "/style-shadcn.gif"]) {
       const resp = await page.request.get(gif);
       expect(resp.status()).toBe(200);
       expect(resp.headers()["content-type"]).toContain("image/gif");
     }
-    for (const png of ["/style-linear-static.png", "/style-shadcn-static.png", "/brand-logo-static.png"]) {
+    for (const png of ["/style-claude-static.png", "/style-linear-static.png", "/style-shadcn-static.png", "/brand-logo-static.png"]) {
       const resp = await page.request.get(png);
       expect(resp.status()).toBe(200);
       expect(resp.headers()["content-type"]).toContain("image/png");
@@ -39,7 +39,9 @@ test.describe("Seguimos aquí preview", () => {
     expect(logoGif.status()).toBe(200);
     expect(logoGif.headers()["content-type"]).toContain("image/gif");
     const brandColor = await page.locator("#brand-title").evaluate((el) => getComputedStyle(el).color);
-    expect(brandColor).toBe("rgb(109, 40, 217)");
+    expect(brandColor).toBe("rgb(20, 20, 19)");
+    await expect(page.locator("#footer-gate-note")).toContainText("Gate S");
+    await expect(page.locator("#footer-gate-note")).toContainText("pendiente");
   });
 
   test("language switch translates dynamic UI and dialogs", async ({ page }) => {
@@ -177,25 +179,31 @@ test.describe("Seguimos aquí preview", () => {
     await expect(page.locator("#panel-widget")).toBeVisible();
   });
 
-  test("two GIF-only style buttons switch Linear (dark SaaS) and shadcn (zinc) styles", async ({ page }) => {
+  test("three GIF-only style buttons switch Claude (warm paper), Linear (dark SaaS) and shadcn (zinc)", async ({ page }) => {
     await page.goto("/?lang=es");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "shadcn");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "claude");
+    const claude = page.locator("#btn-theme-claude");
     const linear = page.locator("#btn-theme-linear");
     const shadcn = page.locator("#btn-theme-shadcn");
 
     // No visible words in the style picker — just small animated colour GIFs with accessible names.
-    await expect(linear).toHaveText("");
-    await expect(shadcn).toHaveText("");
+    for (const btn of [claude, linear, shadcn]) await expect(btn).toHaveText("");
+    await expect(claude.locator("img")).toHaveAttribute("src", "style-claude.gif");
     await expect(linear.locator("img")).toHaveAttribute("src", "style-linear.gif");
     await expect(shadcn.locator("img")).toHaveAttribute("src", "style-shadcn.gif");
+    await expect(claude).toHaveAttribute("aria-label", /Claude/);
     await expect(linear).toHaveAttribute("aria-label", /Linear/);
     await expect(shadcn).toHaveAttribute("aria-label", /shadcn/);
-    await expect.poll(() => linear.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
-    await expect.poll(() => shadcn.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    for (const btn of [claude, linear, shadcn]) {
+      await expect.poll(() => btn.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+    }
 
-    // shadcn (default light): neutral zinc + rounded-lg cards.
-    expect(await page.locator(".crowd-panel > .canvas-wrap").evaluate((el) => getComputedStyle(el).borderRadius)).toBe("10px");
+    // Claude (default light): warm paper, serif display, dark primary.
+    expect(await page.locator(".crowd-panel > .canvas-wrap").evaluate((el) => getComputedStyle(el).borderRadius)).toBe("9.5px");
+    expect(await page.locator("#brand-title").evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Georgia");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(250, 249, 245)");
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundImage)).toBe("none");
+    expect(await page.locator('meta[name="theme-color"]').getAttribute("content")).toBe("#faf9f5");
 
     await linear.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "linear");
@@ -221,6 +229,9 @@ test.describe("Seguimos aquí preview", () => {
     await shadcn.click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "shadcn");
     await expect(shadcn).toHaveAttribute("aria-pressed", "true");
+    await claude.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "claude");
+    await expect(claude).toHaveAttribute("aria-pressed", "true");
   });
 
   test("interactive card creator → recipient player localizes and reveals", async ({ page }) => {
@@ -263,12 +274,21 @@ test.describe("Seguimos aquí preview", () => {
     await expect(tip).toBeHidden();
   });
 
-  test("shadow-card styling adapts per style (shadcn subtle border/rounded-lg vs Linear hairline+glow)", async ({ page }) => {
+  test("shadow-card styling adapts per style (Claude paper vs shadcn subtle border vs Linear hairline+glow)", async ({ page }) => {
     await page.goto("/?lang=es");
     await page.locator("#tab-family").click();
     const card = page.locator(".wa-card");
     await expect(card).toBeVisible();
     await expect(card).toHaveClass(/shadow-card/);
+    const claudeCard = await card.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { border: cs.borderRightWidth, radius: cs.borderRadius, shadow: cs.boxShadow };
+    });
+    expect(claudeCard.border).toBe("1px");
+    expect(claudeCard.radius).toBe("9.5px");
+    expect(claudeCard.shadow).not.toBe("none");
+
+    await page.locator("#btn-theme-shadcn").click();
     const shadcnCard = await card.evaluate((el) => {
       const cs = getComputedStyle(el);
       return { border: cs.borderRightWidth, radius: cs.borderRadius, shadow: cs.boxShadow };
@@ -418,6 +438,8 @@ test.describe("Seguimos aquí preview", () => {
     // Wordless style swatches also stop animating: the <picture> source swaps to static PNG frames.
     const swatchSrc = await page.locator("#btn-theme-linear img").evaluate((img: HTMLImageElement) => img.currentSrc);
     expect(swatchSrc).toContain("style-linear-static.png");
+    const claudeSwatchSrc = await page.locator("#btn-theme-claude img").evaluate((img: HTMLImageElement) => img.currentSrc);
+    expect(claudeSwatchSrc).toContain("style-claude-static.png");
     const logoSrc = await page.locator(".brand-logo img").evaluate((img: HTMLImageElement) => img.currentSrc);
     expect(logoSrc).toContain("brand-logo-static.png");
     const painted = await page.locator("#crowd-canvas").evaluate((canvas) => {

@@ -145,6 +145,45 @@ pub fn parse_hmd_lexis_pair(
     Ok(cells)
 }
 
+/// Parses HMD's published period life table (`bltper_1x1.txt`) into a `(year, age) -> qx` map.
+///
+/// Used only by the post-no-go diagnostic (`hmd-period-diagnostic`) to drive the same diagonal
+/// variants with HMD's own period rates instead of UN WPP rates. Fails closed on malformed rows,
+/// duplicate cells, non-finite qx, or qx outside `[0, 1]`; skips the open-ended `110+` age row.
+///
+/// # Errors
+/// Returns [`DataError::InvalidHmdPeriodRow`] for malformed/invalid rows.
+pub fn parse_hmd_period_qx(text: &str) -> Result<HashMap<(u16, u16), f64>, DataError> {
+    let mut qx = HashMap::new();
+    for (idx, raw) in text.lines().enumerate() {
+        let line_no = idx + 1;
+        let line = raw.trim();
+        if line.is_empty() || !line.chars().next().is_some_and(|ch| ch.is_ascii_digit()) {
+            continue;
+        }
+        let cols: Vec<&str> = line.split_whitespace().collect();
+        if cols.len() < 4 || cols[1].ends_with('+') {
+            continue;
+        }
+        let year: u16 = cols[0]
+            .parse()
+            .map_err(|_| DataError::InvalidHmdPeriodRow { line: line_no })?;
+        let age: u16 = cols[1]
+            .parse()
+            .map_err(|_| DataError::InvalidHmdPeriodRow { line: line_no })?;
+        let q: f64 = cols[3]
+            .parse()
+            .map_err(|_| DataError::InvalidHmdPeriodRow { line: line_no })?;
+        if !q.is_finite() || !(0.0..=1.0).contains(&q) || qx.insert((year, age), q).is_some() {
+            return Err(DataError::InvalidHmdPeriodRow { line: line_no });
+        }
+    }
+    if qx.is_empty() {
+        return Err(DataError::InvalidHmdPeriodRow { line: 1 });
+    }
+    Ok(qx)
+}
+
 /// Loads WPP `qx` for one country from pinned CSV/gzip files into a `(year, age)` map.
 pub fn load_wpp_qx(
     iso2: &str,
@@ -491,5 +530,18 @@ mod tests {
         assert_eq!(cells[1].triangle, LexisTriangle::Lower);
         assert_eq!(cells[1].deaths, 9.0);
         assert_eq!(cells[1].exposure, 90.0);
+    }
+
+    #[test]
+    fn parses_hmd_period_table_and_skips_open_ended_age() {
+        let text = "Spain, Life tables (period 1x1)\n\n  Year Age mx qx ax\n  1950 0 0.07874 0.07466 0.31\n  1950 1 0.01363 0.01354 0.50\n  1950 110+ 0.9 1.0 0.5\n";
+        let qx = match parse_hmd_period_qx(text) {
+            Ok(q) => q,
+            Err(e) => panic!("parse failed: {e}"),
+        };
+        assert_eq!(qx.len(), 2);
+        assert_eq!(qx.get(&(1950, 0)).copied(), Some(0.07466));
+        assert_eq!(qx.get(&(1950, 1)).copied(), Some(0.01354));
+        assert!(!qx.contains_key(&(1950, 110)));
     }
 }

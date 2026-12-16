@@ -20,3 +20,8 @@ The UI must meet WCAG 2.2 AA, respect `prefers-color-scheme` and `prefers-reduce
 * CSP stays `'self'`-only and the prototype keeps zero runtime dependencies; style swatches work without external fonts or scripts.
 * Accessibility tests run with `reducedMotion: 'reduce'` and verify both style token sets and the GIF picker.
 * Revisiting Motion or anime.js for production (for example interruptible layout or shared-element transitions) requires measured Brotli cost, a new ADR, and reduced-motion parity.
+
+
+## Update 2026-12-17 — Claude-inspired style adopted first for testing
+
+Following the brandmd 5-design test (`docs/reviews/2026-12-17-brandmd-design-tests.md`), the user asked to adopt the **Claude-inspired warm editorial paper** style first for testing. `data-theme="claude"` is now the default on light OS (`#faf9f5` cream, `#141413` ink, Georgia serif display, `9.5px` radius, terracotta accent adjusted to `#a64b2a` for WCAG AA), with `style-claude.gif`/`style-claude-static.png` swatch. **Linear** remains default on dark OS; **shadcn/ui** remains as the alternate light style (three wordless swatches); `?theme=projector` fallback is unchanged. Zero runtime dependencies and `prefers-reduced-motion` parity are preserved.

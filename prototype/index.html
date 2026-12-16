@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="shadcn">
+<html lang="es" data-theme="claude">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="referrer" content="no-referrer" />
-  <meta name="theme-color" content="#fafafa" />
+  <meta name="theme-color" content="#faf9f5" />
   <title>Seguimos aquí — ¿Cuántos de tu generación siguen aquí?</title>
   <meta
     name="description"
@@ -76,10 +76,13 @@
           <button type="button" class="seg-btn" data-lang="en" aria-pressed="false">EN</button>
         </div>
         <div class="style-picker" role="group" aria-label="Estilo visual">
+          <button type="button" class="style-gif-btn" data-theme-btn="claude" id="btn-theme-claude" aria-pressed="true" aria-label="Estilo Claude (papel cálido)" title="Estilo Claude (papel cálido)">
+            <picture><source media="(prefers-reduced-motion: reduce)" srcset="style-claude-static.png" /><img src="style-claude.gif" alt="" width="46" height="29" /></picture>
+          </button>
           <button type="button" class="style-gif-btn" data-theme-btn="linear" id="btn-theme-linear" aria-pressed="false" aria-label="Estilo Linear (SaaS oscuro)" title="Estilo Linear (SaaS oscuro)">
             <picture><source media="(prefers-reduced-motion: reduce)" srcset="style-linear-static.png" /><img src="style-linear.gif" alt="" width="46" height="29" /></picture>
           </button>
-          <button type="button" class="style-gif-btn" data-theme-btn="shadcn" id="btn-theme-shadcn" aria-pressed="true" aria-label="Estilo shadcn/ui (zinc claro)" title="Estilo shadcn/ui (zinc claro)">
+          <button type="button" class="style-gif-btn" data-theme-btn="shadcn" id="btn-theme-shadcn" aria-pressed="false" aria-label="Estilo shadcn/ui (zinc claro)" title="Estilo shadcn/ui (zinc claro)">
             <picture><source media="(prefers-reduced-motion: reduce)" srcset="style-shadcn-static.png" /><img src="style-shadcn.gif" alt="" width="46" height="29" /></picture>
           </button>
         </div>
@@ -550,6 +553,9 @@
       </p>
       <p id="footer-credits" class="footer-credits">
         Datos: UN World Population Prospects 2024 (Naciones Unidas) · Prototipo local Fase 0 sin rastreadores ni envíos externos.
+      </p>
+      <p id="footer-gate-note" class="footer-note footer-gate-note">
+        Nota metodológica: la validación del método de cohortes (Gate S) está pendiente de revisión del demógrafo tras el resultado preliminar; las bandas de incertidumbre son provisionales.
       </p>
       <div class="footer-fb-row">
         <button type="button" id="footer-support-btn" class="btn-support" data-open-support="1">Apoyar / Donar al proyecto</button>

@@ -707,10 +707,16 @@
   I18N.en.projectionTag = "UN projection · WPP 2024";
   I18N.es.themeLinearAria = "Estilo Linear (SaaS oscuro)";
   I18N.es.themeShadcnAria = "Estilo shadcn/ui (zinc claro)";
+  I18N.es.themeClaudeAria = "Estilo Claude (papel cálido)";
   I18N.pt.themeLinearAria = "Estilo Linear (SaaS escuro)";
   I18N.pt.themeShadcnAria = "Estilo shadcn/ui (zinc claro)";
+  I18N.pt.themeClaudeAria = "Estilo Claude (papel quente)";
   I18N.en.themeLinearAria = "Linear style (dark SaaS)";
   I18N.en.themeShadcnAria = "shadcn/ui style (light zinc)";
+  I18N.en.themeClaudeAria = "Claude style (warm paper)";
+  I18N.es.footerGatePending = "Nota metodológica: la validación del método de cohortes (Gate S) está pendiente de revisión del demógrafo tras el resultado preliminar; las bandas de incertidumbre son provisionales.";
+  I18N.pt.footerGatePending = "Nota metodológica: a validação do método de coortes (Gate S) está pendente de revisão do demógrafo após o resultado preliminar; as faixas de incerteza são provisórias.";
+  I18N.en.footerGatePending = "Methodological note: cohort-method validation (Gate S) is pending demographer review after the preliminary result; uncertainty bands remain provisional.";
   I18N.es.abRange = "entre A y B";
   I18N.pt.abRange = "entre A e B";
   I18N.en.abRange = "between A and B";
@@ -947,7 +953,7 @@
 
   const state = {
     lang: DETECTED.lang,
-    theme: (typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "linear" : "shadcn",
+    theme: (typeof window.matchMedia === "function" && window.matchMedia("(prefers-color-scheme: dark)").matches) ? "linear" : "claude",
     birthYear: 1950,
     country: DETECTED.country,
     regionIdx: 0,
@@ -1139,7 +1145,7 @@
     if (params.get("scale") === "100") state.dotScale = 100;
     else if (params.get("scale") === "1000") state.dotScale = 1000;
     const themeParam = params.get("theme");
-    if (themeParam === "linear" || themeParam === "shadcn" || themeParam === "projector") state.theme = themeParam;
+    if (themeParam === "linear" || themeParam === "shadcn" || themeParam === "claude" || themeParam === "projector") state.theme = themeParam;
     else if (themeParam === "dark") state.theme = "linear";
     else if (themeParam === "light") state.theme = "shadcn";
     if (params.get("voice") === "first" || params.get("voice") === "third") state.voice = params.get("voice");
@@ -2471,6 +2477,7 @@
     document.documentElement.setAttribute("data-theme", state.theme);
     const themeLinearBtn = document.getElementById("btn-theme-linear");
     const themeShadcnBtn = document.getElementById("btn-theme-shadcn");
+    const themeClaudeBtn = document.getElementById("btn-theme-claude");
     if (themeLinearBtn) {
       themeLinearBtn.setAttribute("aria-label", tr.themeLinearAria);
       themeLinearBtn.title = tr.themeLinearAria;
@@ -2479,8 +2486,12 @@
       themeShadcnBtn.setAttribute("aria-label", tr.themeShadcnAria);
       themeShadcnBtn.title = tr.themeShadcnAria;
     }
+    if (themeClaudeBtn) {
+      themeClaudeBtn.setAttribute("aria-label", tr.themeClaudeAria);
+      themeClaudeBtn.title = tr.themeClaudeAria;
+    }
     const themeMeta = document.querySelector('meta[name="theme-color"]');
-    if (themeMeta) themeMeta.setAttribute("content", state.theme === "linear" ? "#08090a" : state.theme === "projector" ? "#ffffff" : "#fafafa");
+    if (themeMeta) themeMeta.setAttribute("content", state.theme === "linear" ? "#08090a" : state.theme === "projector" ? "#ffffff" : state.theme === "claude" ? "#faf9f5" : "#fafafa");
     document.getElementById("btn-scale-1000").textContent = tr.scale1000;
     document.getElementById("btn-scale-100").textContent = tr.scale100;
     document.getElementById("lbl-subject-dot").textContent = tr.subjectDot;
@@ -2543,6 +2554,7 @@
     document.getElementById("cmp-btn-bench").textContent = tr.cmpBench;
     document.getElementById("lbl-cmp-country").textContent = tr.cmpWith;
     document.getElementById("footer-grief").textContent = tr.footerGrief;
+    document.getElementById("footer-gate-note").textContent = tr.footerGatePending;
     document.getElementById("close-request-btn").textContent = tr.requestBack;
     document.getElementById("req-github-link").textContent = tr.reqGithub;
     document.getElementById("req-csv-link").textContent = tr.reqCsv;

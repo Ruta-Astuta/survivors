@@ -9,9 +9,9 @@
 
 *(Hosted on GitHub Pages strictly as the Phase 0 usability prototype; production Rust/WASM deployment targets Cloudflare Pages per [docs/specs/2026-12-16-survivors-design-rev2.md](docs/specs/2026-12-16-survivors-design-rev2.md).)*
 
-[![Animated preview: the 1,000-dot crowd for Colombia 1950 as the timeline is scrubbed from birth to 2026](docs/assets/demo-scrub.gif)](https://ruta-astuta.github.io/survivors/)
+[![Seguimos aquí — animated cohort-dot logo](prototype/brand-logo.gif)](https://ruta-astuta.github.io/survivors/)
 
-*Two visual styles — Linear-inspired dark SaaS and shadcn/ui zinc — are chosen with small animated colour GIF swatches in the header (no words). Local E2E verification: `cd e2e && npm ci && npx playwright install chromium && npm test`.*
+*Three visual styles — Claude-inspired warm editorial paper (default light), Linear-inspired dark SaaS (default dark), and shadcn/ui zinc (alternate light) — are chosen with small animated colour GIF swatches in the header (no words). Local E2E verification: `cd e2e && npm ci && npx playwright install chromium && npm test`.*
 
 **Survivors** is an open-source, non-profit, zero-tracking demographic web app and citable open dataset. Using real single-year cohort life tables along the **Lexis diagonal** (not misleading period life expectancy), it shows how many people born in your country and region in your birth year remain alive as of the current edition — with honest uncertainty ranges, side-by-side comparisons, a privacy-preserving `#fragment` Family View, and a classroom kit in **Spanish, Portuguese, and English**.
 
@@ -19,6 +19,7 @@
 * **Implementation plan (Vertical-Slice):** [docs/plans/2026-12-16-survivors-implementation-plan.md](docs/plans/2026-12-16-survivors-implementation-plan.md)
 * **Classroom kit (ES/PT printable lesson plans):** [classroom/es](classroom/es) · [classroom/pt](classroom/pt) · [print stylesheet](classroom/print.css)
 * **Architecture Decision Records:** [docs/adr/](docs/adr/) · **Events editorial policy:** [governance/EVENTS_EDITORIAL_POLICY.md](governance/EVENTS_EDITORIAL_POLICY.md)
+* **Design system (DESIGN.md standard):** [DESIGN.md](DESIGN.md) (validated with `npx -y @google/design.md lint DESIGN.md`)
 
 ---
 
@@ -102,6 +103,7 @@ Per our open-source transparency policy, the following items are intentionally m
 * [ ] `TODO — confirm before launch`: Active 501(c)(3) fiscal sponsor URL in `.env.example` and [governance/NONPROFIT_SETUP.md](governance/NONPROFIT_SETUP.md).
 * [ ] `TODO — confirm before launch`: Production custom domain and named privacy-friendly form/analytics endpoints in [PRIVACY.md](PRIVACY.md).
 * [ ] `TODO — decide after Phase 0`: Final project name (post-usability & trademark check).
+* [ ] `TODO — verify before enabling`: HCB fiscal sponsorship + GitHub Sponsors (fiscal host Hack Club) then uncomment `.github/FUNDING.yml`; see `docs/reviews/2026-12-17-sponsorship-platforms.md`.
 
 ---
 

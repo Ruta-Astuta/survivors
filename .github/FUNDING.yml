@@ -1,0 +1,24 @@
+# Sponsorship channels — priority order, fail-closed.
+# Keep every entry commented out until that account/URL is verified live.
+# Research + setup sequence: docs/reviews/2026-12-17-sponsorship-platforms.md
+#
+# 1) Apply to HCB first (flat 7%, US 501(c)(3), transparent ledger, international open-source
+#    projects eligible). Then enable GitHub Sponsors for the Ruta-Astuta organization choosing
+#    "This organization is using a fiscal host -> Hack Club" at signup (HCB is an approved
+#    GitHub Sponsors fiscal host; no extra fee on top of the 7% HCB fee).
+# github: [Ruta-Astuta]
+# custom: ["https://hcb.hackclub.com/<verified-project-slug>"]
+#
+# 2) LFX Crowdfunding (0% fees, Linux Foundation 501(c)(6), corporate sponsors/grants, USD only;
+#    any open-source project may apply, manual review).
+# lfx_crowdfunding: <approved-initiative-slug>
+#
+# 3) Ko-fi (optional outside-GitHub one-time tips; PayPal works in Colombia; 0-5% + PayPal fees;
+#    not tax-deductible; verify payout before publishing).
+# ko_fi: <verified-handle>
+#
+# Later only if selling paid classroom packs/workshops: polar: <handle>
+#
+# Do not add now: patreon (10% + processing), open_collective (10% host fee, 501(c)(6) not
+# tax-deductible), buy_me_a_coffee (no Colombia payouts), liberapay (recurring-only; Colombia
+# PayPal-only), tidelift/issuehunt/thanks_dev/community_bridge (not a fit for this stage).
