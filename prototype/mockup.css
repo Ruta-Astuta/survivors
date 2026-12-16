@@ -592,6 +592,15 @@
     color: var(--ink);
   }
   .disclosure-note { font-size: 0.84rem; color: var(--ink-muted); max-width: 65ch; }
+  .star-footnote {
+    font-size: 0.85rem;
+    color: var(--ink);
+    background: var(--surface-subtle);
+    border-left: 3px solid var(--subject);
+    padding: 0.45rem 0.7rem;
+    border-radius: 4px;
+    max-width: 65ch;
+  }
 
   .tab-bar {
     display: flex;

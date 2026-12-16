@@ -53,6 +53,35 @@
       tabCompare: "Comparar",
       tabFamily: "Vista familiar",
       tabNotables: "Memoria compartida (21+)",
+      tabWidget: "Crear widget para compartir",
+      pageTitle: "Seguimos aquí — Prototipo de prueba (Fase 0)",
+      brandName: "Seguimos aquí",
+      defaultSubject: "Tú",
+      regionBarLabel: "Regiones (vista preliminar):",
+      footerCredits: "Datos: UN World Population Prospects 2024 (Naciones Unidas) · Prototipo Fase 0 sin rastreadores ni envíos externos.",
+      cmpStatRange: (lo, hi, scale) => `Entre ${fmt(lo, "es")} y ${fmt(hi, "es")} de cada ${fmt(scale, "es")}`,
+      lastDataLabel: `Último dato (${EST_END})`,
+      todayLabel: "Hoy*",
+      starFootnote: `* Hoy (${REF_YEAR}): los años ${EST_END + 1}–${REF_YEAR} corresponden a proyecciones oficiales de variante media de la ONU (WPP 2024), ya que los datos observados concluyen en ${EST_END}.`,
+      timelineReadout: (yr, age, lo, hi, scale) =>
+        `${yr} (${age} años): entre ${fmt(lo, "es")} y ${fmt(hi, "es")} de cada ${fmt(scale, "es")}`,
+      covSummary: (estYrs, projYrs) => `${estYrs} años estimados · ${projYrs} años proyectados (${EST_END + 1}–${REF_YEAR})`,
+      fbQMap: "¿Fue fácil encontrar tu lugar de nacimiento?",
+      fbBtnMap: "Opinar sobre el mapa",
+      fbBtnCrowd: "Opinar sobre los puntos",
+      fbQTimeline: "¿Se entiende la curva y la franja de cobertura?",
+      fbBtnTimeline: "Opinar sobre la línea del tiempo",
+      fbQCompare: "¿Te resultó clara esta comparación?",
+      fbBtnCompare: "Opinar sobre comparar",
+      fbBtnFamily: "Opinar sobre vista familiar",
+      fbQNotables: "¿Cómo se siente el tono de esta sección de memoria?",
+      fbBtnNotables: "Opinar sobre memoria compartida",
+      fbBtnWidget: "Opinar sobre el creador",
+      fbBtnGeneral: "Enviar comentario general del prototipo",
+      wcPreviewBtn: "Probar como destinatario",
+      wcCopyLink: "Copiar enlace (#w=v1)",
+      wcCopyIframe: "Copiar <iframe>",
+      copyFamLink: "Copiar enlace familiar (#f=v1)",
       cmpPlace: "Mismo año, otro país",
       cmpTime: "30 años antes",
       cmpBench: "Referencia (Japón)",
@@ -116,6 +145,35 @@
       tabCompare: "Comparar",
       tabFamily: "Visão familiar",
       tabNotables: "Memória compartilhada (21+)",
+      tabWidget: "Criar widget para compartilhar",
+      pageTitle: "Seguimos aqui — Protótipo de teste (Fase 0)",
+      brandName: "Seguimos aqui",
+      defaultSubject: "Você",
+      regionBarLabel: "Regiões (prévia):",
+      footerCredits: "Dados: UN World Population Prospects 2024 (Nações Unidas) · Protótipo Fase 0 sem rastreadores ou envios externos.",
+      cmpStatRange: (lo, hi, scale) => `Entre ${fmt(lo, "pt")} e ${fmt(hi, "pt")} de cada ${fmt(scale, "pt")}`,
+      lastDataLabel: `Último dado (${EST_END})`,
+      todayLabel: "Hoje*",
+      starFootnote: `* Hoje (${REF_YEAR}): os anos de ${EST_END + 1}–${REF_YEAR} correspondem a projeções oficiais de variante média da ONU (WPP 2024), pois os dados observados encerram em ${EST_END}.`,
+      timelineReadout: (yr, age, lo, hi, scale) =>
+        `${yr} (${age} anos): entre ${fmt(lo, "pt")} e ${fmt(hi, "pt")} de cada ${fmt(scale, "pt")}`,
+      covSummary: (estYrs, projYrs) => `${estYrs} anos estimados · ${projYrs} anos projetados (${EST_END + 1}–${REF_YEAR})`,
+      fbQMap: "Foi fácil encontrar seu lugar de nascimento?",
+      fbBtnMap: "Opinar sobre o mapa",
+      fbBtnCrowd: "Opinar sobre os pontos",
+      fbQTimeline: "A curva e a faixa de cobertura ficaram claras?",
+      fbBtnTimeline: "Opinar sobre a linha do tempo",
+      fbQCompare: "Esta comparação foi útil?",
+      fbBtnCompare: "Opinar sobre comparar",
+      fbBtnFamily: "Opinar sobre visão familiar",
+      fbQNotables: "Como você sentiu o tom desta seção de memória?",
+      fbBtnNotables: "Opinar sobre memória",
+      fbBtnWidget: "Opinar sobre o criador",
+      fbBtnGeneral: "Enviar comentário geral do protótipo",
+      wcPreviewBtn: "Testar como destinatário",
+      wcCopyLink: "Copiar link (#w=v1)",
+      wcCopyIframe: "Copiar <iframe>",
+      copyFamLink: "Copiar link familiar (#f=v1)",
       cmpPlace: "Mesmo ano, outro país",
       cmpTime: "30 anos antes",
       cmpBench: "Referência (Japão)",
@@ -179,6 +237,35 @@
       tabCompare: "Compare",
       tabFamily: "Family view",
       tabNotables: "Shared memory (21+)",
+      tabWidget: "Create shareable widget",
+      pageTitle: "Still Here — Phase 0 Prototype",
+      brandName: "Still Here",
+      defaultSubject: "You",
+      regionBarLabel: "Regions (preview):",
+      footerCredits: "Data: UN World Population Prospects 2024 (United Nations) · Phase 0 prototype with zero trackers or third-party requests.",
+      cmpStatRange: (lo, hi, scale) => `Between ${fmt(lo, "en")} and ${fmt(hi, "en")} of every ${fmt(scale, "en")}`,
+      lastDataLabel: `Last data (${EST_END})`,
+      todayLabel: "Today*",
+      starFootnote: `* Today (${REF_YEAR}): years ${EST_END + 1}–${REF_YEAR} are official UN medium-variant projections (WPP 2024), as observed estimates end in ${EST_END}.`,
+      timelineReadout: (yr, age, lo, hi, scale) =>
+        `${yr} (age ${age}): between ${fmt(lo, "en")} and ${fmt(hi, "en")} of every ${fmt(scale, "en")}`,
+      covSummary: (estYrs, projYrs) => `${estYrs} estimated yrs · ${projYrs} projected yrs (${EST_END + 1}–${REF_YEAR})`,
+      fbQMap: "Was it easy to find your birthplace?",
+      fbBtnMap: "Feedback on map",
+      fbBtnCrowd: "Feedback on dots",
+      fbQTimeline: "Are the curve and coverage stripe clear?",
+      fbBtnTimeline: "Feedback on timeline",
+      fbQCompare: "Was this comparison helpful?",
+      fbBtnCompare: "Feedback on compare",
+      fbBtnFamily: "Feedback on family view",
+      fbQNotables: "How does the tone of shared memory feel?",
+      fbBtnNotables: "Feedback on memory",
+      fbBtnWidget: "Feedback on creator",
+      fbBtnGeneral: "Send general prototype feedback",
+      wcPreviewBtn: "Preview as recipient",
+      wcCopyLink: "Copy link (#w=v1)",
+      wcCopyIframe: "Copy <iframe>",
+      copyFamLink: "Copy family link (#f=v1)",
       cmpPlace: "Same year, another place",
       cmpTime: "30 years earlier",
       cmpBench: "Benchmark (Japan)",
@@ -274,22 +361,63 @@
     { year: 2020, label_es: "Pandemia COVID-19 (2020–21 · OMS/WPP)", label_pt: "Pandemia de COVID-19 (2020–21 · OMS/WPP)", label_en: "COVID-19 pandemic (2020–21 · WHO/WPP)" },
   ];
 
+  function detectUserLocale() {
+    const params = new URLSearchParams(window.location.search);
+    const paramLang = (params.get("lang") || "").toLowerCase();
+    const browserTags = Array.isArray(navigator.languages) && navigator.languages.length > 0
+      ? navigator.languages
+      : [navigator.language || "es"];
+
+    let lang = null;
+    if (paramLang === "es" || paramLang === "pt" || paramLang === "en") {
+      lang = paramLang;
+    } else {
+      for (const raw of browserTags) {
+        const t = String(raw || "").toLowerCase();
+        if (t.startsWith("es")) { lang = "es"; break; }
+        if (t.startsWith("pt")) { lang = "pt"; break; }
+        if (t.startsWith("en")) { lang = "en"; break; }
+      }
+      if (!lang) lang = "en";
+    }
+
+    let country = lang === "pt" ? "BR" : lang === "en" ? "US" : "CO";
+    if (!paramLang) {
+      for (const raw of browserTags) {
+        const t = String(raw || "").toLowerCase();
+        if (t.includes("-co")) { country = "CO"; break; }
+        if (t.includes("-mx")) { country = "MX"; break; }
+        if (t.includes("-ar")) { country = "AR"; break; }
+        if (t.includes("-es")) { country = "ES"; break; }
+        if (t.includes("-br")) { country = "BR"; break; }
+        if (t.includes("-us")) { country = "US"; break; }
+        if (t.includes("-ca")) { country = "CA"; break; }
+        if (t.startsWith("fr")) { country = "FR"; break; }
+        if (t.startsWith("sv")) { country = "SE"; break; }
+        if (t.startsWith("ja")) { country = "JP"; break; }
+      }
+    }
+    return { lang, country };
+  }
+
+  const DETECTED = detectUserLocale();
+
   const state = {
-    lang: detectLang(),
+    lang: DETECTED.lang,
     theme: "light",
     birthYear: 1950,
-    country: "CO",
+    country: DETECTED.country,
     regionIdx: 0,
     scrubAge: REF_YEAR - 1950,
     dotScale: 1000,
-    subjectLabel: "Tú",
+    subjectLabel: I18N[DETECTED.lang].defaultSubject,
     cmpMode: "place",
-    cmpCountry: "JP",
+    cmpCountry: DETECTED.country === "JP" ? "SE" : "JP",
     activeTab: "compare",
     family: [
-      { label: "Abuela", year: 1950, country: "CO" },
-      { label: "Mamá", year: 1974, country: "CO" },
-      { label: "Yo", year: 1998, country: "CO" },
+      { label: DETECTED.lang === "en" ? "Grandma" : DETECTED.lang === "pt" ? "Avó" : "Abuela", year: 1950, country: DETECTED.country },
+      { label: DETECTED.lang === "en" ? "Mom" : DETECTED.lang === "pt" ? "Mãe" : "Mamá", year: 1974, country: DETECTED.country },
+      { label: DETECTED.lang === "en" ? "Me" : DETECTED.lang === "pt" ? "Eu" : "Yo", year: 1998, country: DETECTED.country },
     ],
     playing: false,
     playTimer: null,
@@ -298,7 +426,7 @@
     unsupported: null,
     widgetCreator: {
       kind: "guess", // "guess" | "progress"
-      country: "CO",
+      country: DETECTED.country,
       year: 1954,
       to: "",
       msg: "",
@@ -356,13 +484,6 @@
       guess: 500,
       revealed: false,
     };
-  }
-
-  function detectLang() {
-    const l = (navigator.language || "es").toLowerCase();
-    if (l.startsWith("pt")) return "pt";
-    if (l.startsWith("en")) return "en";
-    return "es";
   }
 
   function countryName(iso2) {
@@ -649,16 +770,18 @@
     }
   }
 
-  // Render Timeline SVG + Coverage Stripe + Optional D11 IQR Span
+  // Render Timeline SVG + Dotted Last-Data Line + Colored "Today*" Line + Star Footnote
   function renderTimeline(coh) {
+    const tr = I18N[state.lang];
     const svg = document.getElementById("timeline-svg");
     const ns = "http://www.w3.org/2000/svg";
     svg.innerHTML = "";
-    const W = 560, H = 250;
-    const padL = 46, padR = 20, padT = 20, padB = 34;
+    const W = 560, H = 264;
+    const padL = 46, padR = 32, padT = 32, padB = 34;
     const plotW = W - padL - padR;
     const plotH = H - padT - padB;
     const maxAge = Math.max(1, REF_YEAR - state.birthYear);
+    const estEndAge = Math.max(0, Math.min(maxAge, EST_END - state.birthYear));
 
     const scrubber = document.getElementById("age-scrubber");
     scrubber.max = String(maxAge);
@@ -690,7 +813,7 @@
       svg.appendChild(lbl);
     }
 
-    // X-axis year/age ticks
+    // X-axis year ticks
     const step = maxAge > 50 ? 20 : maxAge > 20 ? 10 : 5;
     for (let a = 0; a <= maxAge; a += step) {
       const x = xOf(a);
@@ -741,15 +864,30 @@
       ribbon.setAttribute("fill-opacity", "0.28");
       svg.appendChild(ribbon);
 
-      // Mid survival line
-      let lineD = `M ${xOf(0)} ${yOf(coh.m[0])}`;
-      for (let a = 1; a <= maxAge; a++) lineD += ` L ${xOf(a)} ${yOf(coh.m[a])}`;
-      const path = document.createElementNS(ns, "path");
-      path.setAttribute("d", lineD);
-      path.setAttribute("fill", "none");
-      path.setAttribute("stroke", "var(--alive)");
-      path.setAttribute("stroke-width", "2.6");
-      svg.appendChild(path);
+      // Observed solid segment (birthYear..=2023)
+      if (estEndAge > 0) {
+        let obsD = `M ${xOf(0)} ${yOf(coh.m[0])}`;
+        for (let a = 1; a <= estEndAge; a++) obsD += ` L ${xOf(a)} ${yOf(coh.m[a])}`;
+        const obsPath = document.createElementNS(ns, "path");
+        obsPath.setAttribute("d", obsD);
+        obsPath.setAttribute("fill", "none");
+        obsPath.setAttribute("stroke", "var(--alive)");
+        obsPath.setAttribute("stroke-width", "2.6");
+        svg.appendChild(obsPath);
+      }
+
+      // Projected dashed segment (2023..=2026) in distinct projection color
+      if (maxAge > estEndAge) {
+        let projD = `M ${xOf(estEndAge)} ${yOf(coh.m[estEndAge])}`;
+        for (let a = estEndAge + 1; a <= maxAge; a++) projD += ` L ${xOf(a)} ${yOf(coh.m[a])}`;
+        const projPath = document.createElementNS(ns, "path");
+        projPath.setAttribute("d", projD);
+        projPath.setAttribute("fill", "none");
+        projPath.setAttribute("stroke", "var(--proj-stripe)");
+        projPath.setAttribute("stroke-width", "2.8");
+        projPath.setAttribute("stroke-dasharray", "5 3");
+        svg.appendChild(projPath);
+      }
 
       // Sourced shock markers
       for (const sh of SHOCKS) {
@@ -762,23 +900,71 @@
           ml.setAttribute("y1", String(padT));
           ml.setAttribute("y2", String(padT + plotH));
           ml.setAttribute("stroke", "var(--ink-muted)");
-          ml.setAttribute("stroke-dasharray", "3 3");
-          ml.setAttribute("stroke-opacity", "0.6");
+          ml.setAttribute("stroke-dasharray", "2 4");
+          ml.setAttribute("stroke-opacity", "0.45");
           svg.appendChild(ml);
         }
       }
 
-      // Active scrub cursor
+      // Dotted vertical line indicating LAST OBSERVED DATA (2023)
+      if (state.birthYear <= EST_END && estEndAge < maxAge) {
+        const ex = xOf(estEndAge);
+        const estLine = document.createElementNS(ns, "line");
+        estLine.setAttribute("x1", String(ex));
+        estLine.setAttribute("x2", String(ex));
+        estLine.setAttribute("y1", String(padT));
+        estLine.setAttribute("y2", String(padT + plotH));
+        estLine.setAttribute("stroke", "var(--ink-muted)");
+        estLine.setAttribute("stroke-width", "1.6");
+        estLine.setAttribute("stroke-dasharray", "2 3");
+        svg.appendChild(estLine);
+
+        const estLbl = document.createElementNS(ns, "text");
+        estLbl.setAttribute("x", String(ex - 6));
+        estLbl.setAttribute("y", String(padT - 10));
+        estLbl.setAttribute("text-anchor", "end");
+        estLbl.setAttribute("font-size", "10.5");
+        estLbl.setAttribute("font-weight", "600");
+        estLbl.setAttribute("fill", "var(--ink-muted)");
+        estLbl.textContent = tr.lastDataLabel;
+        svg.appendChild(estLbl);
+      }
+
+      // Final colored vertical line labelled "Hoy*" / "Hoje*" / "Today*" at 2026
+      const tx = xOf(maxAge);
+      const todayLine = document.createElementNS(ns, "line");
+      todayLine.setAttribute("x1", String(tx));
+      todayLine.setAttribute("x2", String(tx));
+      todayLine.setAttribute("y1", String(padT));
+      todayLine.setAttribute("y2", String(padT + plotH));
+      todayLine.setAttribute("stroke", "var(--subject)");
+      todayLine.setAttribute("stroke-width", "2.2");
+      svg.appendChild(todayLine);
+
+      const todayLbl = document.createElementNS(ns, "text");
+      todayLbl.setAttribute("x", String(tx));
+      todayLbl.setAttribute("y", String(padT - 10));
+      todayLbl.setAttribute("text-anchor", "middle");
+      todayLbl.setAttribute("font-size", "11.5");
+      todayLbl.setAttribute("font-weight", "700");
+      todayLbl.setAttribute("fill", "var(--subject)");
+      todayLbl.textContent = tr.todayLabel;
+      svg.appendChild(todayLbl);
+
+      // Active scrub cursor (distinct if scrubbed earlier than Today*)
       const cx = xOf(state.scrubAge);
       const cy = yOf(coh.m[state.scrubAge]);
-      const cursor = document.createElementNS(ns, "line");
-      cursor.setAttribute("x1", String(cx));
-      cursor.setAttribute("x2", String(cx));
-      cursor.setAttribute("y1", String(padT));
-      cursor.setAttribute("y2", String(padT + plotH));
-      cursor.setAttribute("stroke", "var(--subject)");
-      cursor.setAttribute("stroke-width", "2");
-      svg.appendChild(cursor);
+      if (state.scrubAge < maxAge) {
+        const cursor = document.createElementNS(ns, "line");
+        cursor.setAttribute("x1", String(cx));
+        cursor.setAttribute("x2", String(cx));
+        cursor.setAttribute("y1", String(padT));
+        cursor.setAttribute("y2", String(padT + plotH));
+        cursor.setAttribute("stroke", "var(--ink)");
+        cursor.setAttribute("stroke-width", "1.5");
+        cursor.setAttribute("stroke-opacity", "0.65");
+        svg.appendChild(cursor);
+      }
 
       const dot = document.createElementNS(ns, "circle");
       dot.setAttribute("cx", String(cx));
@@ -793,7 +979,7 @@
       const lo = scaleVal(coh.l[state.scrubAge], state.dotScale);
       const hi = scaleVal(coh.h[state.scrubAge], state.dotScale);
       document.getElementById("timeline-readout").textContent =
-        `${scrubYear} (${state.scrubAge} años): entre ${fmt(lo, state.lang)} y ${fmt(hi, state.lang)} de cada ${fmt(state.dotScale, state.lang)}`;
+        tr.timelineReadout(scrubYear, state.scrubAge, lo, hi, state.dotScale);
     } else {
       const msg = document.createElementNS(ns, "text");
       msg.setAttribute("x", String(W / 2));
@@ -803,8 +989,10 @@
       msg.setAttribute("font-size", "13");
       msg.textContent = "Curva pre-1950 / regional pendiente de compilación validada";
       svg.appendChild(msg);
-      document.getElementById("timeline-readout").textContent = `${state.birthYear + state.scrubAge} (${state.scrubAge} años): entre A y B`;
+      document.getElementById("timeline-readout").textContent = `${state.birthYear + state.scrubAge}: entre A y B`;
     }
+
+    document.getElementById("timeline-star-footnote").textContent = tr.starFootnote;
 
     // Continuous Per-Cell Coverage Stripe
     const stripe = document.getElementById("coverage-stripe");
@@ -829,7 +1017,7 @@
     addSeg(projYrs, "stripe-proj");
     document.getElementById("coverage-summary").textContent =
       isComputedView()
-        ? `${estYrs} años estimados · ${projYrs} años proyectados (${EST_END + 1}–${REF_YEAR})`
+        ? tr.covSummary(estYrs, projYrs)
         : `Pendiente de validación regional/histórica`;
 
     // Sourced shock pills
@@ -915,10 +1103,10 @@
     document.getElementById("cmp-left-title").textContent = leftTitle;
     document.getElementById("cmp-right-title").textContent = rightTitle;
     document.getElementById("cmp-left-stat").textContent =
-      `Entre ${fmt(scaleVal(lLo, state.dotScale), state.lang)} y ${fmt(scaleVal(lHi, state.dotScale), state.lang)} de cada ${fmt(state.dotScale, state.lang)}`;
+      tr.cmpStatRange(scaleVal(lLo, state.dotScale), scaleVal(lHi, state.dotScale), state.dotScale);
     document.getElementById("cmp-right-stat").textContent =
       rLo !== null
-        ? `Entre ${fmt(scaleVal(rLo, state.dotScale), state.lang)} y ${fmt(scaleVal(rHi, state.dotScale), state.lang)} de cada ${fmt(state.dotScale, state.lang)}`
+        ? tr.cmpStatRange(scaleVal(rLo, state.dotScale), scaleVal(rHi, state.dotScale), state.dotScale)
         : "entre A y B";
 
     drawCrowd(leftCanvas, lLo, lHi, Math.min(state.dotScale, 100), true, "", 0.56);
@@ -1084,6 +1272,12 @@
   function renderAll() {
     const tr = I18N[state.lang];
     document.documentElement.lang = state.lang;
+    document.title = tr.pageTitle;
+    if (!state.customBrand) {
+      document.getElementById("brand-title").textContent = tr.brandName;
+    }
+    document.getElementById("region-bar-label").textContent = tr.regionBarLabel;
+    document.getElementById("footer-credits").textContent = tr.footerCredits;
     document.getElementById("proto-banner-text").textContent = tr.banner;
     document.getElementById("open-sources-link").textContent = tr.sourcesLink;
     document.getElementById("edition-badge").textContent = tr.edition;
@@ -1119,6 +1313,24 @@
     document.getElementById("tab-compare").textContent = tr.tabCompare;
     document.getElementById("tab-family").textContent = tr.tabFamily;
     document.getElementById("tab-notables").textContent = tr.tabNotables;
+    document.getElementById("tab-widget").textContent = tr.tabWidget;
+    document.getElementById("fb-q-map").textContent = tr.fbQMap;
+    document.getElementById("fb-btn-map").textContent = tr.fbBtnMap;
+    document.getElementById("fb-btn-crowd").textContent = tr.fbBtnCrowd;
+    document.getElementById("fb-q-timeline").textContent = tr.fbQTimeline;
+    document.getElementById("fb-btn-timeline").textContent = tr.fbBtnTimeline;
+    document.getElementById("fb-q-compare").textContent = tr.fbQCompare;
+    document.getElementById("fb-btn-compare").textContent = tr.fbBtnCompare;
+    document.getElementById("fb-btn-family").textContent = tr.fbBtnFamily;
+    document.getElementById("fb-q-notables").textContent = tr.fbQNotables;
+    document.getElementById("fb-btn-notables").textContent = tr.fbBtnNotables;
+    document.getElementById("fb-btn-widget").textContent = tr.fbBtnWidget;
+    document.getElementById("fb-btn-general").textContent = tr.fbBtnGeneral;
+    document.getElementById("wc-preview-btn").textContent = tr.wcPreviewBtn;
+    document.getElementById("wc-copy-link-btn").textContent = tr.wcCopyLink;
+    document.getElementById("wc-copy-iframe-btn").textContent = tr.wcCopyIframe;
+    document.getElementById("copy-family-link").textContent = tr.copyFamLink;
+    document.getElementById("subject-label-input").value = state.subjectLabel;
     document.getElementById("cmp-btn-place").textContent = tr.cmpPlace;
     document.getElementById("cmp-btn-time").textContent = tr.cmpTime;
     document.getElementById("cmp-btn-bench").textContent = tr.cmpBench;
@@ -1354,7 +1566,11 @@
   function bindEvents() {
     document.querySelectorAll("[data-lang]").forEach((b) =>
       b.addEventListener("click", () => {
+        const prevDefault = I18N[state.lang].defaultSubject;
         state.lang = b.dataset.lang;
+        if (state.subjectLabel === prevDefault) {
+          state.subjectLabel = I18N[state.lang].defaultSubject;
+        }
         track(`lang_changed:${state.lang}`);
         renderAll();
       })
@@ -1669,6 +1885,7 @@
 
     // ?variants=1 A/B test controls
     document.getElementById("variant-name").addEventListener("change", (e) => {
+      state.customBrand = true;
       document.getElementById("brand-title").textContent = e.target.value;
       renderFamily();
     });

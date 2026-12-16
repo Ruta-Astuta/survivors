@@ -211,8 +211,8 @@
           </div>
           <div class="country-quick-row" id="country-quick-row" role="group" aria-label="Países disponibles"></div>
           <div class="fb-inline-bar">
-            <span class="subtle-note">¿Fue fácil encontrar tu lugar de nacimiento?</span>
-            <button type="button" class="fb-trigger-btn" data-feedback-surface="landing_map">Opinar sobre el mapa</button>
+            <span id="fb-q-map" class="subtle-note">¿Fue fácil encontrar tu lugar de nacimiento?</span>
+            <button type="button" id="fb-btn-map" class="fb-trigger-btn" data-feedback-surface="landing_map">Opinar sobre el mapa</button>
           </div>
         </div>
       </div>
@@ -254,7 +254,7 @@
             <input type="text" id="subject-label-input" value="Tú" maxlength="18" class="relabel-input" />
           </label>
           <button type="button" id="open-provenance-btn" class="btn-ghost">Fuente y certeza</button>
-          <button type="button" class="fb-trigger-btn" data-feedback-surface="cohort_crowd">Opinar sobre los puntos</button>
+          <button type="button" id="fb-btn-crowd" class="fb-trigger-btn" data-feedback-surface="cohort_crowd">Opinar sobre los puntos</button>
         </div>
       </div>
 
@@ -295,8 +295,9 @@
           </div>
 
           <div class="svg-wrap">
-            <svg id="timeline-svg" viewBox="0 0 560 250" role="img" aria-label="Curva de supervivencia de la cohorte a lo largo de la edad"></svg>
+            <svg id="timeline-svg" viewBox="0 0 560 264" role="img" aria-label="Curva de supervivencia de la cohorte a lo largo de la edad"></svg>
           </div>
+          <p id="timeline-star-footnote" class="star-footnote"></p>
 
           <div class="scrubber-wrap">
             <label for="age-scrubber" id="lbl-scrub" class="sr-only">Recorrer edad en la línea del tiempo</label>
@@ -321,8 +322,8 @@
           <div id="shock-list" class="shock-list"></div>
           <p id="disclosure-note" class="disclosure-note"></p>
           <div class="fb-inline-bar">
-            <span class="subtle-note">¿Se entiende la curva y la franja de cobertura?</span>
-            <button type="button" class="fb-trigger-btn" data-feedback-surface="timeline_coverage">Opinar sobre la línea del tiempo</button>
+            <span id="fb-q-timeline" class="subtle-note">¿Se entiende la curva y la franja de cobertura?</span>
+            <button type="button" id="fb-btn-timeline" class="fb-trigger-btn" data-feedback-surface="timeline_coverage">Opinar sobre la línea del tiempo</button>
           </div>
         </div>
       </div>
@@ -366,8 +367,8 @@
           </div>
         </div>
         <div class="fb-inline-bar">
-          <span class="subtle-note">¿Te resultó clara esta comparación?</span>
-          <button type="button" class="fb-trigger-btn" data-feedback-surface="compare">Opinar sobre comparar</button>
+          <span id="fb-q-compare" class="subtle-note">¿Te resultó clara esta comparación?</span>
+          <button type="button" id="fb-btn-compare" class="fb-trigger-btn" data-feedback-surface="compare">Opinar sobre comparar</button>
         </div>
       </div>
 
@@ -407,7 +408,7 @@
             </div>
             <div class="wa-actions">
               <button type="button" id="copy-family-link" class="btn-primary">Copiar enlace familiar (#f=v1)</button>
-              <button type="button" class="fb-trigger-btn" data-feedback-surface="family_view">Opinar sobre vista familiar</button>
+              <button type="button" id="fb-btn-family" class="fb-trigger-btn" data-feedback-surface="family_view">Opinar sobre vista familiar</button>
               <span id="copy-status" class="subtle-note" role="status"></span>
             </div>
           </div>
@@ -429,8 +430,8 @@
           </div>
         </div>
         <div class="fb-inline-bar">
-          <span class="subtle-note">¿Cómo se siente el tono de esta sección de memoria?</span>
-          <button type="button" class="fb-trigger-btn" data-feedback-surface="notables">Opinar sobre memoria compartida</button>
+          <span id="fb-q-notables" class="subtle-note">¿Cómo se siente el tono de esta sección de memoria?</span>
+          <button type="button" id="fb-btn-notables" class="fb-trigger-btn" data-feedback-surface="notables">Opinar sobre memoria compartida</button>
         </div>
       </div>
 
@@ -471,7 +472,7 @@
               <button type="button" id="wc-preview-btn" class="btn-primary">Probar como destinatario</button>
               <button type="button" id="wc-copy-link-btn" class="btn-secondary">Copiar enlace (#w=v1)</button>
               <button type="button" id="wc-copy-iframe-btn" class="btn-ghost">Copiar &lt;iframe&gt;</button>
-              <button type="button" class="fb-trigger-btn" data-feedback-surface="widget_creator">Opinar sobre el creador</button>
+              <button type="button" id="fb-btn-widget" class="fb-trigger-btn" data-feedback-surface="widget_creator">Opinar sobre el creador</button>
             </div>
             <p id="wc-status" class="subtle-note" role="status"></p>
           </form>
@@ -496,11 +497,11 @@
       <p id="footer-grief" class="footer-note">
         Esta herramienta no predice el futuro de ninguna persona ni muestra causas de muerte. Si estás explorando el año de alguien querido que ya partió, puedes cambiar la etiqueta del punto cálido arriba.
       </p>
-      <p class="footer-credits">
+      <p id="footer-credits" class="footer-credits">
         Datos: UN World Population Prospects 2024 (Naciones Unidas) · Prototipo local Fase 0 sin rastreadores ni envíos externos.
       </p>
       <div class="footer-fb-row">
-        <button type="button" class="btn-secondary" data-feedback-surface="general">Enviar comentario general del prototipo</button>
+        <button type="button" id="fb-btn-general" class="btn-secondary" data-feedback-surface="general">Enviar comentario general del prototipo</button>
         <button type="button" id="download-session-fb-btn" class="btn-ghost" hidden>Descargar notas de sesión (.jsonl)</button>
       </div>
     </div>
