@@ -63,6 +63,31 @@ fn parse_iso2(seg: &str) -> Option<[u8; 2]> {
     }
 }
 
+fn parse_year_segment(seg: &str) -> Option<u16> {
+    if seg.len() != 4 || !seg.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    seg.parse::<u16>().ok()
+}
+
+fn parse_region_slug(seg: &str) -> Option<String> {
+    if seg.is_empty() || seg.len() > 64 {
+        return None;
+    }
+    let slug = seg.to_ascii_lowercase();
+    let bytes = slug.as_bytes();
+    if !bytes.first()?.is_ascii_alphanumeric() || !bytes.last()?.is_ascii_alphanumeric() {
+        return None;
+    }
+    if !bytes
+        .iter()
+        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || *b == b'-')
+    {
+        return None;
+    }
+    Some(slug)
+}
+
 /// Parses a clean URL path (ignoring query strings and `#fragments`).
 #[must_use]
 pub fn parse_route(path: &str) -> Option<Route> {
@@ -81,7 +106,7 @@ pub fn parse_route(path: &str) -> Option<Route> {
         }
         [_, iso, yr] => {
             let iso2 = parse_iso2(iso)?;
-            let birth_year = yr.parse::<u16>().ok()?;
+            let birth_year = parse_year_segment(yr)?;
             Some(Route::Cohort {
                 lang,
                 iso2,
@@ -91,15 +116,8 @@ pub fn parse_route(path: &str) -> Option<Route> {
         }
         [_, iso, reg, yr] => {
             let iso2 = parse_iso2(iso)?;
-            let birth_year = yr.parse::<u16>().ok()?;
-            let slug = reg.to_ascii_lowercase();
-            if slug.is_empty()
-                || !slug
-                    .bytes()
-                    .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-            {
-                return None;
-            }
+            let birth_year = parse_year_segment(yr)?;
+            let slug = parse_region_slug(reg)?;
             Some(Route::Cohort {
                 lang,
                 iso2,

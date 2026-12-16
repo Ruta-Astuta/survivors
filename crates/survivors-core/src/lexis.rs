@@ -112,7 +112,12 @@ pub fn format_survival_display(
     let per_n_high = to_u16(cell.s_high).max(per_n_mid).min(scale_u16);
 
     let headcount_range = match (quality, birth_cohort_size) {
-        (BirthDataQuality::Reliable, Some(births)) if births > 0 => {
+        (BirthDataQuality::Reliable, Some(births))
+            if births > 0
+                && cell.s_low.is_finite()
+                && cell.s_mid.is_finite()
+                && cell.s_high.is_finite() =>
+        {
             let b_f = births as f64;
             let lo = (f64::from(cell.s_low).clamp(0.0, 1.0) * b_f).round() as u64;
             let hi = (f64::from(cell.s_high).clamp(0.0, 1.0) * b_f).round() as u64;

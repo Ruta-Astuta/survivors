@@ -3,7 +3,7 @@
 
 use proptest::prelude::*;
 use survivors_core::crowd::{DotKind, build_crowd_frame};
-use survivors_core::i18n::{data_as_of_label, format_int_locale};
+use survivors_core::i18n::{data_as_of_label, format_int_locale, format_scrub_readout};
 use survivors_core::lexis::{compute_lexis_cohort, format_survival_display};
 use survivors_core::monitor::{GuessCalibration, MonitorEvent, TabKind, ThemeMode, WidgetKind};
 use survivors_core::notables::{ApprovedNotablePeer, NotableStatus, filter_cohort_notables};
@@ -273,6 +273,84 @@ fn i18n_formats_integers_by_locale_and_routes_roundtrip() {
             birth_year: 1985,
         })
     );
+}
+
+#[test]
+fn parse_route_rejects_malformed_years_unbounded_slugs_and_strips_fragments() {
+    // Rejects non-4-digit or signed years
+    assert_eq!(parse_route("/es/co/+1950"), None);
+    assert_eq!(parse_route("/es/co/00001950"), None);
+    assert_eq!(parse_route("/es/co/0"), None);
+    assert_eq!(parse_route("/es/co/65535"), None);
+    // Rejects degenerate or oversized slugs (> 64 chars)
+    assert_eq!(parse_route("/es/co/---/1985"), None);
+    assert_eq!(parse_route("/es/co/-bad/1985"), None);
+    assert_eq!(parse_route("/es/co/bad-/1985"), None);
+    let long_slug = "a".repeat(65);
+    assert_eq!(parse_route(&format!("/es/co/{long_slug}/1985")), None);
+    // Strips #f=v1 and #w=v1 fragments cleanly without failing route parse
+    assert_eq!(
+        parse_route("/en/co/1990#f=v1&m=Mom:1950:CO"),
+        Some(Route::Cohort {
+            lang: Lang::En,
+            iso2: *b"CO",
+            region: None,
+            birth_year: 1990,
+        })
+    );
+    // Rejects XSS characters in region slug
+    assert_eq!(parse_route("/es/co/<script>/1985"), None);
+}
+
+#[test]
+fn display_fails_closed_on_non_finite_cell_bounds() {
+    let nan_cell = SurvivalCell {
+        s_low: f32::NAN,
+        s_mid: 0.5,
+        s_high: 0.6,
+        source: CellSource::DirectRegional,
+    };
+    let d_nan = format_survival_display(
+        &nan_cell,
+        DotScale::Thousand,
+        Some(500_000),
+        BirthDataQuality::Reliable,
+    );
+    assert_eq!(d_nan.headcount_range, None);
+
+    let inf_cell = SurvivalCell {
+        s_low: 0.4,
+        s_mid: 0.5,
+        s_high: f32::INFINITY,
+        source: CellSource::DirectRegional,
+    };
+    let d_inf = format_survival_display(
+        &inf_cell,
+        DotScale::Thousand,
+        Some(500_000),
+        BirthDataQuality::Reliable,
+    );
+    assert_eq!(d_inf.headcount_range, None);
+}
+
+#[test]
+fn scrub_readout_labels_exact_scrubbed_year_and_age() {
+    let cell = SurvivalCell {
+        s_low: 0.799,
+        s_mid: 0.813,
+        s_high: 0.827,
+        source: CellSource::NationalScaledRegional,
+    };
+    let display = format_survival_display(
+        &cell,
+        DotScale::Thousand,
+        None,
+        BirthDataQuality::Unreliable,
+    );
+    let es = format_scrub_readout(Lang::Es, 1955, 5, &display);
+    assert!(es.contains("1955") && es.contains("5") && es.contains("799") && es.contains("827"));
+    let en = format_scrub_readout(Lang::En, 1955, 5, &display);
+    assert!(en.contains("1955") && en.contains("1,000"));
 }
 
 proptest! {

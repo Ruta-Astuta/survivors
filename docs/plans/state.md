@@ -3,26 +3,22 @@
 - **Plan:** `docs/plans/2026-12-16-survivors-implementation-plan.md`
 - **Branch / Worktree:** `feat/wave-0b-walking-skeleton` (`.worktrees/wave-0b-walking-skeleton`)
 - **Completed Tasks:**
-  - **Wave 0a (Task M Steps 1–3):** Phase 0 prototype live at `https://ruta-astuta.github.io/survivors/` with real UN WPP 2024 10-country curves + Colombia `1935–1949` Brass-logit backcast, multi-platform share intents, ES/PT/EN Support/Donate modal, and LLM feedback digest pipeline (`Step 4` human usability sessions remain open as parallel human track).
-  - **Wave 0b — Task 0:** 3-crate Rust 2024 workspace (`survivors-core`, `survivors-data`, `survivors-web`), `rust-toolchain.toml` (`1.100.0` + `wasm32-unknown-unknown`), `deny.toml`, `clippy.toml`, `justfile`, `AGENTS.md`, `.github/workflows/{ci,deploy}.yml`, `crates/survivors-web/{Trunk.toml,index.html,_headers,_redirects,styles/tokens.css}`, `scripts/check_size.sh`.
+  - **Wave 0a (Task M Steps 1–3):** Phase 0 prototype live at `https://ruta-astuta.github.io/survivors/` (`Step 4` human usability sessions remain open as parallel human track).
+  - **Wave 0b — Task 0:** 3-crate Rust 2024 workspace (`survivors-core`, `survivors-data`, `survivors-web`), `rust-toolchain.toml` (`1.100.0` + `wasm32-unknown-unknown`), `deny.toml`, `clippy.toml`, `justfile`, `AGENTS.md`, `.github/workflows/{ci,deploy}.yml` (job-level env credential gate), Cloudflare Pages `_headers` (`! Content-Security-Policy` & `! X-Frame-Options` detach on `/w/*`, `no-transform` on `/*`, short revalidated cache on unhashed `/packs/*`), valid `_redirects`, `Trunk.toml` + `scripts/externalize_trunk_bootstrap.py` (preserving strict `script-src 'self' 'wasm-unsafe-eval'` with zero `'unsafe-inline'`), and `scripts/check_size.sh`.
   - **Wave 0b — Task 1 (Walking Skeleton):**
-    - `crates/survivors-core`: `vintage`, `types`, `lexis`, `crowd`, `notables`, `route`, `i18n`, `monitor` (`#![forbid(unsafe_code)]`, zero `unwrap`/`expect`).
-    - `crates/survivors-data`: real UN WPP 2024 CSV/gzip ingest, Colombia `1935–1949` Brass-logit backcast, `sources.lock.json` SHA-256 verification, HMD `<= 0.5 pp` golden checker, atomic JSON pack emitter (`crates/survivors-web/packs/CO.json`, 92 cohorts).
-    - `crates/survivors-web`: thin `Leptos 0.7` CSR app fetching `/packs/CO.json` same-origin, Paper Light/Dark theme, ES/PT/EN auto-detection, Canvas2D crowd + WCAG 2.2 AA summary table, scrubbable SVG timeline (`Last data` dotted divider + `Today*` colored line + 3-segment coverage stripe), zero-PII `SessionMonitor`.
+    - `crates/survivors-core`: pure domain math, manifest-driven `DatasetVintage`, fail-closed non-finite checks on `compute_lexis_cohort` & `format_survival_display`, deterministic `CrowdFrame`, fail-closed `ApprovedNotablePeer` (structurally omitting cause of death), strict `parse_route` (`4`-digit years, `<= 64` char bounded slugs, `#fragment` stripping), ES/PT/EN formatting (`format_cohort_headline` + `format_scrub_readout`), and zero-PII `MonitorEvent`.
+    - `crates/survivors-data`: real UN WPP 2024 CSV/gzip ingest (fail-closed on corrupt `qx` or fractional years/ages, manifest-driven `source_note`), Colombia `1935–1949` Brass-logit backcast, fail-closed `parse_sources_lock` (`https://`, 64-char hex `sha256`, `bytes > 0`, non-empty `sources`), HMD `<= 0.5 pp` checker (`check_hmd_cohort_accuracy`), atomic JSON pack emitter (`crates/survivors-web/packs/CO.json`, 92 cohorts). *Note: Task 1 exercises real UN WPP 2024 Colombia data as the walking skeleton; full 6-country real HMD `bltcoh_1x1` file ingestion runs in Task 2.*
+    - `crates/survivors-web`: thin `Leptos 0.7` CSR app loading `/packs/CO.json` same-origin without cloning on ticks, permanently mounted slider/controls (zero focus/drag loss), `parse_route` wired on startup, headline pinned to `reference_year` + dedicated scrubbed-age readout above timeline, reactive `Signal<DatasetVintage>` timeline with CSP-safe SVG `<rect>` coverage stripe (zero inline `style`), Canvas2D crowd + WCAG 2.2 AA summary table & `:focus-visible`, and zero-PII `SessionMonitor`.
 - **Next Task:** **Wave 1 (Parallel):**
-  - `Task 2`: Real 10-country national pipeline (`WPP/HMD/LAMBdA/HLTDB/STMF`), `validation.json`, and real-seeded `survivors-data::twin`
+  - `Task 2`: Real 10-country national pipeline (`WPP/HMD bltcoh_1x1/LAMBdA/HLTDB/STMF`), `validation.json`, and real-seeded `survivors-data::twin`
   - `Task 2b`: Colombia Historical Highlights Pilot (`CO`, 6–7 days)
   - `Task 3`: Notables candidate queue + fail-closed `data/curation/notables_approved.csv`
   - `Task 4`: Complete `governance/EVENTS_EDITORIAL_POLICY.md`, 5 ADRs (`docs/adr/`), `THIRD_PARTY_NOTICES.md`, ES/PT classroom kit + `docs_hygiene.rs` CI test
 
-## Latest Verification Proof
-- `cargo fmt --all -- --check`: **PASS**
-- `cargo clippy --workspace --all-targets --offline -- -D warnings`: **PASS** (0 warnings)
-- `cargo test --workspace --offline`: **12 passed, 0 failed** (`9` in `survivors-core/tests/core_invariants.rs` incl. `proptest`, `3` in `survivors-data/tests/real_country_spike.rs`)
-- `cargo build -p survivors-web --release --target wasm32-unknown-unknown --offline`: **PASS** (35.7s, full `lto = true`, `opt-level = "z"`, `panic = "abort"`)
-- `./scripts/check_size.sh target/wasm32-unknown-unknown/release`: **PASS** — raw `1,431,117` bytes, Brotli **`264,329` bytes** (`<= 300,000` budget, pre-`wasm-opt`)
+## Independent Code Review & Resolution
+- Independent `Pro` code review (`code-reviewer`) flagged **4 Critical** and **6 Important** findings (slider DOM teardown, CSP vs Trunk inline bootstrapper / `_headers` `/w/*` detach / inline SVG stripe style, invalid `deploy.yml` job-level `secrets` expression, scrubbed-age headline mislabeled as `en 2026`, non-reactive `vintage` / hardcoded `"WPP 2024"`, unwired/loose `parse_route`, unhashed `immutable` pack & Netlify `Language=` `_redirects`, non-finite `headcount_range` bypass, loose `parse_sources_lock`, silent corrupt CSV row skip).
+- **All 10 Critical + Important findings were fixed** with TDD regression tests (`core_invariants.rs`, `real_country_spike.rs`, `test_externalize_trunk_bootstrap.py`). Minor findings (#11–#14, including `Memo` path optimization and `:focus-visible` already addressed alongside the fixes) are logged for Wave 1/3 polish.
 
 ## Discovered Host / Repo Facts
-- On this macOS host, Homebrew `rustup` shims live in `/opt/homebrew/opt/rustup/bin` (`rustc 1.100.0`, `wasm32-unknown-unknown` installed); `cargo-nextest` and `brotli` live in `/opt/homebrew/bin`; `trunk` and `cargo-deny` are installed in GitHub Actions CI (`ci.yml`) and not yet installed locally.
-- Compiled `crates/survivors-web/packs/CO.json` (92 full single-year cohorts `1935–2026`) is `397 KB` raw and **`56,961` bytes Brotli**, empirically confirming Spec Rev 2.1 D10 (JSON-first over premature binary codec).
-- Keeping `/packs/CO.json` fetched same-origin instead of `include_str!` reduced release `survivors-web.wasm.br` from `330,458` bytes to **`264,329` bytes** (clearing the `300 KB` budget with headroom even before `wasm-opt -Oz`).
+- Homebrew `rustup` shims live in `/opt/homebrew/opt/rustup/bin` (`rustc 1.100.0`, `wasm32-unknown-unknown` installed); `cargo-nextest` and `brotli` live in `/opt/homebrew/bin`; `trunk` and `cargo-deny` run in GitHub Actions CI (`ci.yml`) and are not installed locally on this host.
+- `crates/survivors-web/packs/CO.json` (92 cohorts `1935–2026`) is `397 KB` raw / **`56,961` bytes Brotli** (validating Spec D10 JSON-first).

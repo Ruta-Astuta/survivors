@@ -45,5 +45,7 @@ jobs:
       - name: Check Brotli WASM wire-size budget (<= 300 KB)
         run: ./scripts/check_size.sh crates/survivors-web/dist
 
-      - name: Python feedback-digest tests
-        run: python3 scripts/test_review_feedback.py
+      - name: Python scripts & hook tests
+        run: |
+          python3 scripts/test_review_feedback.py
+          python3 scripts/test_externalize_trunk_bootstrap.py

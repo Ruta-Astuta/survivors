@@ -10,3 +10,8 @@ watch = ["src", "styles", "index.html", "../survivors-core/src"]
 address = "127.0.0.1"
 port = 8081
 open = false
+
+[[hooks]]
+stage = "post_build"
+command = "python3"
+command_arguments = ["../../scripts/externalize_trunk_bootstrap.py"]

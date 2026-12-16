@@ -56,3 +56,22 @@ pub fn format_cohort_headline(
         ),
     }
 }
+
+/// Formats the exact scrubbed calendar-year & age readout so historical scrubbed values are never
+/// mislabeled with the edition `reference_year`.
+#[must_use]
+pub fn format_scrub_readout(
+    lang: Lang,
+    calendar_year: u16,
+    age: u16,
+    display: &SurvivalDisplay,
+) -> String {
+    let n = format_int_locale(u64::from(display.scale_n), lang);
+    let lo = format_int_locale(u64::from(display.per_n_low), lang);
+    let hi = format_int_locale(u64::from(display.per_n_high), lang);
+    match lang {
+        Lang::Es => format!("{calendar_year} ({age} años): entre {lo} y {hi} de cada {n}"),
+        Lang::Pt => format!("{calendar_year} ({age} anos): entre {lo} e {hi} de cada {n}"),
+        Lang::En => format!("{calendar_year} (age {age}): between {lo} and {hi} per {n}"),
+    }
+}

@@ -1,4 +1,4 @@
-//! Scrubbable SVG cohort survival timeline with manifest-driven `Last data`, `Today*`, and coverage stripe.
+//! Scrubbable SVG cohort survival timeline with reactive `DatasetVintage` bounds & CSP-safe SVG coverage stripe.
 
 use leptos::prelude::*;
 
@@ -7,21 +7,20 @@ use survivors_core::types::{CellSource, SurvivalCell};
 use survivors_core::vintage::DatasetVintage;
 
 /// Renders the SVG Lexis survivorship curve, dotted `Last data` divider, colored `Today*` line,
-/// `*` projection footnote, and 3-segment provenance coverage stripe.
+/// `*` projection footnote, and 3-segment SVG provenance coverage stripe (zero inline `style`).
 #[component]
 pub fn TimelineStage(
     birth_year: Signal<u16>,
     scrub_age: Signal<usize>,
     cells: Signal<Vec<SurvivalCell>>,
-    vintage: DatasetVintage,
+    vintage: Signal<DatasetVintage>,
     lang: Signal<Lang>,
 ) -> impl IntoView {
-    let est_end = vintage.estimates_end_year;
-    let ref_year = vintage.reference_year;
-
-    let build_paths = move || {
+    // Memoize curve geometry & coverage counts so scrubbing only moves the cursor circle.
+    let geometry = Memo::new(move |_| {
         let data = cells.get();
         let by = birth_year.get();
+        let v = vintage.get();
         let max_age = data.len().saturating_sub(1).max(1);
         let pad_l = 44.0_f64;
         let pad_r = 24.0_f64;
@@ -66,9 +65,13 @@ pub fn TimelineStage(
             }
         }
 
-        let est_age = usize::from(est_end.saturating_sub(by)).min(max_age);
-        let cur_age = scrub_age.get().min(max_age);
-        let cur_s = data.get(cur_age).map_or(0.0, |c| c.s_mid);
+        let est_age = usize::from(v.estimates_end_year.saturating_sub(by)).min(max_age);
+        let show_est = by <= v.estimates_end_year && est_age < max_age;
+
+        let tot = (mod_cnt + est_cnt + proj_cnt).max(1) as f64;
+        let mod_w = (mod_cnt as f64 / tot) * 100.0;
+        let est_w = (est_cnt as f64 / tot) * 100.0;
+        let proj_w = (proj_cnt as f64 / tot) * 100.0;
 
         (
             mod_d,
@@ -76,13 +79,27 @@ pub fn TimelineStage(
             proj_d,
             x_of(est_age),
             x_of(max_age),
-            x_of(cur_age),
-            y_of(cur_s),
-            by <= est_end && est_age < max_age,
-            mod_cnt,
-            est_cnt,
-            proj_cnt,
+            show_est,
+            mod_w,
+            est_w,
+            proj_w,
         )
+    });
+
+    let cursor_pos = move || {
+        let data = cells.get();
+        let max_age = data.len().saturating_sub(1).max(1);
+        let cur_age = scrub_age.get().min(max_age);
+        let cur_s = data.get(cur_age).map_or(0.0, |c| c.s_mid);
+        let pad_l = 44.0_f64;
+        let pad_r = 24.0_f64;
+        let pad_t = 28.0_f64;
+        let pad_b = 26.0_f64;
+        let plot_w = 560.0 - pad_l - pad_r;
+        let plot_h = 240.0 - pad_t - pad_b;
+        let cx = pad_l + (cur_age as f64 / max_age as f64) * plot_w;
+        let cy = pad_t + (1.0 - f64::from(cur_s).clamp(0.0, 1.0)) * plot_h;
+        (cx, cy)
     };
 
     view! {
@@ -93,20 +110,20 @@ pub fn TimelineStage(
                 <line x1="44" y1="214" x2="536" y2="214" stroke="var(--border)" />
 
                 <path
-                    d=move || build_paths().0
+                    d=move || geometry.get().0
                     fill="none"
                     stroke="var(--model-stripe)"
                     stroke-width="2.6"
                     stroke-dasharray="4 3"
                 />
                 <path
-                    d=move || build_paths().1
+                    d=move || geometry.get().1
                     fill="none"
                     stroke="var(--alive)"
                     stroke-width="2.6"
                 />
                 <path
-                    d=move || build_paths().2
+                    d=move || geometry.get().2
                     fill="none"
                     stroke="var(--proj-stripe)"
                     stroke-width="2.8"
@@ -114,7 +131,8 @@ pub fn TimelineStage(
                 />
 
                 {move || {
-                    let (_, _, _, est_x, today_x, cur_x, cur_y, show_est, _, _, _) = build_paths();
+                    let (_, _, _, est_x, today_x, show_est, _, _, _) = geometry.get();
+                    let est_end = vintage.get().estimates_end_year;
                     let l = lang.get();
                     let last_lbl = match l {
                         Lang::Es => format!("Último dato ({est_end})"),
@@ -164,45 +182,71 @@ pub fn TimelineStage(
                                 font-weight="700"
                                 fill="var(--subject)"
                             >{today_lbl}</text>
-                            <circle
-                                cx=format!("{cur_x:.1}")
-                                cy=format!("{cur_y:.1}")
-                                r="5.5"
-                                fill="var(--subject)"
-                                stroke="var(--surface)"
-                                stroke-width="2"
-                            />
                         </g>
                     }
                 }}
+
+                <circle
+                    cx=move || format!("{:.1}", cursor_pos().0)
+                    cy=move || format!("{:.1}", cursor_pos().1)
+                    r="5.5"
+                    fill="var(--subject)"
+                    stroke="var(--surface)"
+                    stroke-width="2"
+                />
             </svg>
 
-            <div class="stripe" aria-label="Coverage stripe">
-                {move || {
-                    let (_, _, _, _, _, _, _, _, m, e, p) = build_paths();
-                    let tot = (m + e + p).max(1) as f64;
-                    view! {
-                        <div class="stripe-model" style=format!("width:{:.2}%", (m as f64 / tot) * 100.0) />
-                        <div class="stripe-est" style=format!("width:{:.2}%", (e as f64 / tot) * 100.0) />
-                        <div class="stripe-proj" style=format!("width:{:.2}%", (p as f64 / tot) * 100.0) />
-                    }
-                }}
-            </div>
+            // CSP-safe 3-segment SVG coverage stripe (zero inline `style` attributes)
+            <svg
+                class="stripe-svg"
+                viewBox="0 0 100 10"
+                preserveAspectRatio="none"
+                role="img"
+                aria-label="Data coverage stripe"
+            >
+                <rect
+                    x="0"
+                    y="0"
+                    height="10"
+                    width=move || format!("{:.2}", geometry.get().6)
+                    class="stripe-model"
+                />
+                <rect
+                    x=move || format!("{:.2}", geometry.get().6)
+                    y="0"
+                    height="10"
+                    width=move || format!("{:.2}", geometry.get().7)
+                    class="stripe-est"
+                />
+                <rect
+                    x=move || format!("{:.2}", geometry.get().6 + geometry.get().7)
+                    y="0"
+                    height="10"
+                    width=move || format!("{:.2}", geometry.get().8)
+                    class="stripe-proj"
+                />
+            </svg>
 
             <p class="footnote">
-                {move || match lang.get() {
-                    Lang::Es => format!(
-                        "* Hoy ({ref_year}): los años {}–{ref_year} son proyecciones oficiales de variante media de la ONU (WPP 2024), ya que los datos observados concluyen en {est_end}.",
-                        est_end + 1
-                    ),
-                    Lang::Pt => format!(
-                        "* Hoje ({ref_year}): os anos {}–{ref_year} são projeções oficiais de variante média da ONU (WPP 2024), pois os dados observados encerram em {est_end}.",
-                        est_end + 1
-                    ),
-                    Lang::En => format!(
-                        "* Today ({ref_year}): years {}–{ref_year} are official UN WPP 2024 medium-variant projections, as observed estimates end in {est_end}.",
-                        est_end + 1
-                    ),
+                {move || {
+                    let v = vintage.get();
+                    let ref_year = v.reference_year;
+                    let est_end = v.estimates_end_year;
+                    let wpp = v.wpp_vintage;
+                    match lang.get() {
+                        Lang::Es => format!(
+                            "* Hoy ({ref_year}): los años {}–{ref_year} son proyecciones oficiales de variante media ({wpp}), ya que los datos observados concluyen en {est_end}.",
+                            est_end + 1
+                        ),
+                        Lang::Pt => format!(
+                            "* Hoje ({ref_year}): os anos {}–{ref_year} são projeções oficiais de variante média ({wpp}), pois os dados observados encerram em {est_end}.",
+                            est_end + 1
+                        ),
+                        Lang::En => format!(
+                            "* Today ({ref_year}): years {}–{ref_year} are official medium-variant projections ({wpp}), as observed estimates end in {est_end}.",
+                            est_end + 1
+                        ),
+                    }
                 }}
             </p>
         </div>

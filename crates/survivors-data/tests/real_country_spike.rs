@@ -171,3 +171,86 @@ fn sources_lock_parses_and_sha256_is_deterministic() {
     assert_eq!(h1.len(), 64);
     assert_eq!(h1, h2);
 }
+
+#[test]
+fn parse_sources_lock_rejects_empty_sources_or_invalid_sha256_or_non_https() {
+    let tmp = std::env::temp_dir().join(format!("survivors_bad_lock_{}.json", std::process::id()));
+
+    let bad_payloads = [
+        // empty sources array
+        r#"{"schema_version":1,"updated_utc":"2026-12-16","vintage":{"wpp_vintage":"UN WPP 2024","estimates_end_year":2023,"reference_year":2026,"min_birth_year":1950},"sources":[]}"#,
+        // invalid sha256 ("todo")
+        r#"{"schema_version":1,"updated_utc":"2026-12-16","vintage":{"wpp_vintage":"UN WPP 2024","estimates_end_year":2023,"reference_year":2026,"min_birth_year":1950},"sources":[{"id":"x","publisher":"UN","vintage":"2024","url":"https://example.org/a.gz","retrieved_date":"2026-12-16","bytes":100,"sha256":"todo","license":"MIT"}]}"#,
+        // non-https url
+        r#"{"schema_version":1,"updated_utc":"2026-12-16","vintage":{"wpp_vintage":"UN WPP 2024","estimates_end_year":2023,"reference_year":2026,"min_birth_year":1950},"sources":[{"id":"x","publisher":"UN","vintage":"2024","url":"http://example.org/a.gz","retrieved_date":"2026-12-16","bytes":100,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"MIT"}]}"#,
+        // zero bytes
+        r#"{"schema_version":1,"updated_utc":"2026-12-16","vintage":{"wpp_vintage":"UN WPP 2024","estimates_end_year":2023,"reference_year":2026,"min_birth_year":1950},"sources":[{"id":"x","publisher":"UN","vintage":"2024","url":"https://example.org/a.gz","retrieved_date":"2026-12-16","bytes":0,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","license":"MIT"}]}"#,
+    ];
+
+    for payload in bad_payloads {
+        let _ = std::fs::write(&tmp, payload);
+        assert!(
+            parse_sources_lock(&tmp).is_err(),
+            "expected invalid lockfile to fail closed: {payload}"
+        );
+    }
+    let _ = std::fs::remove_file(&tmp);
+}
+
+#[test]
+fn ingest_fails_closed_on_corrupt_qx_or_fractional_year_and_formats_vintage_in_source_note() {
+    let tmp =
+        std::env::temp_dir().join(format!("survivors_corrupt_wpp_{}.csv", std::process::id()));
+    let vintage = DatasetVintage {
+        wpp_vintage: "UN WPP 2027".to_string(),
+        estimates_end_year: 2025,
+        reference_year: 2027,
+        min_birth_year: 1950,
+    };
+    let spec = CountrySpec {
+        iso2: "CO".to_string(),
+        name_es: "Colombia".to_string(),
+        name_pt: "Colômbia".to_string(),
+        name_en: "Colombia".to_string(),
+        is_hmd_tier1: false,
+        enable_co_pre1950_backcast: false,
+    };
+
+    // Corrupt qx = NaN must return Err instead of silently skipping
+    let _ = std::fs::write(&tmp, "ISO2_code,Time,AgeGrpStart,qx\nCO,2025,0,NaN\n");
+    assert!(
+        build_country_pack_from_wpp_files(&spec, std::slice::from_ref(&tmp), &vintage).is_err()
+    );
+
+    // Corrupt qx > 1.0 must return Err
+    let _ = std::fs::write(&tmp, "ISO2_code,Time,AgeGrpStart,qx\nCO,2025,0,1.25\n");
+    assert!(
+        build_country_pack_from_wpp_files(&spec, std::slice::from_ref(&tmp), &vintage).is_err()
+    );
+
+    // Fractional year 2025.5 must return Err
+    let _ = std::fs::write(&tmp, "ISO2_code,Time,AgeGrpStart,qx\nCO,2025.5,0,0.01\n");
+    assert!(
+        build_country_pack_from_wpp_files(&spec, std::slice::from_ref(&tmp), &vintage).is_err()
+    );
+
+    let _ = std::fs::remove_file(&tmp);
+
+    // Also verify source_note reflects custom vintage dynamically (not hardcoded "UN WPP 2024")
+    let root = workspace_root();
+    let fixture = root.join("data/fixtures/wpp2024_co_real_slice.csv.gz");
+    let custom_vintage = DatasetVintage {
+        wpp_vintage: "UN WPP Custom".to_string(),
+        estimates_end_year: 2022,
+        reference_year: 2025,
+        min_birth_year: 1950,
+    };
+    let pack = match build_country_pack_from_wpp_files(&spec, &[fixture], &custom_vintage) {
+        Ok(p) => p,
+        Err(e) => panic!("expected build ok: {e}"),
+    };
+    assert!(pack.source_note.contains("UN WPP Custom"));
+    assert!(pack.source_note.contains("2022"));
+    assert!(pack.source_note.contains("2025"));
+    assert!(!pack.source_note.contains("WPP 2024"));
+}

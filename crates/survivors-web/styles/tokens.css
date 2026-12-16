@@ -66,13 +66,17 @@ body {
   color: #ffffff;
   border-color: var(--alive);
 }
+.btn:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--subject);
+  outline-offset: 2px;
+}
 .stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.25rem; }
 canvas { width: 100%; height: auto; display: block; border-radius: 8px; }
 svg.timeline { width: 100%; height: auto; display: block; }
-.stripe { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin-top: 0.5rem; }
-.stripe-model { background: var(--model-stripe); }
-.stripe-est { background: var(--alive); }
-.stripe-proj { background: var(--proj-stripe); }
+svg.stripe-svg { width: 100%; height: 10px; display: block; border-radius: 999px; overflow: hidden; margin-top: 0.5rem; }
+.stripe-model { fill: var(--model-stripe); }
+.stripe-est { fill: var(--alive); }
+.stripe-proj { fill: var(--proj-stripe); }
 .footnote { font-size: 0.88rem; color: var(--ink-muted); margin-top: 0.6rem; }
 table.a11y-table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; font-size: 0.92rem; }
 table.a11y-table th, table.a11y-table td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); }

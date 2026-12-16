@@ -60,6 +60,8 @@ pub enum DataError {
     MissingColumn(&'static str),
     MissingLifeTableCell { iso2: String, year: u16, age: u16 },
     EmptyInput(PathBuf),
+    InvalidLockfile(&'static str),
+    InvalidCsvValue { field: &'static str, raw: String },
 }
 
 impl fmt::Display for DataError {
@@ -76,6 +78,10 @@ impl fmt::Display for DataError {
                 )
             }
             Self::EmptyInput(p) => write!(f, "empty input CSV: {}", p.display()),
+            Self::InvalidLockfile(reason) => write!(f, "invalid sources.lock.json: {reason}"),
+            Self::InvalidCsvValue { field, raw } => {
+                write!(f, "invalid CSV value for {field}: {raw:?}")
+            }
         }
     }
 }
@@ -121,12 +127,40 @@ pub fn sha256_file_hex(path: &Path) -> Result<String, DataError> {
     Ok(hex)
 }
 
-/// Parses and validates `sources.lock.json`.
+/// Parses and validates `sources.lock.json` fail-closed.
 pub fn parse_sources_lock(path: &Path) -> Result<SourcesLock, DataError> {
     let text = fs::read_to_string(path)?;
     let lock: SourcesLock = serde_json::from_str(&text)?;
     if !lock.vintage.is_valid() {
         return Err(DataError::Core(CoreError::InvalidVintage));
+    }
+    if lock.sources.is_empty() {
+        return Err(DataError::InvalidLockfile(
+            "sources array must not be empty",
+        ));
+    }
+    for entry in &lock.sources {
+        if entry.id.trim().is_empty() || entry.publisher.trim().is_empty() {
+            return Err(DataError::InvalidLockfile(
+                "source id and publisher required",
+            ));
+        }
+        if !entry.url.starts_with("https://") {
+            return Err(DataError::InvalidLockfile("source url must use https://"));
+        }
+        if entry.bytes == 0 {
+            return Err(DataError::InvalidLockfile("source byte length must be > 0"));
+        }
+        let is_hex64 = entry.sha256.len() == 64
+            && entry
+                .sha256
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
+        if !is_hex64 {
+            return Err(DataError::InvalidLockfile(
+                "source sha256 must be 64 lowercase hex characters",
+            ));
+        }
     }
     Ok(lock)
 }
@@ -220,26 +254,60 @@ fn read_wpp_qx_into(
                 continue;
             }
         }
-        let Ok(year_f) = cols.get(idx_time).map_or("", |s| s.trim()).parse::<f64>() else {
-            continue;
-        };
-        let Ok(age_f) = cols.get(idx_age).map_or("", |s| s.trim()).parse::<f64>() else {
-            continue;
-        };
-        let Ok(qx) = cols.get(idx_qx).map_or("", |s| s.trim()).parse::<f64>() else {
-            continue;
-        };
-        if !year_f.is_finite() || !age_f.is_finite() || !qx.is_finite() {
+        let raw_time = cols.get(idx_time).map_or("", |s| s.trim());
+        let raw_age = cols.get(idx_age).map_or("", |s| s.trim());
+        let raw_qx = cols.get(idx_qx).map_or("", |s| s.trim());
+
+        let year_f = raw_time
+            .parse::<f64>()
+            .map_err(|_| DataError::InvalidCsvValue {
+                field: "Time",
+                raw: raw_time.to_string(),
+            })?;
+        if !year_f.is_finite()
+            || year_f.fract() != 0.0
+            || !(0.0..=f64::from(u16::MAX)).contains(&year_f)
+        {
+            return Err(DataError::InvalidCsvValue {
+                field: "Time",
+                raw: raw_time.to_string(),
+            });
+        }
+        let year = year_f as u16;
+        if year < UN_WPP_START_YEAR || year > vintage.reference_year {
             continue;
         }
-        let year = year_f.round() as u16;
-        let age = age_f.round() as u16;
-        if year < UN_WPP_START_YEAR || year > vintage.reference_year || age > 100 {
+
+        let age_f = raw_age
+            .parse::<f64>()
+            .map_err(|_| DataError::InvalidCsvValue {
+                field: "AgeGrpStart",
+                raw: raw_age.to_string(),
+            })?;
+        if !age_f.is_finite() || age_f.fract() != 0.0 || !(0.0..=120.0).contains(&age_f) {
+            return Err(DataError::InvalidCsvValue {
+                field: "AgeGrpStart",
+                raw: raw_age.to_string(),
+            });
+        }
+        let age = age_f as u16;
+        if age > 100 {
             continue;
         }
-        if (0.0..=1.0).contains(&qx) {
-            qx_map.insert((year, age), qx);
+
+        let qx = raw_qx
+            .parse::<f64>()
+            .map_err(|_| DataError::InvalidCsvValue {
+                field: "qx",
+                raw: raw_qx.to_string(),
+            })?;
+        if !qx.is_finite() || !(0.0..=1.0).contains(&qx) {
+            return Err(DataError::Core(CoreError::InvalidRate {
+                age: usize::from(age),
+                value: qx,
+            }));
         }
+        qx_map.insert((year, age), qx);
     }
 
     Ok(())
@@ -395,10 +463,20 @@ pub fn build_country_pack_from_wpp_files(
     let mut pack_vintage = vintage.clone();
     pack_vintage.min_birth_year = min_birth;
 
+    let proj_start = vintage.estimates_end_year.saturating_add(1);
     let source_note = if spec.enable_co_pre1950_backcast && spec.iso2 == "CO" {
-        "UN WPP 2024 (1950–2023 estimates, 2024–2026 Medium projections) + Brass-logit historical backcast (1935–1949, anchored to LAMBdA / DANE 1938 & 1944).".to_string()
+        format!(
+            "{} ({UN_WPP_START_YEAR}–{} estimates, {proj_start}–{} Medium projections) + Brass-logit historical backcast ({min_birth}–{}, anchored to LAMBdA / DANE 1938 & 1944).",
+            vintage.wpp_vintage,
+            vintage.estimates_end_year,
+            vintage.reference_year,
+            UN_WPP_START_YEAR.saturating_sub(1),
+        )
     } else {
-        "UN WPP 2024 (1950–2023 estimates, 2024–2026 Medium projections).".to_string()
+        format!(
+            "{} ({UN_WPP_START_YEAR}–{} estimates, {proj_start}–{} Medium projections).",
+            vintage.wpp_vintage, vintage.estimates_end_year, vintage.reference_year,
+        )
     };
 
     Ok(CountryPack {
