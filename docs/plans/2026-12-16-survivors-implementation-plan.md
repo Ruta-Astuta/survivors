@@ -1,6 +1,6 @@
 # Survivors Implementation Plan (Rev 2 — Vertical-Slice & Phase 0 First)
 
-**Goal:** Validate usability, tone, and one real computed demographic slice in a disposable Phase 0 prototype first, then ship a lean 3-crate pure-Rust (`Leptos` WASM) web app, real 10-country + validated Admin-1 data pipeline, human-curated notables, pre-rendered WhatsApp/OG share cards, and citable open dataset on Cloudflare Pages.
+**Goal:** Validate usability, tone, early usage signals, and one real computed demographic slice in a disposable Phase 0 prototype first, then ship a lean 3-crate pure-Rust (`Leptos` WASM) web app featuring an extensible `widget-creator` (including personalized guess-before-reveal cohort cards), cookieless early product monitoring, real 10-country + validated Admin-1 data pipeline, human-curated notables, pre-rendered WhatsApp/OG share cards, and citable open dataset on Cloudflare Pages.
 
 **Architecture:** Disposable `prototype/` (Phase 0, outside Cargo) followed by a 3-crate acyclic Rust 2024 workspace (`L0 survivors-core` → `L1 survivors-data` → `L2 survivors-web`) with `#![forbid(unsafe_code)]`, CDN-Brotli JSON first (binary codec only if measured budgets fail), real-seeded offline `SourceTransport` Digital Twin inside `survivors-data::twin`, and Cloudflare Pages PR previews + production hosting.
 
@@ -23,7 +23,7 @@
 * **Standard Public Contributor Workflow:** `branch → PR → GitHub Actions → review → squash merge` with DCO `Signed-off-by` (no CLA, no personal tooling required). Optional local AI-agent workflows (`git-mq`, parallel worktrees, blind review) live strictly in an optional `AGENTS.md` appendix.
 * **Single Source of Truth for Constants:** Vintage metadata (`DatasetVintage`), validation bars, and performance budgets (`LCP <= 2.0s`, `initial transfer <= 150 KB`, `survivors_web.wasm.br <= 300 KB`, `CLS < 0.05`, `INP < 200ms`) live in one canonical config/struct rather than drifting across prose.
 * **Zero Invented Numbers & Proportions First:** Every shown figure comes from the verified pipeline (or uses letters `entre A y B` when uncomputed); zero decimals; headcounts only when `birth_data_reliable == true`.
-* **Fail-Closed Notables & Privacy:** Zero unapproved notables, zero cause/manner of death, hidden `< 21`, living + deceased peers, 7-day removal SLA, self-hosted fonts, strict CSP & `Referrer-Policy`, versioned length-capped `#f=v1&…` Family View.
+* **Fail-Closed Notables, Widget Safety & Privacy:** Zero unapproved notables, zero cause/manner of death, hidden `< 21`, living + deceased peers, 7-day removal SLA, self-hosted fonts, strict CSP & `Referrer-Policy` (`frame-ancestors *` scoped strictly to `/w/*` widget embed routes), versioned length-capped `#f=v1&…` Family View and `#w=v1&…` Widget Creator payloads (plain-text sanitized, zero PII sent to servers), and strictly allowlisted coarse cookieless monitoring events (`PRIVACY.md`).
 * **WCAG 2.2 AA:** Paper Light default (`prefers-color-scheme`), accessible text/table alternative for the Canvas2D crowd, keyboard-operable timeline, `>= 44×44 px` touch targets, `prefers-reduced-motion` static state.
 
 ---
@@ -31,18 +31,19 @@
 ## Vertical-Slice Wave Order & Estimates
 
 ```text
-Wave 0a (2–4 days):   Task M  Disposable HTML mockup (`prototype/`) + 1 real computed UN WPP slice + 8–10 sessions + 5 teachers
-                          │   Exit: `docs/reviews/2026-12-XX-mockup-findings.md` (dot count, voice, name, v1 features, go/no-go)
-Wave 0b (~1 week):    Task 0  3-crate workspace (adapted from ruta-astuta-rust-template) + GitHub Actions CI + Cloudflare Pages previews
-                      Task 1  Walking Skeleton: 1 real country national curve (parsed from real file), 1 path route, Canvas2D crowd, timeline
-                          │   Deliverable: live PR preview URL for early demographer & teacher feedback
+Wave 0a (2–4 days):   Task M  Disposable HTML mockup (`prototype/`) + 1 real computed UN WPP slice + cookieless early monitor hook + Guess-Widget preview + 8–10 sessions + 5 teachers
+                          │   Exit: `docs/reviews/2026-12-XX-mockup-findings.md` (dot count, voice, name, widget flow, v1 features, go/no-go)
+Wave 0b (~1 week):    Task 0  3-crate workspace (adapted from ruta-astuta-rust-template) + GitHub Actions CI + Cloudflare Pages previews + early cookieless monitoring config
+                      Task 1  Walking Skeleton: 1 real country national curve (parsed from real file), 1 path route, Canvas2D crowd, timeline, monitor module
+                          │   Deliverable: live PR preview URL with cookieless usage metrics for early demographer & teacher feedback
 Wave 1 (Parallel, ~2w):
   ├─ Task 2: Real 10-country national pipeline (WPP/HMD/LAMBdA/HLTDB/STMF), `sources.lock.json`, `validation.json` + real-seeded `survivors-data::twin`
   ├─ Task 3: Notables candidate queue + lean launch human-approval ledger (~1–2/country/year) + removal SLA (started early — human bottleneck)
-  └─ Task 4: Governance, `PRIVACY.md`, `CREDITS.md`, `UPDATE_PROCESS.md`, `ACCESS_AND_CONTINUITY.md`, `docs/adr/`, ES/PT Classroom Kit drafts
-Wave 2 (~2 weeks):    Task 5  Validated Admin-1 regions (pre-registered bars) + Brazil `{censobr}` enhancement + `BoundaryHarmonizationNote` + `verify-pack` + pre-rendered HTML & `resvg` share cards
-Wave 3 (~2 weeks):    Task 6  Comparisons (non-overlapping CI guard), `#f=v1` Family View, ES/PT/EN formatting + sitemap/hreflang, Projector Mode, WCAG 2.2 AA audit, `/whats-new`
-Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback drill, performance/size budget check, browser smoke test + final validation report
+  └─ Task 4: Governance, `PRIVACY.md` (event allowlist + `#w=v1` policy), `CREDITS.md`, `UPDATE_PROCESS.md`, `ACCESS_AND_CONTINUITY.md`, `docs/adr/`, ES/PT Classroom Kit drafts
+Wave 2 (~2 weeks):    Task 5  Validated Admin-1 regions (pre-registered bars) + Brazil `{censobr}` enhancement + `BoundaryHarmonizationNote` + `verify-pack` + pre-rendered HTML & `resvg` share cards (including `/w/*` guess teaser cards)
+Wave 3 (~2.5 weeks):  Task 6  Comparisons (non-overlapping CI guard), `#f=v1` Family View, ES/PT/EN formatting + sitemap/hreflang, Projector Mode, WCAG 2.2 AA audit, `/whats-new`
+                      Task 6b Extensible `widget-creator` (`/{lang}/widget-creator` + `/w/*` player & `<iframe>` embed): Cohort Survival Guess-Before-Reveal + Progress Guess + Region Compare + Family Mini-Widget + Join Project CTA
+Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback drill, performance/size budget check, monitoring allowlist audit, browser smoke test + final validation report
 ```
 
 ---
@@ -82,6 +83,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 3. **Disputed boundary policy (Falklands/Malvinas):** Pinned in Task 5 (`boundary_worldview_respects_locale_and_neutral_dashed`).
 4. **Malformed path routes, `#f=v1` fragment length/XSS, and zero `#fragment` network leak:** Pinned in Task 5 (`prerender_escapes_html_and_svg`) and Task 6 (`family_fragment_roundtrip_caps_length_and_never_leaves_client`).
 5. **Overlapping confidence intervals in comparisons:** Pinned in Task 6 (`comparison_withholds_gap_when_intervals_overlap`).
+6. **Widget `#w=v1` injection/harassment payloads & telemetry PII leakage:** `#w=v1` greetings must strip HTML/URLs and cap lengths (`<= 24` name / `<= 80` note); `monitor.rs` must structurally prevent birth years, names, or `#fragment` payloads from entering any analytics event — pinned in Task 1 (`monitor_event_enum_cannot_serialize_pii`) and Task 6b (`widget_fragment_sanitizes_html_urls_and_enforces_length_caps`).
 
 ---
 
@@ -111,6 +113,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
   5. Notables rail: hidden `< 21` with calm 1-line explanation; at `21+` shows living + deceased peers with medallions, Wikipedia link, non-functional Report button, zero cause of death.
   6. Modes: Paper Light default, dark toggle, Projector Mode, 390 px mobile layout, `prefers-reduced-motion`.
   7. `?variants=1` A/B toggle: third-person vs. first-person plural copy, name candidates, and D11 optional IQR lifespan span visibility.
+  8. **Early Monitoring Hook & Guess-Widget Preview (Phase 0 extension):** Add a fail-silent, cookieless event hook (`SURVIVORS_MONITOR`, active only when a configured GoatCounter/Plausible/Cloudflare endpoint is set, zero PII) plus a clickable Phase 0 **Guess-Before-Reveal Widget Creator** tab so early testers can try sending a cohort-survival guess link to an acquaintance right away.
 - [ ] **Step 3: Visually inspect `prototype/` at `375px` and `1440px` + Projector Mode**
   Serve via `python3 -m http.server -d prototype 8080`, inspect rendered screenshots across desktop, mobile, dark, and projector modes, fix any spacing/contrast/overflow issues, then stop the server.
 - [ ] **Step 4: Run usability sessions (8–10 people, half 60+) & 5-teacher preview** *(Human gate)*
@@ -139,7 +142,7 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 - [ ] **Step 1: Initialize git repo, pinned stable + `wasm32-unknown-unknown` toolchain, and 3-crate workspace**
   Configure root `Cargo.toml` (`edition = "2024"`, `unsafe_code = "forbid"`, `unwrap_used = "deny"`, `expect_used = "deny"`, `todo = "deny"`, `unimplemented = "deny"`), commit `Cargo.lock`, add `deny.toml` (restricting `survivors-core` & `survivors-web` while allowing `clap` & `ureq` in native `survivors-data`).
 - [ ] **Step 2: Add CI, Cloudflare Pages deploy preview, Dependabot, issue/PR templates, `.env.example`, and `scripts/check_size.sh`**
-  Configure `_headers` (strict CSP, `Referrer-Policy: no-referrer-when-downgrade`, immutable cache on hashed assets) and `_redirects` (`/` locale redirect + pre-rendered SPA boot).
+  Configure `_headers` (strict CSP including explicit `PRIVACY.md` analytics endpoint allowlist, `Referrer-Policy: no-referrer-when-downgrade`, `frame-ancestors 'none'` on root app and `frame-ancestors *` scoped strictly to `/w/*` widget embed routes, immutable cache on hashed assets) and `_redirects` (`/` locale redirect + pre-rendered SPA boot).
 - [ ] **Step 3: Verify full clean CI check locally**
   Run: `cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo nextest run --workspace && cargo deny check`
   Expected: PASS (exit 0).
@@ -151,9 +154,9 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 ### Task 1: Walking Skeleton — Real 1-Country National Curve, Pure `survivors-core`, Canvas2D Crowd & Live Preview URL (Wave 0b · 4–5 days)
 
 **Files:**
-- Create: `crates/survivors-core/src/{types,lexis,vintage,crowd,notables,route,i18n}.rs`
+- Create: `crates/survivors-core/src/{types,lexis,vintage,crowd,notables,route,i18n,monitor}.rs`
 - Create: `crates/survivors-data/src/{main,ingest_real,hmd_check}.rs`
-- Create: `crates/survivors-web/src/{main,app,crowd_canvas,timeline_svg}.rs`
+- Create: `crates/survivors-web/src/{main,app,crowd_canvas,timeline_svg,monitor_client}.rs`
 - Test: `crates/survivors-core/tests/core_invariants.rs`, `crates/survivors-data/tests/real_country_spike.rs`
 
 **Interfaces:**
@@ -167,14 +170,15 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
   - `pub fn format_survival_display(...) -> SurvivalDisplay`
   - `pub fn build_crowd_frame(...) -> CrowdFrame`
   - `pub struct ApprovedNotablePeer` (no cause-of-death field) + `pub fn filter_cohort_notables(...)`
-  - First real compiled JSON pack + live Cloudflare Pages walking-skeleton URL showing 1 real country's cohort curve, Canvas2D crowd + a11y table, and timeline coverage stripe
+  - `pub enum MonitorEvent { ViewLoaded, CountrySelected([u8; 2]), DotScaleSelected(DotScale), TimelineScrubbed, TabOpened(TabKind), ThemeChanged(ThemeMode), LangChanged(Lang), WidgetCreated(WidgetKind), WidgetGuessSubmitted(GuessCalibration), WidgetJoinCtaClicked, UnsupportedCountryClicked([u8; 2]) }` *(type-safe zero-PII allowlist — structurally impossible to pass birth years, names, or `#fragments`)*
+  - First real compiled JSON pack + live Cloudflare Pages walking-skeleton URL showing 1 real country's cohort curve, Canvas2D crowd + a11y table, timeline coverage stripe, and cookieless early monitoring active on the preview URL
 
 **Security flag:** `security` *(fail-closed non-finite `f64` rejection, `ApprovedNotablePeer` structural omission of cause of death)*
 
 **Does NOT cover:** Does not yet include all 10 countries, Admin-1 regions, comparisons, or Family View.
 
 - [ ] **Step 1: Write failing tests (`core_invariants.rs` + `real_country_spike.rs`)**
-  Assert: monotonic Lexis survivorship, `estimates_end_year` projection tagging from `DatasetVintage` (zero hardcoded years), `display_hides_headcount_when_births_unreliable`, integer-only display, `notable_requires_approved_status`, and real HMD 1-country national curve within `<= 0.5 pp` of HMD `bltcoh_1x1`.
+  Assert: monotonic Lexis survivorship, `estimates_end_year` projection tagging from `DatasetVintage` (zero hardcoded years), `display_hides_headcount_when_births_unreliable`, integer-only display, `notable_requires_approved_status`, `monitor_event_enum_cannot_serialize_pii` (fixed allowlist strings, zero free-text fields), and real HMD 1-country national curve within `<= 0.5 pp` of HMD `bltcoh_1x1`.
 - [ ] **Step 2: Run tests to verify failure**
   Run: `cargo nextest run --workspace` → Expected: FAIL.
 - [ ] **Step 3: Implement `survivors-core`, real 1-country loader in `survivors-data`, and minimal Leptos walking skeleton in `survivors-web`**
@@ -307,6 +311,42 @@ Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback
 - [ ] **Step 4: Run tests, `trunk build --release`, and `scripts/check_size.sh`** → Expected: PASS.
 
 **Definition of Done:** Full feature set live on Cloudflare Pages preview, WCAG 2.2 AA contrast/keyboard/table-fallback verified, ES/PT/EN zero-decimal formatting verified.
+
+---
+
+### Task 6b: Extensible `widget-creator`, Guess-Before-Reveal Widget Player & Embeddable Cards (Wave 3 · 4–5 days)
+
+**Files:**
+- Create: `crates/survivors-core/src/widget.rs`
+- Create: `crates/survivors-web/src/{widget_creator,widget_player}.rs`
+- Modify: `crates/survivors-data/src/cards.rs` (add teaser OG/WhatsApp share cards for `/{lang}/w/{iso2}/{region?}/{birth_year}` without revealing the answer prematurely!)
+- Test: `crates/survivors-core/tests/widget_codec.rs`, `crates/survivors-web/tests/widget_player_tests.rs`
+
+**Interfaces:**
+- Consumes: `survivors_core::{types, crowd, compare, family, monitor::MonitorEvent, i18n}`, `survivors_data::cards`
+- Produces:
+  - `pub enum WidgetKind { CohortGuess, ProgressGuess, RegionCompareCard, FamilyMiniCard }`
+  - `pub enum GuessCalibration { UnderEstimated, WithinRange, OverEstimated }`
+  - `pub struct WidgetConfig { pub kind: WidgetKind, pub iso2: [u8; 2], pub region: Option<String>, pub birth_year: u16, pub recipient_label: Option<String>, pub greeting: Option<String>, pub compare_iso2: Option<[u8; 2]> }`
+  - `pub fn encode_widget_fragment(cfg: &WidgetConfig) -> String` / `pub fn decode_widget_fragment(fragment: &str) -> Result<WidgetConfig, WidgetError>` *(versioned `#w=v1&…`, strips HTML/URLs, caps `recipient_label <= 24` chars and `greeting <= 80` chars)*
+  - `pub fn evaluate_guess(guess_per_n: u16, display: &SurvivalDisplay) -> GuessCalibration`
+  - UI routes: `/{lang}/widget-creator` (interactive builder + live preview + 1-tap copy link & sandboxed `<iframe sandbox="allow-scripts">` embed snippet) and `/{lang}/w/{iso2}/{region?}/{birth_year}#w=v1&…` (focused guess-before-reveal experience → real data reveal comparing guess vs. `[low, high]` half-tone crowd → **"Explore full timeline / Join & contribute to the project"** CTA)
+
+**Security flag:** `security` *(sanitizes untrusted `#w=v1` recipient labels/greetings against HTML/URL injection and harassment abuse; keeps recipient identity out of path/query/logs; scopes `frame-ancestors *` strictly to `/w/*`)*
+
+**Does NOT cover:** Does not store widget configurations on any server or track individual recipients.
+
+- [ ] **Step 1: Write failing tests (`widget_codec.rs` + `widget_player_tests.rs`)**
+  Assert:
+  1. `widget_fragment_sanitizes_html_urls_and_enforces_length_caps`: strips `<script>`, `https://`, trims recipient label to `<= 24` chars and greeting to `<= 80` chars, round-trips cleanly across all 4 `WidgetKind` variants.
+  2. `evaluate_guess_classifies_under_within_over_against_integer_range`: `guess < low` → `UnderEstimated`; `low <= guess <= high` → `WithinRange`; `guess > high` → `OverEstimated`.
+  3. `widget_teaser_og_card_does_not_spoil_answer_or_leak_recipient_name`: `/es/w/co/1954` pre-rendered HTML invites a guess without leaking `#w=v1` recipient text.
+- [ ] **Step 2: Run tests to verify failure** → `cargo nextest run --workspace`
+- [ ] **Step 3: Implement `widget.rs`, `widget_creator.rs`, `widget_player.rs`, and `/w/*` teaser OG cards**
+  Ensure the Cohort Survival Guess flow feels warm and curiosity-driven (never morbid), shows a neutral disclosure (*"Shared via link — greeting comes only from your link"*), logs only coarse `MonitorEvent::WidgetCreated(kind)` / `WidgetGuessSubmitted(calibration)` / `WidgetJoinCtaClicked`, and includes a clear invitation to explore the full site or join as a contributor/tester/demographer.
+- [ ] **Step 4: Run tests, `trunk build --release`, and `scripts/check_size.sh`** → Expected: PASS.
+
+**Definition of Done:** All 4 widget types build & preview cleanly in `/{lang}/widget-creator`, Cohort Survival Guess-Before-Reveal works end-to-end as both standalone link and sandboxed `<iframe>`, teaser OG card verified, and zero PII emitted to monitoring.
 
 ---
 
