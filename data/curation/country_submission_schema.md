@@ -14,7 +14,8 @@ Demographers, researchers, and civic volunteers can submit a new country or Admi
 | `age` | integer | Exact single-year age (`0..=100`) |
 | `sex` | string | `all`, `female`, or `male` |
 | `qx` | float | Probability of dying between age `x` and `x+1`, strictly `0.0 <= qx <= 1.0` |
-| `cell_source` | string | `direct_regional`, `national_scaled`, `modeled_backcast`, or `un_projection` |
+| `geography` | string | `national`, `regional_direct`, or `regional_scaled` (national curves must never be labelled regional) |
+| `data_status` | string | `registered`, `model_estimate`, `backcast`, or `projection` (weakest status along cohort history up to each displayed age) |
 | `births_b_c` | integer (optional) | Annual births in `year` (required only for `age == 0` rows if known) |
 | `birth_data_reliable` | boolean | `true` ONLY when official vital-registration completeness `>= 95%`; otherwise `false` |
 
