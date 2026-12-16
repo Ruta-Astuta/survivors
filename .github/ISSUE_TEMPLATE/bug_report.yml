@@ -1,0 +1,34 @@
+name: Bug Report
+description: Report a visual, demographic calculation, accessibility, or code bug
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Clear description of the bug or unexpected number/behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open /...
+        2. Select birth year ... and place ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. actual behavior
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "e.g. Safari 18 on iPhone 15, Chrome 131 on macOS, Paper Light / Dark / Projector"
+    validations:
+      required: true

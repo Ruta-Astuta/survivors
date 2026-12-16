@@ -1,0 +1,41 @@
+name: Phase 0 Usability Feedback (ES / PT / EN)
+description: Share feedback from testing the Phase 0 prototype (100 vs 1,000 dots, tone, name, readability)
+labels: ["usability", "phase-0"]
+body:
+  - type: dropdown
+    id: age_group
+    attributes:
+      label: Tester age bracket / role (optional)
+      options:
+        - Prefer not to say
+        - 60+ adult
+        - 40–59 adult
+        - Under 40
+        - Educator / Teacher
+        - Demographer / Researcher
+  - type: dropdown
+    id: dots
+    attributes:
+      label: Which felt calmer and clearer — 100 dots or 1,000 dots?
+      options:
+        - 1,000 dots
+        - 100 dots
+        - Both worked well
+        - Neither / confusing
+  - type: dropdown
+    id: name_vote
+    attributes:
+      label: Preferred project name
+      options:
+        - Seguimos aquí
+        - Los de mi año
+        - Mi generación
+        - Survivors
+        - Other (mention below)
+  - type: textarea
+    id: notes
+    attributes:
+      label: Emotional tone, readability, grief sensitivity & open ideas
+      description: What felt clear, moving, confusing, or missing? Any language (ES / PT / EN) is welcome!
+    validations:
+      required: true

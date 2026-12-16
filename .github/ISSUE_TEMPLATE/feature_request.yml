@@ -1,0 +1,22 @@
+name: Feature Request
+description: Propose a new capability, visualization idea, or classroom tool
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement / human question
+      description: What user need (older adults, families, teachers, journalists, demographers) does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+    validations:
+      required: true
+  - type: textarea
+    id: tradeoffs
+    attributes:
+      label: Privacy, accessibility, or complexity considerations
+      placeholder: Does this respect zero-tracking, WCAG 2.2 AA, and our static-first design?

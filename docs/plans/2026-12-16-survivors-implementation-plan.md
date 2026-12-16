@@ -1,0 +1,336 @@
+# Survivors Implementation Plan (Rev 2 — Vertical-Slice & Phase 0 First)
+
+**Goal:** Validate usability, tone, and one real computed demographic slice in a disposable Phase 0 prototype first, then ship a lean 3-crate pure-Rust (`Leptos` WASM) web app, real 10-country + validated Admin-1 data pipeline, human-curated notables, pre-rendered WhatsApp/OG share cards, and citable open dataset on Cloudflare Pages.
+
+**Architecture:** Disposable `prototype/` (Phase 0, outside Cargo) followed by a 3-crate acyclic Rust 2024 workspace (`L0 survivors-core` → `L1 survivors-data` → `L2 survivors-web`) with `#![forbid(unsafe_code)]`, CDN-Brotli JSON first (binary codec only if measured budgets fail), real-seeded offline `SourceTransport` Digital Twin inside `survivors-data::twin`, and Cloudflare Pages PR previews + production hosting.
+
+**Tech Stack:** Phase 0: static HTML/CSS/JS + Python 3 stdlib (`python3 -m http.server`). Production: Rust Edition 2024 (pinned stable + `wasm32-unknown-unknown`, committed `Cargo.lock`), `Leptos` CSR (`Trunk`), main-thread `Canvas2D` + SVG, `clap` + `ureq` (native `survivors-data` only), `resvg`, `proptest`, `cargo-nextest`, `cargo-deny`, GitHub Actions, Cloudflare Pages (`_headers`, `_redirects`), and `rscr` strictly for NSO portals lacking official APIs/bulk CSVs.
+
+**Spec:** [docs/specs/2026-12-16-survivors-design-rev2.md](../specs/2026-12-16-survivors-design-rev2.md)
+
+**Assumptions:**
+* Assumes Phase 0 usability testing (8–10 people, half 60+, plus 5 teachers) completes and passes go/no-go before Wave 0b Rust build starts — will NOT lock final branding or dot defaults before Phase 0 findings.
+* Assumes Cloudflare Pages is the deployment target (`_headers`, `_redirects`, PR previews, Brotli) — will NOT work on GitHub Pages without losing custom security/cache headers and locale redirects.
+* Assumes third-party privacy-friendly measurement/form endpoints (Spec D3 Option B) are configured via build-time environment variables and enumerated in `PRIVACY.md` — degrades to pre-filled GitHub issue templates when unset.
+
+---
+
+## Global Constraints
+
+* **`prototype/` Exemption:** `prototype/` lives outside the Cargo workspace, is exempt from Rust lints/CI, and is never deployed to production.
+* **`#![forbid(unsafe_code)]`** across all 3 workspace crates; zero `unwrap()`/`expect()`/`panic!()`/`todo!()` in committed library/app code.
+* **Lean Dependency Discipline:** `survivors-core` (`L0`) is 100% pure (zero I/O, HTTP, DOM, `leptos`, `web-sys`). `survivors-web` (`L2`) bans `tokio`, `reqwest`, `hyper`, and heavy formatting/compression crates. Native `survivors-data` (`L1`) allows standard `clap`/`lexopt` and blocking `ureq`.
+* **Standard Public Contributor Workflow:** `branch → PR → GitHub Actions → review → squash merge` with DCO `Signed-off-by` (no CLA, no personal tooling required). Optional local AI-agent workflows (`git-mq`, parallel worktrees, blind review) live strictly in an optional `AGENTS.md` appendix.
+* **Single Source of Truth for Constants:** Vintage metadata (`DatasetVintage`), validation bars, and performance budgets (`LCP <= 2.0s`, `initial transfer <= 150 KB`, `survivors_web.wasm.br <= 300 KB`, `CLS < 0.05`, `INP < 200ms`) live in one canonical config/struct rather than drifting across prose.
+* **Zero Invented Numbers & Proportions First:** Every shown figure comes from the verified pipeline (or uses letters `entre A y B` when uncomputed); zero decimals; headcounts only when `birth_data_reliable == true`.
+* **Fail-Closed Notables & Privacy:** Zero unapproved notables, zero cause/manner of death, hidden `< 21`, living + deceased peers, 7-day removal SLA, self-hosted fonts, strict CSP & `Referrer-Policy`, versioned length-capped `#f=v1&…` Family View.
+* **WCAG 2.2 AA:** Paper Light default (`prefers-color-scheme`), accessible text/table alternative for the Canvas2D crowd, keyboard-operable timeline, `>= 44×44 px` touch targets, `prefers-reduced-motion` static state.
+
+---
+
+## Vertical-Slice Wave Order & Estimates
+
+```text
+Wave 0a (2–4 days):   Task M  Disposable HTML mockup (`prototype/`) + 1 real computed UN WPP slice + 8–10 sessions + 5 teachers
+                          │   Exit: `docs/reviews/2026-12-XX-mockup-findings.md` (dot count, voice, name, v1 features, go/no-go)
+Wave 0b (~1 week):    Task 0  3-crate workspace (adapted from ruta-astuta-rust-template) + GitHub Actions CI + Cloudflare Pages previews
+                      Task 1  Walking Skeleton: 1 real country national curve (parsed from real file), 1 path route, Canvas2D crowd, timeline
+                          │   Deliverable: live PR preview URL for early demographer & teacher feedback
+Wave 1 (Parallel, ~2w):
+  ├─ Task 2: Real 10-country national pipeline (WPP/HMD/LAMBdA/HLTDB/STMF), `sources.lock.json`, `validation.json` + real-seeded `survivors-data::twin`
+  ├─ Task 3: Notables candidate queue + lean launch human-approval ledger (~1–2/country/year) + removal SLA (started early — human bottleneck)
+  └─ Task 4: Governance, `PRIVACY.md`, `CREDITS.md`, `UPDATE_PROCESS.md`, `ACCESS_AND_CONTINUITY.md`, `docs/adr/`, ES/PT Classroom Kit drafts
+Wave 2 (~2 weeks):    Task 5  Validated Admin-1 regions (pre-registered bars) + Brazil `{censobr}` enhancement + `BoundaryHarmonizationNote` + `verify-pack` + pre-rendered HTML & `resvg` share cards
+Wave 3 (~2 weeks):    Task 6  Comparisons (non-overlapping CI guard), `#f=v1` Family View, ES/PT/EN formatting + sitemap/hreflang, Projector Mode, WCAG 2.2 AA audit, `/whats-new`
+Wave 4 (~1 week):     Task 7  Open CSV dataset + Zenodo `CITATION.cff`, rollback drill, performance/size budget check, browser smoke test + final validation report
+```
+
+---
+
+## Risk Register
+
+| Risk | Early Signal | Mitigation |
+| :--- | :--- | :--- |
+| Real regional data missing/inconsistent (pre-1980 Admin-1 births, portal drift, anti-bot) | Phase 0 & Task 1 real-data spike | Ship national first; publish only regions clearing `validation.json` bar; per-country source dossier + `sources.lock.json`. |
+| Upstream vintage shift (WPP revision newer than 2024, HMD update) | Task 1 vintage check | Manifest-driven `DatasetVintage` + `sources.lock.json` SHA-256 pins; never silently re-pull. |
+| Dataset license/redistribution conflict (IPUMS, LAMBdA, `{censobr}`, NSOs) | Task 2 license audit | Tabulate exact terms in `governance/DATA_ATTRIBUTION.md` before ingest; publish derived aggregates only where permitted. |
+| Human review bottlenecks (notables, demographer review, grief/copy review, PT/ES review) | Pre-Wave 1 scheduling | Lean launch notables pool (~1–2/country/year); start Task 3 in Wave 1; budget human hours explicitly below. |
+| Bus factor (1 maintainer owns DNS, CDN, GitHub org, fiscal sponsor) | Pre-launch checklist | Two admins on every account + `governance/ACCESS_AND_CONTINUITY.md`. |
+| Measurement vs. privacy drift | Phase 0 / Task 4 | Enumerate every external endpoint in `PRIVACY.md` and CSP headers; zero cookies/trackers. |
+| Name / trademark conflict (*Survivors / Supervivientes*) | Phase 0 sessions | Test candidates (*Seguimos aquí*, *Los de mi año*, *Mi generación*) in Phase 0; verify domain/trademark before branding spend. |
+| Scope creep resurrecting cut features (pins, worker, premature binary codec) | Any PR/issue | Enforce Spec §1.2 cut list; changes require a written ADR in `docs/adr/`. |
+
+---
+
+## People, Effort & Accountability Table *(Assign `TODO` Before Public Circulation)*
+
+| Role | Scope & Deliverable | Estimated Effort | Assigned Person |
+| :--- | :--- | :--- | :--- |
+| **Lead Maintainer** | Architecture, Rust build, CI/deploy, release sign-off | ~8–10 weeks part-time | `TODO — assign before circulation` |
+| **Demographer Advisor(s)** | Review `validation_report.md`, Admin-1 thresholds, D11 ($\alpha$-CoDa/IQR) decision | 6–10 hours across Milestones 1–4 | `TODO — assign before circulation` |
+| **Copy & Grief Reviewer** | Review ES/PT/EN tone, relabeling, grief note, Phase 0 script | 4–6 hours | `TODO — assign before circulation` |
+| **Notables Human Reviewers** | Sign off ~1,000–1,500 launch entries in `notables_approved.csv` | 15–25 hours total (split across 2–3 people) | `TODO — assign before circulation` |
+| **Teacher Pilot Lead (5 teachers)** | Pilot 3 ES/PT lesson plans + Projector Mode in 2+ countries | 2–3 hours per teacher | `TODO — assign before circulation` |
+| **Usability Testers (8–10, half 60+)** | Phase 0 mockup sessions across CO/BR/MX/ES/US | 30–45 min per participant | `TODO — assign before circulation` |
+
+---
+
+## Review Focus (Pinned Tests)
+
+1. **Unapproved / notorious notable peer (`Q2374`, Pablo Escobar, 1949–1993) & cause-of-death leakage:** Pinned in Task 1 (`notable_requires_approved_status`) and Task 3 (`curation_blocks_unapproved_and_strips_cause_of_death`).
+2. **Impossible regional birth counts & unvalidated Admin-1 withholding:** Pinned in Task 1 (`display_hides_headcount_when_births_unreliable`) and Task 5 (`verify_pack_rejects_impossible_birth_share_and_withholds_unvalidated_admin1`).
+3. **Disputed boundary policy (Falklands/Malvinas):** Pinned in Task 5 (`boundary_worldview_respects_locale_and_neutral_dashed`).
+4. **Malformed path routes, `#f=v1` fragment length/XSS, and zero `#fragment` network leak:** Pinned in Task 5 (`prerender_escapes_html_and_svg`) and Task 6 (`family_fragment_roundtrip_caps_length_and_never_leaves_client`).
+5. **Overlapping confidence intervals in comparisons:** Pinned in Task 6 (`comparison_withholds_gap_when_intervals_overlap`).
+
+---
+
+## Tasks
+
+### Task M: Disposable Phase 0 Mockup, Real Computed Data Slice & Usability Gate (Wave 0a · 2–4 days)
+
+**Files:**
+- Create: `prototype/index.html`, `prototype/mockup.css`, `prototype/mockup.js`, `prototype/compute_sample.py`, `prototype/data.js`, `prototype/SOURCES.md`
+- Create (after human sessions): `docs/reviews/2026-12-XX-mockup-findings.md`
+
+**Interfaces:**
+- Consumes: One publicly downloadable real demographic table (e.g., UN WPP 2024 life table CSV/ZIP or verified public demographic table)
+- Produces: Clickable zero-dependency local prototype (`python3 -m http.server -d prototype 8080`) + real computed `data.js` + SHA-256-logged `prototype/SOURCES.md` + documented usability decisions
+
+**Security flag:** `none`
+
+**Does NOT cover:** Never deployed to production; no Rust build, no framework, no backend, no invented numeric examples.
+
+- [ ] **Step 1: Fetch one real public demographic source & compute `prototype/data.js` via `prototype/compute_sample.py`**
+  Write stdlib-only `prototype/compute_sample.py` computing exact Lexis-diagonal cohort survivorship $S(c, a) = \prod_{k=0}^{a-1} (1 - q_{k, c+k})$ for at least 1–2 countries across real birth years (e.g., 1950 & 1990) from a downloaded official file; record URL, vintage, retrieval date, SHA-256, and formula in `prototype/SOURCES.md`. (If any illustrative uncomputed region is shown in stub UI, label strictly with letters `entre A y B`.)
+- [ ] **Step 2: Build `prototype/{index.html,mockup.css,mockup.js}` implementing all 7 Phase 0 test states**
+  1. Landing: birth-year slider, visible "Type your birthplace" search, stylized 10-country map (re-colors live; unsupported countries open stub request sheet).
+  2. Cohort view: integer range per 1,000, Canvas2D dot crowd with `100 ↔ 1,000` toggle + accessible text/table alternative, half-tone uncertain dots + legend, timeline scrubber + coverage stripe, provenance popover, `"Datos a <year>"` badge, persistent prototype banner.
+  3. Compare: same year/another place (non-overlapping CI guard), same place 30 years earlier, benchmark country.
+  4. Family View: up to 6 rows, relabelable warm dot (`Tú` → `Mamá`), `#f=v1` URL fragment share link + static WhatsApp preview card mock.
+  5. Notables rail: hidden `< 21` with calm 1-line explanation; at `21+` shows living + deceased peers with medallions, Wikipedia link, non-functional Report button, zero cause of death.
+  6. Modes: Paper Light default, dark toggle, Projector Mode, 390 px mobile layout, `prefers-reduced-motion`.
+  7. `?variants=1` A/B toggle: third-person vs. first-person plural copy, name candidates, and D11 optional IQR lifespan span visibility.
+- [ ] **Step 3: Visually inspect `prototype/` at `375px` and `1440px` + Projector Mode**
+  Serve via `python3 -m http.server -d prototype 8080`, inspect rendered screenshots across desktop, mobile, dark, and projector modes, fix any spacing/contrast/overflow issues, then stop the server.
+- [ ] **Step 4: Run usability sessions (8–10 people, half 60+) & 5-teacher preview** *(Human gate)*
+  Record findings, verbatim quotes, and go/no-go in `docs/reviews/2026-12-XX-mockup-findings.md`.
+
+**Definition of Done:** Prototype serves cleanly with zero console errors, `SOURCES.md` hashes verify, screenshots inspected, and usability decisions logged before Task 0.
+
+---
+
+### Task 0: Lean 3-Crate Workspace, Standard CI, Cloudflare Pages Previews & Template Hygiene (Wave 0b · 2 days)
+
+**Files:**
+- Create: `Cargo.toml`, `rust-toolchain.toml`, `deny.toml`, `clippy.toml`, `.env.example`, `.gitignore`, `justfile`, `AGENTS.md` (with optional local parallel-agent appendix)
+- Create: `.github/workflows/{ci.yml,deploy.yml}`, `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/{bug_report,feature_request,country_data_submission}.yml`, `.github/PULL_REQUEST_TEMPLATE.md`
+- Create: `scripts/check_size.sh` (~20-line Brotli wire-size gate)
+- Create: `crates/{survivors-core,survivors-data,survivors-web}/Cargo.toml` + minimal `src/` stubs, `crates/survivors-web/{Trunk.toml,index.html,_headers,_redirects}`
+
+**Interfaces:**
+- Consumes: Phase 0 exit decisions; scaffolding idioms from `ruta-astuta-rust-template` (repo-relative, no hardcoded local paths)
+- Produces: Compiling 3-crate workspace (`L0 -> L1 -> L2`), green GitHub Actions CI (`fmt`, `clippy -D warnings`, `nextest`, `cargo deny`, `trunk build --release`, `check_size.sh`), Cloudflare Pages PR preview URL
+
+**Security flag:** `security` *(enforces `#![forbid(unsafe_code)]`, CSP & `Referrer-Policy` headers, `.env` gitignore, `deny.toml`)*
+
+**Does NOT cover:** Does not install Kani, PMD, or custom `xtask` crates in v1 public CI.
+
+- [ ] **Step 1: Initialize git repo, pinned stable + `wasm32-unknown-unknown` toolchain, and 3-crate workspace**
+  Configure root `Cargo.toml` (`edition = "2024"`, `unsafe_code = "forbid"`, `unwrap_used = "deny"`, `expect_used = "deny"`, `todo = "deny"`, `unimplemented = "deny"`), commit `Cargo.lock`, add `deny.toml` (restricting `survivors-core` & `survivors-web` while allowing `clap` & `ureq` in native `survivors-data`).
+- [ ] **Step 2: Add CI, Cloudflare Pages deploy preview, Dependabot, issue/PR templates, `.env.example`, and `scripts/check_size.sh`**
+  Configure `_headers` (strict CSP, `Referrer-Policy: no-referrer-when-downgrade`, immutable cache on hashed assets) and `_redirects` (`/` locale redirect + pre-rendered SPA boot).
+- [ ] **Step 3: Verify full clean CI check locally**
+  Run: `cargo fmt --all -- --check && cargo clippy --workspace --all-targets -- -D warnings && cargo nextest run --workspace && cargo deny check`
+  Expected: PASS (exit 0).
+
+**Definition of Done:** Green CI on first PR, live Cloudflare Pages preview URL responding with CSP headers, zero warnings.
+
+---
+
+### Task 1: Walking Skeleton — Real 1-Country National Curve, Pure `survivors-core`, Canvas2D Crowd & Live Preview URL (Wave 0b · 4–5 days)
+
+**Files:**
+- Create: `crates/survivors-core/src/{types,lexis,vintage,crowd,notables,route,i18n}.rs`
+- Create: `crates/survivors-data/src/{main,ingest_real,hmd_check}.rs`
+- Create: `crates/survivors-web/src/{main,app,crowd_canvas,timeline_svg}.rs`
+- Test: `crates/survivors-core/tests/core_invariants.rs`, `crates/survivors-data/tests/real_country_spike.rs`
+
+**Interfaces:**
+- Consumes: `DatasetVintage` manifest + 1 real downloaded HMD/UN WPP national table
+- Produces:
+  - `pub struct DatasetVintage { pub wpp_vintage: String, pub estimates_end_year: u16, pub reference_year: u16, pub min_birth_year: u16 }`
+  - `pub enum Sex { All, Female, Male }` / `pub enum CellSource { DirectRegional, NationalScaledRegional, ModeledBackcast, UnProjection }` / `pub enum BirthDataQuality { Reliable, Unreliable }`
+  - `pub struct SurvivalCell { pub s_low: f32, pub s_mid: f32, pub s_high: f32, pub source: CellSource }`
+  - `pub struct SurvivalDisplay { pub per_n_low: u16, pub per_n_mid: u16, pub per_n_high: u16, pub scale_n: u16, pub headcount_range: Option<(u64, u64)> }`
+  - `pub fn compute_lexis_cohort(...) -> Result<Vec<SurvivalCell>, CoreError>`
+  - `pub fn format_survival_display(...) -> SurvivalDisplay`
+  - `pub fn build_crowd_frame(...) -> CrowdFrame`
+  - `pub struct ApprovedNotablePeer` (no cause-of-death field) + `pub fn filter_cohort_notables(...)`
+  - First real compiled JSON pack + live Cloudflare Pages walking-skeleton URL showing 1 real country's cohort curve, Canvas2D crowd + a11y table, and timeline coverage stripe
+
+**Security flag:** `security` *(fail-closed non-finite `f64` rejection, `ApprovedNotablePeer` structural omission of cause of death)*
+
+**Does NOT cover:** Does not yet include all 10 countries, Admin-1 regions, comparisons, or Family View.
+
+- [ ] **Step 1: Write failing tests (`core_invariants.rs` + `real_country_spike.rs`)**
+  Assert: monotonic Lexis survivorship, `estimates_end_year` projection tagging from `DatasetVintage` (zero hardcoded years), `display_hides_headcount_when_births_unreliable`, integer-only display, `notable_requires_approved_status`, and real HMD 1-country national curve within `<= 0.5 pp` of HMD `bltcoh_1x1`.
+- [ ] **Step 2: Run tests to verify failure**
+  Run: `cargo nextest run --workspace` → Expected: FAIL.
+- [ ] **Step 3: Implement `survivors-core`, real 1-country loader in `survivors-data`, and minimal Leptos walking skeleton in `survivors-web`**
+  Serve CDN-Brotli JSON (per D10); render headline (`"Datos a <reference_year>"`), Canvas2D crowd (using Phase 0 default dot scale) + accessible text/table fallback, and scrubbable timeline with coverage stripe.
+- [ ] **Step 4: Run tests, `trunk build --release`, and `scripts/check_size.sh`**
+  Expected: PASS; `survivors_web.wasm.br <= 300 KB`; deploy preview live for demographer & teacher feedback.
+
+**Definition of Done:** Live preview URL showing 1 real HMD-verified country (`<= 0.5 pp`), green CI, zero warnings, `sources.lock.json` committed for the spike file.
+
+---
+
+### Task 2: Real 10-Country National Pipeline, `sources.lock.json`, `validation.json` & Real-Seeded Digital Twin (Wave 1 — Parallel · 1.5–2 weeks)
+
+**Files:**
+- Create: `crates/survivors-data/src/{sources,loaders,validate,twin}.rs`
+- Create: `sources.lock.json`, `data/fixtures/twin/*` (sliced directly from real downloaded upstream files!), `data/curation/shock_annotations.csv`
+- Test: `crates/survivors-data/tests/{ten_country_twin_e2e.rs,wire_twin_faults.rs}`
+
+**Interfaces:**
+- Consumes: `survivors_core::{types, lexis, vintage}`
+- Produces: `pub trait SourceTransport`, `pub struct TwinTransport` (real-seeded offline digital twin for WPP, HMD/STMF, LAMBdA, HLTDB, IPUMS, IBGE/CONAPO/`rscr` WARCs, Natural Earth POV, Wikidata), `WireTwinServer` (loopback fault injector), real national JSON packs for all 10 countries, `validation.json`, `validation_report_v0.md`
+
+**Security flag:** `security` *(validates upstream CSV/JSON schemas, strict `--` arg separation for `rscr` fallback, SHA-256 verification against `sources.lock.json`)*
+
+**Does NOT cover:** Admin-1 regional publication (Task 5).
+
+- [ ] **Step 1: Write failing tests for 10-country national accuracy (`<= 0.5 pp` HMD, `<= 2.5 pp` non-HMD intercensal), `sources.lock.json` SHA-256 check, and `WireTwinServer` fault handling**
+- [ ] **Step 2: Run tests to verify failure** → `cargo nextest run -p survivors-data`
+- [ ] **Step 3: Ingest real national tables for all 10 countries (verify latest WPP vintage first!), capture trimmed real fixtures into `data/fixtures/twin/`, implement `TwinTransport` + `validate.rs`**
+  Compute pre-1950 Latin American Brass backcasts anchored on LAMBdA + HLTDB, cross-check acute mortality spikes against HMD STMF + cited rows in `shock_annotations.csv`, and emit machine-readable `validation.json` alongside `validation_report_v0.md`.
+- [ ] **Step 4: Run offline twin tests & real validation build** → Expected: PASS (`< 3s` offline; all 6 HMD countries `<= 0.5 pp`).
+
+**Definition of Done:** All 10 national curves live on preview URL, `sources.lock.json` pinned with SHA-256s, `validation.json` + `validation_report_v0.md` published, offline twin CI green.
+
+---
+
+### Task 3: Notables Candidate Queue, Lean Launch Human-Approval Ledger & Removal SLA (Wave 1 — Parallel · 1 week eng + ongoing human review)
+
+**Files:**
+- Create: `crates/survivors-data/src/notables/{mod,sparql,spatial,balance,curation}.rs`
+- Create: `data/curation/notables_approved.csv`
+- Test: `crates/survivors-data/tests/notables_curation_gate.rs`
+
+**Interfaces:**
+- Consumes: `survivors_core::notables::{ApprovedNotablePeer, NotableStatus}`, `survivors_data::twin::TwinTransport`
+- Produces: `survivors-data notables candidate-queue` & `compile-approved` subcommands; curated launch pool (~1–2 entries/country/birth year, living + deceased `21+`, gender/field balanced)
+
+**Security flag:** `security` *(reputational safety gate: fail-closed human approval, zero cause of death, removal SLA)*
+
+**Does NOT cover:** Does not auto-approve any candidate; does not hotlink Wikimedia thumbnails.
+
+- [ ] **Step 1: Write failing adversarial test `curation_blocks_unapproved_and_strips_cause_of_death`**
+  Include `Q2374` (Pablo Escobar, Rionegro 1949–1993), `< 21` death, living peer, male skew, and cause-of-death strings in twin Wikidata fixture; assert fail-closed exclusion unless explicitly approved in `notables_approved.csv`, zero cause-of-death bytes in output, and living+deceased balance.
+- [ ] **Step 2: Run test to verify failure** → `cargo nextest run -p survivors-data notables`
+- [ ] **Step 3: Implement Wikidata SPARQL loader, spatial `P625` tagging, gender/field balancing, and fail-closed ledger compiler**
+- [ ] **Step 4: Run test to verify pass & generate initial review queue for human reviewers**
+
+**Definition of Done:** Adversarial gate green in CI, candidate CSV ready for human sign-off (tracked in People & Effort table), 7-day removal process documented.
+
+---
+
+### Task 4: Open-Source Community Files, `PRIVACY.md`, Credits, ADRs, Continuity & Classroom Kit (Wave 1 — Parallel · 3–4 days)
+
+**Files:**
+- Create: `README.md`, `LICENSE-MIT`, `LICENSE-APACHE`, `CONTRIBUTING.md` (with DCO `Signed-off-by`, `good first issue`, and non-programmer CSV+YAML path), `CODE_OF_CONDUCT.md`, `SECURITY.md`, `PRIVACY.md`, `CREDITS.md`, `THIRD_PARTY_NOTICES.md`, `CHANGELOG.md`
+- Create: `governance/{GOVERNANCE.md,NONPROFIT_SETUP.md,DATA_ATTRIBUTION.md,BOUNDARIES_POLICY.md,UPDATE_PROCESS.md,OPEN_SOURCE_RELEASE_CHECKLIST.md,ACCESS_AND_CONTINUITY.md}`
+- Create: `docs/adr/{0001-rust-wasm-stack,0002-json-first-pack-format,0003-cloudflare-pages-hosting,0004-privacy-processors,0005-notables-curation-policy}.md`
+- Create: `data/releases/whats_new.json`, `classroom/{es,pt}/{01-transicion-demografica,02-desigualdad-regional,03-leer-incertidumbre}.md`, `classroom/print.css`
+- Test: `crates/survivors-data/tests/docs_hygiene.rs`
+
+**Interfaces:**
+- Consumes: `nothing`
+- Produces: Complete public governance, credits (HMD/STMF, WPP, LAMBdA, HLTDB, IPUMS, `{censobr}`, `a3gtd_v1`, `hxy7d_v1`/`cimentadaj/lexis_plot`, `JonMinton/Lexis_Surface_Difference_Maps`, `BugBunny/APCplot`, Galesic 2009, Piepenbrock 2013), 5-line atomic rollback runbook, 5 ADRs, `PRIVACY.md` enumerating all third-party endpoints, and 6 printable ES/PT classroom lesson plans.
+
+**Security flag:** `none`
+
+**Does NOT cover:** Does not contain internal shorthand, hardcoded machine paths, model/skill names, or invented demographic digits.
+
+- [ ] **Step 1: Write failing `docs_hygiene.rs` test**
+  Verify required root files exist, zero Open Collective Foundation active claims, US-only deductibility note, all academic/repo credits present, `PRIVACY.md` lists allowed endpoints, `whats_new.json` parses cleanly, and zero internal shorthand leaks into public docs.
+- [ ] **Step 2: Author all governance, privacy, credit, ADR, update-process, and classroom files**
+- [ ] **Step 3: Run `cargo nextest run -p survivors-data docs_hygiene`** → Expected: PASS.
+
+**Definition of Done:** All community health files, 5 ADRs, `PRIVACY.md`, `CREDITS.md`, `UPDATE_PROCESS.md` (with 5-line rollback), and 6 ES/PT lesson plans verified by CI.
+
+---
+
+### Task 5: Validated Admin-1 Regions, Brazil `{censobr}` Enhancement, `verify-pack`, Disputed Boundaries & Share Cards (Wave 2 · 2 weeks)
+
+**Files:**
+- Create: `crates/survivors-data/src/{admin1,censobr_br,csv_contrib,verify_pack,cards}.rs`
+- Create: `crates/survivors-core/src/{geo,boundary}.rs`
+- Test: `crates/survivors-data/tests/{admin1_validation.rs,cards_prerender.rs}`
+
+**Interfaces:**
+- Consumes: `survivors_core::{types, lexis, vintage}`, `survivors_data::{sources, validate}`
+- Produces: Validated Admin-1 packs (withholding any failing region per D4 `<= 3.0 pp` & `>= 3` decade bar), `BoundaryHarmonizationNote` (`a3gtd_v1`), `BoundaryWorldview` (Natural Earth v5+ Falklands/Malvinas policy), `verify-pack` CLI (`< 5s`), non-programmer CSV+YAML ingest, pre-rendered static HTML routes (`/{lang}/{iso2}/{region?}/{birth_year}/index.html`), and `resvg` `1200×630` OG + `1080×1920` WhatsApp Status PNGs (with CI/edge budget + per-country generic fallback).
+
+**Security flag:** `security` *(HTML/SVG escaping on pre-rendered cards, untrusted contributor CSV/YAML path & schema validation)*
+
+**Does NOT cover:** Does not publish unvalidated Admin-1 regions; does not switch from JSON to binary codec unless Task 7 measurement misses the `150 KB` budget.
+
+- [ ] **Step 1: Write failing tests (`verify_pack_rejects_impossible_birth_share_and_withholds_unvalidated_admin1`, `boundary_worldview_respects_locale_and_neutral_dashed`, `prerender_escapes_html_and_svg`, `non_programmer_csv_passes_verify_pack`)**
+- [ ] **Step 2: Run tests to verify failure** → `cargo nextest run --workspace`
+- [ ] **Step 3: Implement Admin-1 loaders (USMDB, CHMD, JMD, Eurostat, IBGE SIDRA + Brazil `{censobr}` completeness enhancement, CONAPO, DANE/INDEC), `verify-pack`, `BoundaryWorldview`, and `cards.rs` (`resvg` + bundled subsetted font)**
+- [ ] **Step 4: Run tests and measure share-card generation budget** → Expected: PASS; document PNG build/edge budget in `docs/adr/0003-cloudflare-pages-hosting.md`.
+
+**Definition of Done:** Validated Admin-1 packs (`>= 4` countries at Month 2 bar, remaining staged), `verify-pack` green, pre-rendered HTML + OG/WhatsApp PNGs verified with escaping tests.
+
+---
+
+### Task 6: Comparisons, `#f=v1` Family View, ES/PT/EN i18n, Map + Visible Search, Projector Mode, WCAG 2.2 AA & `/whats-new` (Wave 3 · 2 weeks)
+
+**Files:**
+- Create: `crates/survivors-core/src/{compare,family}.rs`
+- Create: `crates/survivors-web/src/{atlas,search,compare_view,family_view,notables_rail,request_view,whats_new,about_credits}.rs`, `crates/survivors-web/styles/tokens.css`
+- Test: `crates/survivors-core/tests/compare_and_family.rs`, `crates/survivors-web/tests/ui_logic.rs`
+
+**Interfaces:**
+- Consumes: `survivors_core::{types, crowd, geo, boundary, notables, i18n}`, compiled JSON packs, `data/releases/whats_new.json`
+- Produces: Full WCAG 2.2 AA web experience (Paper Light default, visible accent-folded birthplace search beside tap-to-select SVG map with insets/capital pills, `pointerdown` + idle-locale prefetch, `/request/{iso2}`, 3 comparison modes with non-overlapping CI guard, versioned length-capped `#f=v1&…` Family View with relabelable dot, living+deceased `21+` notables rail + 1-tap Report, Projector Mode, ES/PT/EN shared `{n}` number formatter + `hreflang` + `sitemap.xml`, `/whats-new`, and About/Credits drawer).
+
+**Security flag:** `security` *(ensures `#f=v1` fragment never enters query string/network calls; validates fragment length cap; enforces CSP & third-party endpoint allowlist from `PRIVACY.md`)*
+
+**Does NOT cover:** Does not add `OffscreenCanvas` worker or hover magnification; keeps D11 IQR dispersion behind optional `?variants=1` / advisor flag.
+
+- [ ] **Step 1: Write failing tests (`comparison_withholds_gap_when_intervals_overlap`, `family_fragment_roundtrip_caps_length_and_never_leaves_client`, `number_formatter_uses_locale_separators_es_pt_en`, `search_accent_folds_bogota_and_sao_paulo`)**
+- [ ] **Step 2: Run tests to verify failure** → `cargo nextest run --workspace`
+- [ ] **Step 3: Implement `survivors-core::{compare,family}` and all `survivors-web` views + self-hosted fonts + WCAG 2.2 AA canvas text/table alternative & `>= 44 px` touch targets**
+- [ ] **Step 4: Run tests, `trunk build --release`, and `scripts/check_size.sh`** → Expected: PASS.
+
+**Definition of Done:** Full feature set live on Cloudflare Pages preview, WCAG 2.2 AA contrast/keyboard/table-fallback verified, ES/PT/EN zero-decimal formatting verified.
+
+---
+
+### Task 7: Open Citable Dataset, Performance Budget Audit, Rollback Drill & Launch Readiness (Wave 4 · 1 week)
+
+**Files:**
+- Create: `crates/survivors-data/src/dataset_export.rs`, `CITATION.cff`
+- Update: `validation.json`, `docs/validation/validation_report.md`, `data/releases/whats_new.json`
+- Test: `crates/survivors-data/tests/release_gate.rs`
+
+**Interfaces:**
+- Consumes: Validated compiled packs, `survivors-web/dist/`, `sources.lock.json`
+- Produces: Versioned open CSV dataset + Zenodo `CITATION.cff` + methods note, verified performance & wire budgets (`LCP <= 2.0s`, `initial transfer <= 150 KB`, `CLS < 0.05`, `INP < 200ms`), tested 5-line rollback procedure, and browser smoke audit
+
+**Security flag:** `none`
+
+**Does NOT cover:** Does not mint public Zenodo DOI or switch production DNS until external demographer review and 5-teacher pilot sign off.
+
+- [ ] **Step 1: Write failing `release_gate.rs` test**
+  Verify CSV dataset schema (`country,region,birth_year,sex,age,s_low,s_mid,s_high,cell_source`), `CITATION.cff` validity, `sources.lock.json` SHA-256 integrity, zero unvalidated Admin-1 leakage, and Brotli wire size check (`scripts/check_size.sh`).
+- [ ] **Step 2: Implement `dataset_export.rs` & run release build**
+- [ ] **Step 3: Measure user-facing web budgets (`LCP`, initial compressed KB, `CLS`, `INP`) and run browser smoke check**
+  Check desktop (`1440×900`), mobile (`390×844`), Projector Mode, Paper Light/Dark, `prefers-reduced-motion`, shared path-route receiver view, and `#f=v1` Family View reload (confirming zero third-party network requests on core views). If initial compressed transfer `> 150 KB`, open an ADR to enable binary pack encoding; otherwise keep JSON.
+- [ ] **Step 4: Drill 5-line Cloudflare Pages rollback & complete `governance/OPEN_SOURCE_RELEASE_CHECKLIST.md`**
+  Verify all `TODO` accountability slots are filled, two admins hold access per `ACCESS_AND_CONTINUITY.md`, and teacher pilot + demographer review sign-offs are recorded.
+
+**Definition of Done:** All automated gates green, performance budgets met, smoke checks clean, open dataset staged for Zenodo DOI, ready for staged public launch.

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta Survivors</title>
+<meta name="claude:search" content="Propuesta en español, escrita para lectores escépticos, de un sitio web sin fines de lucro que mostrará cuántas personas de cada generación siguen vivas, por país y región. Documento largo con objetivos medibles, criterios para detenerse, objeciones con respuestas, plan a seis meses y preguntas para quien revisa. Abre con dos matrices de 1.000 puntos que comparan la mortalidad infantil de América Latina en 1950-1955 y 2005-2010. Parecido a una propuesta de proyecto o un informe de política pública.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1115);--ink:light-dark(#17181c,#e7e8ee);--mute:light-dark(#5a5d67,#a3a7b2);--rule:light-dark(#dcdde3,#2a2d35);--band:#1b2147;--bink:#f3f4fa;--acc:#ff6a4d;--acc2:light-dark(#c03a1d,#ff8b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,nav,th,.meta,.fig h3,.n,.src{font-family:"Libre Franklin",system-ui,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--band);color:var(--bink)}
+.hero{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.meta{font-size:14px;font-weight:600;opacity:.75;margin:0 0 14px}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;font-weight:800;margin:0 0 20px}
+.q{font-size:clamp(21px,2.3vw,27px);line-height:1.3;font-style:italic;margin:0 0 18px}
+header p{margin:0 0 12px;max-width:62ch}
+.ask{margin-top:18px;padding-top:14px;border-top:1px solid rgba(243,244,250,.25)}
+.ask strong{color:var(--acc)}
+.fig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.5vw,28px)}
+.fig h3{font-size:15px;font-weight:600;margin:0 0 10px}
+.dots{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--bink)}
+.dots i.x{background:transparent;box-shadow:inset 0 0 0 1px rgba(243,244,250,.45)}
+.n{font-size:clamp(30px,3.4vw,42px);font-weight:800;line-height:1;color:var(--acc);margin:14px 0 4px}
+.fig p{font-size:15px;line-height:1.4;margin:0}
+.src{grid-column:1/-1;font-size:13px;opacity:.75}
+nav{display:flex;gap:6px 22px;flex-wrap:wrap;font-size:15px;font-weight:600;padding-block:14px;border-bottom:1px solid var(--rule)}
+nav a{color:var(--ink);text-decoration:none;padding-block:6px}
+nav a:hover,nav a:focus-visible{color:var(--acc2);text-decoration:underline}
+main{max-width:1240px;margin:0 auto}
+article{max-width:46rem}
+h2{font-size:clamp(24px,2.6vw,30px);line-height:1.15;font-weight:800;margin:2.2em 0 .6em;padding-top:.8em;border-top:2px solid var(--ink)}
+h2:first-child{margin-top:0}
+p,li{margin:0 0 .8em}
+ul,ol{padding-left:1.3em}
+strong{font-weight:600}
+a{color:var(--acc2)}
+em{font-style:italic}
+code{font-family:Menlo,monospace;font-size:.9em}
+.scroll{overflow-x:auto;margin:1.2em 0 1.6em}
+table{border-collapse:collapse;width:100%;font-size:16px;line-height:1.45}
+th,td{text-align:left;vertical-align:top;padding:12px 12px 12px 0;border-bottom:1px solid var(--rule)}
+th{font-size:14px;border-bottom:2px solid var(--ink)}
+td:first-child{width:42%}
+footer{border-top:1px solid var(--rule);color:var(--mute);font-size:15px}
+footer div{max-width:46rem;margin:0 auto 0 0}
+footer .w{max-width:1240px;margin:0 auto}
+@media(max-width:600px){table{font-size:15px}td:first-child{width:auto}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:0;text-align:start}.stack td::before{content:none}.stack td:empty{display:none}}
+@media print{header{background:none;color:#000}.dots i{background:#000}.dots i.x{box-shadow:inset 0 0 0 1px #000}nav{display:none}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="hero">
+<div>
+<p class="meta">16 de diciembre de 2026 · Versión 2 (sustituye a la del 15 de diciembre)</p>
+<h1>Survivors: propuesta para una revisión crítica</h1>
+<p class="q">«De todas las personas que nacieron en mi región el mismo año que yo, ¿cuántas seguimos aquí?»</p>
+<p><em>Survivors</em> (nombre provisional) será un sitio web gratuito, sin publicidad y de código abierto que responde esa pregunta con datos oficiales. La respuesta se ve como una multitud de 1.000 puntos que representa a toda esa generación: encendidos quienes siguen, apagados quienes faltan y a medio tono los casos en que los datos no permiten saberlo con certeza. Alrededor de esa imagen, el sitio cuenta cuándo se fue perdiendo a quienes faltan, cómo se compara con otra región, otra época o la propia familia, y cuánta certeza respalda cada cifra.</p>
+<p>Este documento explica qué queremos construir, qué queremos lograr, cómo sabremos si lo logramos y qué nos haría detenernos. Está escrito para quien lo lea con escepticismo: si algo no convence, eso es justo lo que necesitamos saber antes de escribir una sola línea de código.</p>
+<p class="ask"><strong>Lo que pedimos:</strong> crítica franca, contactos con especialistas en demografía y con docentes, y personas de 60 años o más dispuestas a probarlo.</p>
+</div>
+<figure class="fig" aria-label="Dos matrices de 1.000 puntos: mortalidad infantil en América Latina y el Caribe, 1950-1955 frente a 2005-2010">
+<div>
+<h3>Nacidos en 1950–1955</h3>
+<div class="dots" id="d1" role="img" aria-label="1.000 puntos, unos 127 apagados"></div>
+<p class="n">≈127</p>
+<p>de cada 1.000 bebés murieron antes de cumplir un año.</p>
+</div>
+<div>
+<h3>Nacidos en 2005–2010</h3>
+<div class="dots" id="d2" role="img" aria-label="1.000 puntos, unos 22 apagados"></div>
+<p class="n">≈22</p>
+<p>de cada 1.000 bebés murieron antes de cumplir un año.</p>
+</div>
+<p class="src">América Latina y el Caribe. Fuente: Naciones Unidas, <em>World Population Prospects</em> (revisión 2010). Así mostrará el sitio a cada generación: como 1.000 puntos, con los que faltan apagados.</p>
+</figure>
+</div>
+</header>
+<nav class="scroll band" aria-label="Secciones"><a href="#resumen">Resumen</a><a href="#por-que">Por qué</a><a href="#experiencia">Experiencia</a><a href="#objetivos">Objetivos</a><a href="#objeciones">Objeciones</a><a href="#como-funciona">Cómo funciona</a><a href="#plan">Plan</a><a href="#lo-que-pedimos">Qué pedimos</a><a href="#preguntas">Preguntas</a></nav>
+<main class="band"><article>
+<h2 id="resumen">En un minuto</h2>
+<ul><li><strong>Alcance inicial:</strong> 10 países y unas 285 regiones —seis países con registros históricos de referencia internacional (Estados Unidos, Canadá, Japón, Suecia, Francia y España) y cuatro latinoamericanos que reúnen cerca de dos tercios de la población de la región (México, Colombia, Brasil y Argentina)—, generaciones nacidas desde 1926, en español, portugués e inglés.</li><li><strong>Para quién:</strong> personas mayores que quieren ver lo que su generación atravesó; familias que conversan entre generaciones; migrantes que comparan su lugar de origen con el de destino; docentes y periodistas que necesitan explicar con datos confiables.</li><li><strong>Lo que no es:</strong> no predice cuándo morirá nadie, no pide datos personales y no muestra la causa de muerte de ninguna persona.</li></ul>
+<h2 id="por-que">1. Por qué vale la pena</h2>
+<p><strong>La cifra más citada se entiende mal.</strong> La «esperanza de vida de 1950» suele leerse como lo que vivió quien nació ese año, pero no lo es: supone que ese bebé pasaría toda su vida con la medicina de 1950. En realidad enfrentó la mortalidad infantil de 1950, la medicina de 1970 a los 20 años y la pandemia de 2020 a los 70. Seguir a cada generación año por año —lo que en demografía se llama <em>cohorte</em>— corrige ese error. Pocas herramientas públicas hacen este cálculo, y menos aún por región y en español o portugués.</p>
+<p><strong>El progreso no se ve.</strong> Entre 1950 y 1955, en América Latina, cerca de 1 de cada 8 bebés moría antes de cumplir un año; entre 2005 y 2010, menos de 1 de cada 40 (Naciones Unidas). Vacunas, agua potable, antibióticos y atención del parto salvaron a millones de personas, pero una tabla no lo transmite. Una multitud de 1.000 puntos en la que uno mismo está incluido, sí: la investigación en comunicación de riesgos muestra que este tipo de gráfico mejora la comprensión, también entre personas poco habituadas a los números y entre adultos mayores.</p>
+<p><strong>La desigualdad se esconde en los promedios.</strong> Nacer el mismo año en dos regiones de un mismo país puede significar probabilidades de sobrevivir muy distintas. Esa brecha está en las estadísticas oficiales, pero casi nunca se muestra a escala humana.</p>
+<p><strong>Por qué ahora.</strong> Hay datos abiertos de calidad (Naciones Unidas 2024, bases históricas como la Human Mortality Database y, para América Latina, LAMBdA); los navegadores pueden hacer el cálculo sin servidores costosos, y la programación asistida por IA abarata la construcción.</p>
+<h2 id="experiencia">2. La experiencia, paso a paso</h2>
+<ol><li><strong>Año y lugar.</strong> Se escribe el año de nacimiento y el lugar, o se elige en el mapa; al mover el año, el mapa se colorea según cuántos de esa generación siguen vivos en cada país. El país se sugiere según el idioma del navegador. Sin registro, correo ni contraseña.</li><li><strong>La respuesta, en personas.</strong> Por ejemplo: «De cada 1.000 bebés nacidos en Antioquia en 1985, entre A y B siguen aquí». Un punto de color cálido representa a quien consulta. <em>(Este documento no incluye cifras de ejemplo: las primeras se publicarán junto con su verificación.)</em></li><li><strong>Cuándo y por qué.</strong> Una línea de tiempo, del nacimiento a hoy, muestra en qué edades se fue perdiendo a parte de la generación —mortalidad infantil, violencia, epidemias, vejez— con hitos históricos documentados y con fuente.</li><li><strong>Comparar.</strong> Mismo año, otra región («Chocó frente a Bogotá»); mismo lugar, otra época («nacer aquí en 1950 frente a 1990»); un país de referencia (Japón, Suecia); o la propia familia: abuela, madre e hija en un solo gráfico.</li><li><strong>Memoria compartida (desde los 21 años).</strong> Personas conocidas nacidas cerca del mismo año y lugar —quienes siguen aquí y quienes ya partieron—, con enlace a su biografía. La selección combina filtros automáticos y revisión humana.</li></ol>
+<p>Quien nació en un país aún no incluido puede tocarlo en el mapa para votar por su incorporación, pedir aviso, apadrinarlo o aportar datos.</p>
+<p><strong>Cómo llegará a la gente sin pagar publicidad.</strong> Casi nadie consulta solo su propio año: busca el de su madre, su hermana o su mejor amiga, y lo comparte. Por eso cada vista tiene su propio enlace y la vista previa en WhatsApp ya muestra la respuesta. Los otros dos canales son las aulas —quien enseña y adopta una herramienta suele reutilizarla cada curso— y los medios y boletines de divulgación, que recomiendan proyectos visuales rigurosos. El mapa completo, además, convierte la decepción («mi país no está») en participación.</p>
+<h2 id="objetivos">3. Qué queremos lograr y cómo lo mediremos</h2>
+<p><strong>Así se vería el éxito</strong> (escenas ilustrativas, no resultados):</p>
+<ul><li>Una profesora de sociales en Medellín proyecta «Antioquia: nacer en 1950 frente a nacer en 1990», y la clase dedica la hora a discutir por qué cambió tanto.</li><li>Una periodista de Recife compara a los nacidos en 1980 en Pernambuco y en Santa Catarina para una nota sobre desigualdad, enlaza la vista exacta y cita el conjunto de datos.</li><li>Una mujer de 78 años en Guadalajara pone en un mismo gráfico su generación, la de su hija y la de su nieta; la conversación en la mesa pasa de las cifras a los recuerdos: el sarampión, el agua, el primer hospital del pueblo.</li><li>Un demógrafo en Córdoba (Argentina) detecta un error en una provincia; la corrección se publica con su nombre y la fecha.</li></ul>
+<p>Para comprobar si nos acercamos a eso, nos fijamos metas medibles. Son modestas a propósito: preferimos cumplirlas a prometer de más.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Objetivo</th><th>Cómo lo sabremos a los 6 meses</th></tr></thead><tbody><tr><td><strong>1. Comprensión y conversación.</strong> Que cualquier persona entienda en un minuto cuánto cambió la supervivencia en su lugar y en su generación, y lo converse con los suyos.</td><td>Entre 5.000 y 25.000 visitantes. De quienes respondan dos preguntas voluntarias y anónimas, al menos 6 de cada 10 dicen haber aprendido algo nuevo y la mitad, haberlo comentado con alguien. En las pruebas, la mayoría de las personas de 60 años o más completa la consulta sin ayuda.</td></tr><tr><td><strong>2. Uso educativo y periodístico.</strong> Una herramienta confiable para explicar el cambio demográfico y la desigualdad entre regiones.</td><td>Piloto con 5 docentes en al menos 2 países; 3 guías de clase publicadas en español y portugués; al menos 2 medios o instituciones educativas que lo usen o lo enlacen.</td></tr><tr><td><strong>3. Rigor verificable.</strong> Que cada cifra pueda comprobarse.</td><td>Informe público de validación: las cifras nacionales de los 6 países con registros históricos difieren como máximo 0,5 puntos porcentuales de las tablas de referencia; las regionales se contrastan con censos. Revisión externa de al menos dos especialistas en demografía.</td></tr><tr><td><strong>4. Un bien público duradero.</strong> Que el trabajo sirva aunque el sitio desaparezca.</td><td>Datos abiertos (supervivencia por país, región, año de nacimiento, sexo y edad, con rangos y fuentes) con identificador permanente (DOI) para citarlos; código abierto y documentado para que otras personas puedan continuarlo.</td></tr><tr><td><strong>5. Crecer con la comunidad, a costo mínimo.</strong></td><td>2 o 3 países nuevos elegidos por votación pública; de 3 a 8 colaboradores externos; infraestructura de 0 a 30 dólares al mes; primeros donantes recurrentes.</td></tr></tbody></table></div>
+<p><strong>Qué nos haría detenernos o cambiar de rumbo</strong> (lo dejamos escrito de antemano):</p>
+<ul><li>Si una región no supera la validación, no se publica: el sitio muestra solo la cifra nacional hasta corregirla.</li><li>Si en las pruebas la mayoría de las personas mayores vive la experiencia como angustiante más que esclarecedora, se rediseña antes del lanzamiento.</li><li>Si a los 6 meses no hay uso educativo ni colaboradores, el proyecto queda como recurso estático de costo casi nulo (sitio, datos y código abiertos) y no se invierte más en él.</li></ul>
+<h2 id="objeciones">4. Objeciones razonables y nuestras respuestas</h2>
+<p><strong>«¿No es morboso?»</strong> La pregunta es cuántos seguimos aquí, no cuándo vamos a morir: el sitio no hace predicciones personales. El diseño pone en primer plano a quienes siguen y el progreso que lo hizo posible. El tono se probará con personas mayores antes del lanzamiento; si no funciona, se cambia.</p>
+<p><strong>«¿Son exactas las cifras?»</strong> Depende del lugar y de la época, y por eso el sitio lo muestra en vez de esconderlo. Cada cifra va con un rango y sin decimales engañosos. La línea de tiempo indica qué años provienen de registros directos de la región, cuáles se estiman a partir de datos nacionales y cuáles se modelan. Los años más recientes, mientras no haya datos observados, usan proyecciones oficiales de la ONU, señaladas como tales.</p>
+<p><strong>«¿No existe ya algo así?»</strong> Hay calculadoras de esperanza de vida, simulaciones como las de FlowingData (solo para Estados Unidos) y bases técnicas excelentes como la Human Mortality Database u Our World in Data. No conocemos ninguna que combine el cálculo por generación, las regiones de cada país, América Latina en su idioma, la incertidumbre visible y la comparación familiar. Si existe, preferimos colaborar a duplicar.</p>
+<p><strong>«¿Qué pasa con mis datos?»</strong> No hay cuentas, cookies ni anuncios. Las consultas no se asocian a ninguna persona; solo se cuentan visitas en total. La comparación familiar no se guarda en ningún servidor: viaja dentro del enlace, y solo si quien la creó decide compartirla.</p>
+<p><strong>«¿Por qué usar inteligencia artificial?»</strong> Porque abarata la programación y el ordenamiento de datos oficiales hoy dispersos. Pero la IA no garantiza nada por sí sola: cada cálculo tiene pruebas automáticas que lo contrastan con cifras oficiales publicadas, y las decisiones de método, los textos sensibles y la lista de personas conocidas pasan por revisión humana. Las personas responsables del proyecto figurarán con nombre en el sitio.</p>
+<p><strong>«¿Por qué sin fines de lucro, y cómo se sostiene?»</strong> Un sitio sobre la vida y la muerte financiado con anuncios o rastreadores perdería la confianza de las personas mayores, de los docentes y de los voluntarios. Por eso será sin fines de lucro y de código abierto, alojado por un patrocinador fiscal: una organización sin fines de lucro ya constituida que recibe las donaciones y publica sus cuentas, lo que evita crear una fundación propia hasta que el proyecto lo justifique. Como es un sitio estático, cuesta entre 0 y 30 dólares al mes; se financia con donaciones pequeñas, la opción de «apadrinar un país» y becas de datos abiertos y educación. (La deducción de impuestos depende del país del patrocinador: con uno estadounidense, solo aplica en Estados Unidos.) Si el proyecto se detuviera, el sitio y los datos podrían seguir en línea durante años a costo casi nulo.</p>
+<h2 id="como-funciona">5. Cómo funciona por dentro</h2>
+<ul><li><strong>Método.</strong> El cálculo sigue a cada generación año por año (la «diagonal de Lexis»). Para quienes nacieron antes de 1950 en países sin registros completos, se usan modelos demográficos clásicos (relacionales de Brass) anclados en tablas históricas latinoamericanas (LAMBdA) y en censos, con rangos más amplios.</li><li><strong>Fuentes.</strong> Para Estados Unidos, Canadá, Japón, Suecia, Francia y España: la Human Mortality Database, sus bases regionales y las oficinas de estadística (INE, INSEE, SCB, Eurostat). Para México, Colombia, Brasil y Argentina: las series de la ONU (2024) combinadas con las de CONAPO/INEGI, DANE, IBGE e INDEC.</li><li><strong>Supervivencia, no residencia.</strong> La cifra indica cuántos de los nacidos en ese lugar siguen vivos en cualquier parte del mundo, no cuántos viven todavía allí.</li><li><strong>Verificación independiente.</strong> Además de las pruebas automáticas (por ejemplo, que la supervivencia nunca aumente con la edad), las cifras regionales se contrastan con censos que registran el lugar de nacimiento: contar en censos sucesivos a las personas nacidas en una región el mismo año permite comprobar si el cálculo es razonable.</li><li><strong>Ligero y rápido.</strong> La página inicial pesa menos que una foto; los datos de cada país (de 50 a 120 KB) se descargan solo al elegirlo. Funciona en teléfonos modestos y con conexión lenta.</li><li><strong>Accesible.</strong> Letra grande, alto contraste y tema claro por defecto; búsqueda escrita además del mapa; respeto por la opción de «reducir movimiento» del teléfono.</li><li><strong>Abierto a colaborar.</strong> Cada país nuevo vive en una carpeta independiente con un verificador automático. Un especialista puede aportar tablas en una hoja de cálculo, sin programar.</li></ul>
+<h2 id="plan">6. Plan a seis meses</h2>
+<ul><li><strong>Meses 1 y 2 — Prototipo verificable.</strong> Cifras nacionales de los 10 países y regionales para los que tienen mejores datos (al menos 4). Primer informe de validación. Pruebas con 8 a 10 personas (la mitad de 60 años o más) y con 5 docentes.</li><li><strong>Meses 3 y 4 — Lanzamiento.</strong> Español, portugués e inglés; comparaciones entre regiones, épocas y familia; tarjetas para compartir; guías de clase; datos abiertos con DOI; patrocinio fiscal activo.</li><li><strong>Meses 5 y 6 — Consolidación.</strong> Las demás regiones, a medida que superen la validación; 2 o 3 países nuevos por votación; revisión externa publicada; informe público de lo que funcionó y lo que no.</li><li><strong>Después.</strong> Si las metas se cumplen: cubrir el resto de América Latina con colaboradores de cada país, buscar acuerdos con los institutos de estadística para actualizar los datos cada año y hacer del conjunto de datos una referencia citada en aulas y redacciones. Si no se cumplen, se aplica lo dicho en la sección 3.</li></ul>
+<h2 id="lo-que-pedimos">7. Lo que pedimos a quien lee</h2>
+<ol><li><strong>Crítica franca.</strong> ¿Qué haría falta ver para confiar en una cifra del sitio? ¿Y qué le haría desconfiar?</li><li><strong>Contactos.</strong> Especialistas en demografía (por ejemplo, del CELADE-CEPAL o de universidades de la región), docentes de ciencias sociales y periodistas de datos.</li><li><strong>Pruebas.</strong> Personas de 60 años o más dispuestas a una sesión de 30 minutos.</li><li><strong>Más adelante, apoyo.</strong> Una donación pequeña o el apadrinamiento de un país, cuando exista el prototipo verificado.</li></ol>
+<h2 id="preguntas">8. Preguntas abiertas</h2>
+<ol><li>Al imaginar los 1.000 puntos de su propia generación, ¿predomina la curiosidad, la gratitud o la incomodidad? ¿Qué palabras harían sentir acogida y no alarma?</li><li>¿A quién se lo enviaría, y qué tendría que mostrar la vista previa del mensaje para que valga la pena abrirlo?</li><li>¿Qué hitos de su país o región esperaría ver en la línea de tiempo?</li><li>Sobre las personas conocidas de cada generación: ¿qué datos, además del nombre, el oficio y la edad, ayudan a recordarlas con respeto?</li><li>¿El nombre «Sobrevivientes» le parece adecuado, o evoca otras cosas (conflictos, enfermedades, programas de televisión)? ¿Sonaría mejor algo como «Seguimos aquí»?</li></ol>
+</article></main>
+<footer class="band"><div class="w"><div>
+<p><em>Fuentes citadas:</em> Naciones Unidas, <em>World Population Prospects</em> (mortalidad infantil en América Latina, 1950–1955 y 2005–2010). M. Galesic, R. García-Retamero y G. Gigerenzer (2009), «Using icon arrays to communicate medical risks: Overcoming low numeracy», <em>Health Psychology</em> 28(2): 210–216. LAMBdA, Latin American Mortality Database (Universidad de Wisconsin-Madison). Human Mortality Database (mortality.org).</p>
+<p><em>Gracias por leer con ojo crítico. Cada observación se incorporará al plan antes de construir la primera versión.</em></p>
+</div></div></footer>
+<script>
+{
+const fill=(id,n)=>{document.getElementById(id).innerHTML=Array.from({length:1000},(_,i)=>i>=1000-n?'<i class="x"></i>':'<i></i>').join('')}
+fill('d1',127);fill('d2',22)
+}
+</script>
+</body>
+</html>

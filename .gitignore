@@ -1,0 +1,27 @@
+# Secrets & local environment
+.env
+.env.*
+!.env.example
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Rust / WASM / Python build & cache outputs
+/target/
+**/target/
+/dist/
+crates/survivors-web/dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Large raw upstream downloads (reproducible from sources.lock.json)
+/raw/
+/data/raw/
+*.csv.gz
+*.warc
+*.warc.gz

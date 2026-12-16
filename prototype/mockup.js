@@ -1,0 +1,1373 @@
+/* Survivors Phase 0 Disposable Prototype — Zero-dependency vanilla JS */
+(function () {
+  "use strict";
+
+  const DATA = window.SURVIVORS_WPP_DATA;
+  if (!DATA || !DATA.countries) {
+    document.body.insertAdjacentHTML(
+      "afterbegin",
+      "<p style='padding:1rem;background:#fee;color:#900'>Falta prototype/data.js. Ejecuta: python3 prototype/compute_sample.py</p>"
+    );
+    return;
+  }
+
+  const REF_YEAR = DATA.vintage.reference_year;
+  const EST_END = DATA.vintage.estimates_end_year;
+  const MIN_COMPUTED = DATA.vintage.min_computed_year;
+
+  const I18N = {
+    es: {
+      locale: "es-CO",
+      banner: "Prototipo de prueba — cifras nacionales calculadas de UN WPP 2024 (1950–2026), pendientes de validación externa.",
+      sourcesLink: "Ver fuentes y fórmula",
+      edition: "Datos a " + REF_YEAR,
+      heroQ: "De todas las personas que nacieron en tu lugar el mismo año que tú, ¿cuántas siguen aquí hoy?",
+      heroSub: "Elige un año de nacimiento y un lugar —escribiendo o tocando el mapa— para ver tu generación en escala humana.",
+      birthYear: "Año de nacimiento",
+      ageChip: (a) => `${a} años en ${REF_YEAR}`,
+      placeSearch: "Escribe tu lugar de nacimiento",
+      placePh: "Ej. Colombia, Brasil, Japón…",
+      mapCaption: "Toca un país en el mapa (el color refleja supervivencia para el año elegido)",
+      low: "Menor",
+      high: "Mayor",
+      themeLight: "Papel",
+      themeDark: "Oscuro",
+      themeProj: "Proyector",
+      scale1000: "1.000 puntos",
+      scale100: "100 puntos",
+      subjectDot: "Punto cálido:",
+      provenanceBtn: "Fuente y certeza",
+      legAlive: "Siguen aquí",
+      legUncertain: "Rango incierto",
+      legDeparted: "Ya partieron",
+      a11yTable: "Ver el resumen en tabla accesible (alternativa al gráfico)",
+      thCat: "Grupo",
+      thVal: (n) => `De cada ${fmt(n, "es")} nacidos`,
+      timelineTitle: "Recorrido de tu generación",
+      play: "Reproducir",
+      pause: "Pausar",
+      coverageTitle: "Cobertura de datos por año",
+      stripeEst: `Estimación oficial ONU WPP 2024 (1950–${EST_END})`,
+      stripeProj: `Proyección ONU (${EST_END + 1}–${REF_YEAR})`,
+      stripeModel: "Modelado histórico / pendiente",
+      tabCompare: "Comparar",
+      tabFamily: "Vista familiar",
+      tabNotables: "Memoria compartida (21+)",
+      cmpPlace: "Mismo año, otro país",
+      cmpTime: "30 años antes",
+      cmpBench: "Referencia (Japón)",
+      cmpWith: "Comparar con:",
+      disclosure: `Cifras nacionales de UN WPP 2024 (edición a ${REF_YEAR}). Los años ${EST_END + 1}–${REF_YEAR} son proyecciones oficiales de la ONU. «Siguen aquí» estima supervivencia biológica de la cohorte en cualquier lugar aplicando las tasas del país de origen.`,
+      headlineThird: (n, place, yr, lo, hi) =>
+        `De cada ${fmt(n, "es")} personas nacidas en ${place} en ${yr}, entre ${fmt(lo, "es")} y ${fmt(hi, "es")} siguen aquí en ${REF_YEAR}.`,
+      headlineFirst: (n, place, yr, lo, hi) =>
+        `De cada ${fmt(n, "es")} que nacimos en ${place} en ${yr}, entre ${fmt(lo, "es")} y ${fmt(hi, "es")} seguimos aquí en ${REF_YEAR}.`,
+      headlinePlaceholder: (n, place, yr) =>
+        `De cada ${fmt(n, "es")} personas nacidas en ${place} en ${yr}, entre A y B siguen aquí en ${REF_YEAR} (cálculo regional/pre-1950 pendiente de validación).`,
+      sublineAge5: (s5, n) => `En esa misma generación, aproximadamente ${fmt(s5, "es")} de cada ${fmt(n, "es")} llegaron a cumplir 5 años.`,
+      under21: "La sección de memoria compartida se muestra a partir de los 21 años para evitar listar fallecimientos infantiles o juveniles.",
+      notablesPolicy: "Selección ilustrativa de prueba (revisada por personas, equilibrada en género y oficios). Muestra tanto a quienes siguen aquí como a quienes ya partieron a partir de los 21 años, sin mostrar nunca causas de muerte.",
+      livingHead: "Siguen aquí contigo",
+      deceasedHead: "Ya partieron (21+ años)",
+      reportBtn: "Reportar",
+      reportedMsg: "En el sitio final, este botón abrirá el formulario de revisión (respuesta en 7 días).",
+      overlapMsg: "Las bandas de incertidumbre de ambas generaciones se superponen: no afirmamos una diferencia concluyente.",
+      gapMsg: (diffLo, diffHi, n, leader) =>
+        `En ${leader} siguen aquí entre ${fmt(diffLo, "es")} y ${fmt(diffHi, "es")} personas más por cada ${fmt(n, "es")} nacidas.`,
+      timeProgressMsg: (diffLo, diffHi, n, yrEarlier, yrNow) =>
+        `Quienes nacieron en ${yrNow} superaron los primeros años mejor: al llegar a la misma edad de infancia, entre ${fmt(diffLo, "es")} y ${fmt(diffHi, "es")} más de cada ${fmt(n, "es")} siguieron aquí frente a ${yrEarlier}.`,
+      footerGrief: "Esta herramienta no predice el futuro de ninguna persona ni muestra causas de muerte. Si estás explorando el año de alguien querido que ya partió, puedes cambiar la etiqueta del punto cálido arriba.",
+      unsupportedDesc: (name) => `${name} todavía no forma parte de los 10 países iniciales. Puedes votar por su incorporación, apadrinar la compilación de sus censos o aportar una tabla CSV verificable.`,
+    },
+    pt: {
+      locale: "pt-BR",
+      banner: "Protótipo de teste — dados nacionais calculados do UN WPP 2024 (1950–2026), pendentes de validação externa.",
+      sourcesLink: "Ver fontes e fórmula",
+      edition: "Dados de " + REF_YEAR,
+      heroQ: "De todas as pessoas que nasceram no seu lugar no mesmo ano que você, quantas continuam aqui hoje?",
+      heroSub: "Escolha um ano de nascimento e um lugar — escrevendo ou tocando no mapa — para ver sua geração em escala humana.",
+      birthYear: "Ano de nascimento",
+      ageChip: (a) => `${a} anos em ${REF_YEAR}`,
+      placeSearch: "Digite seu lugar de nascimento",
+      placePh: "Ex.: Brasil, Colômbia, Japão…",
+      mapCaption: "Toque em um país no mapa (a cor reflete a sobrevivência para o ano escolhido)",
+      low: "Menor",
+      high: "Maior",
+      themeLight: "Papel",
+      themeDark: "Escuro",
+      themeProj: "Projetor",
+      scale1000: "1.000 pontos",
+      scale100: "100 pontos",
+      subjectDot: "Ponto quente:",
+      provenanceBtn: "Fonte e certeza",
+      legAlive: "Continuam aqui",
+      legUncertain: "Faixa incerta",
+      legDeparted: "Já partiram",
+      a11yTable: "Ver resumo em tabela acessível (alternativa ao gráfico)",
+      thCat: "Grupo",
+      thVal: (n) => `Em cada ${fmt(n, "pt")} nascidos`,
+      timelineTitle: "Trajetória da sua geração",
+      play: "Reproduzir",
+      pause: "Pausar",
+      coverageTitle: "Cobertura de dados por ano",
+      stripeEst: `Estimativa oficial ONU WPP 2024 (1950–${EST_END})`,
+      stripeProj: `Projeção ONU (${EST_END + 1}–${REF_YEAR})`,
+      stripeModel: "Modelado histórico / pendente",
+      tabCompare: "Comparar",
+      tabFamily: "Visão familiar",
+      tabNotables: "Memória compartilhada (21+)",
+      cmpPlace: "Mesmo ano, outro país",
+      cmpTime: "30 anos antes",
+      cmpBench: "Referência (Japão)",
+      cmpWith: "Comparar com:",
+      disclosure: `Dados nacionais do UN WPP 2024 (edição de ${REF_YEAR}). Os anos ${EST_END + 1}–${REF_YEAR} são projeções oficiais da ONU. «Continuam aqui» estima sobrevivência biológica da coorte em qualquer lugar usando taxas do país de origem.`,
+      headlineThird: (n, place, yr, lo, hi) =>
+        `De cada ${fmt(n, "pt")} pessoas nascidas em ${place} em ${yr}, entre ${fmt(lo, "pt")} e ${fmt(hi, "pt")} continuam aqui em ${REF_YEAR}.`,
+      headlineFirst: (n, place, yr, lo, hi) =>
+        `De cada ${fmt(n, "pt")} que nascemos em ${place} em ${yr}, entre ${fmt(lo, "pt")} e ${fmt(hi, "pt")} continuamos aqui em ${REF_YEAR}.`,
+      headlinePlaceholder: (n, place, yr) =>
+        `De cada ${fmt(n, "pt")} pessoas nascidas em ${place} em ${yr}, entre A e B continuam aqui em ${REF_YEAR} (cálculo regional/pré-1950 pendente de validação).`,
+      sublineAge5: (s5, n) => `Nessa mesma geração, aproximadamente ${fmt(s5, "pt")} de cada ${fmt(n, "pt")} chegaram aos 5 anos de idade.`,
+      under21: "A seção de memória compartilhada aparece a partir dos 21 anos para evitar listar mortes infantis ou juvenis.",
+      notablesPolicy: "Seleção ilustrativa de teste (revisada por humanos, equilibrada em gênero e áreas). Mostra quem segue aqui e quem partiu após os 21 anos, sem nunca exibir causa da morte.",
+      livingHead: "Seguem aqui com você",
+      deceasedHead: "Já partiram (21+ anos)",
+      reportBtn: "Reportar",
+      reportedMsg: "No site final, este botão abrirá o pedido de revisão/remoção (resposta em 7 dias).",
+      overlapMsg: "As faixas de incerteza se sobrepõem: não afirmamos diferença conclusiva.",
+      gapMsg: (diffLo, diffHi, n, leader) =>
+        `Em ${leader}, continuam aqui entre ${fmt(diffLo, "pt")} e ${fmt(diffHi, "pt")} pessoas a mais em cada ${fmt(n, "pt")} nascidas.`,
+      timeProgressMsg: (diffLo, diffHi, n, yrEarlier, yrNow) =>
+        `Na geração de ${yrNow}, entre ${fmt(diffLo, "pt")} e ${fmt(diffHi, "pt")} pessoas a mais em cada ${fmt(n, "pt")} superaram a infância em comparação com ${yrEarlier}.`,
+      footerGrief: "Esta ferramenta não prevê o futuro de ninguém nem exibe causas de morte. Se estiver explorando o ano de alguém querido que já partiu, você pode renomear o ponto quente acima.",
+      unsupportedDesc: (name) => `${name} ainda não está entre os 10 países iniciais. Você pode votar pela inclusão, apoiar a compilação censitária ou contribuir com um arquivo CSV.`,
+    },
+    en: {
+      locale: "en-US",
+      banner: "Test prototype — national figures computed from UN WPP 2024 (1950–2026), pending external validation.",
+      sourcesLink: "Sources & formula",
+      edition: "Data as of " + REF_YEAR,
+      heroQ: "Of everyone born where and when you were, how many are still here today?",
+      heroSub: "Choose a birth year and a place — by typing or tapping the map — to see your cohort at human scale.",
+      birthYear: "Birth year",
+      ageChip: (a) => `Age ${a} in ${REF_YEAR}`,
+      placeSearch: "Type your birthplace",
+      placePh: "e.g. Colombia, Brazil, Japan…",
+      mapCaption: "Tap a country on the map (shading reflects cohort survival for the chosen year)",
+      low: "Lower",
+      high: "Higher",
+      themeLight: "Paper",
+      themeDark: "Dark",
+      themeProj: "Projector",
+      scale1000: "1,000 dots",
+      scale100: "100 dots",
+      subjectDot: "Warm dot:",
+      provenanceBtn: "Source & certainty",
+      legAlive: "Still here",
+      legUncertain: "Uncertain band",
+      legDeparted: "No longer here",
+      a11yTable: "View accessible summary table (text alternative to chart)",
+      thCat: "Group",
+      thVal: (n) => `Per ${fmt(n, "en")} born`,
+      timelineTitle: "Your cohort over time",
+      play: "Play",
+      pause: "Pause",
+      coverageTitle: "Data coverage by calendar year",
+      stripeEst: `Official UN WPP 2024 estimate (1950–${EST_END})`,
+      stripeProj: `UN projection (${EST_END + 1}–${REF_YEAR})`,
+      stripeModel: "Historical backcast / pending",
+      tabCompare: "Compare",
+      tabFamily: "Family view",
+      tabNotables: "Shared memory (21+)",
+      cmpPlace: "Same year, another place",
+      cmpTime: "30 years earlier",
+      cmpBench: "Benchmark (Japan)",
+      cmpWith: "Compare with:",
+      disclosure: `National figures from UN WPP 2024 (as of ${REF_YEAR}). Years ${EST_END + 1}–${REF_YEAR} are official UN projections. "Still here" estimates biological survival anywhere using origin-country mortality rates.`,
+      headlineThird: (n, place, yr, lo, hi) =>
+        `Of every ${fmt(n, "en")} people born in ${place} in ${yr}, between ${fmt(lo, "en")} and ${fmt(hi, "en")} are still here in ${REF_YEAR}.`,
+      headlineFirst: (n, place, yr, lo, hi) =>
+        `Of every ${fmt(n, "en")} of us born in ${place} in ${yr}, between ${fmt(lo, "en")} and ${fmt(hi, "en")} are still here in ${REF_YEAR}.`,
+      headlinePlaceholder: (n, place, yr) =>
+        `Of every ${fmt(n, "en")} people born in ${place} in ${yr}, between A and B are still here in ${REF_YEAR} (regional / pre-1950 estimate pending validation).`,
+      sublineAge5: (s5, n) => `In that same cohort, roughly ${fmt(s5, "en")} of every ${fmt(n, "en")} reached age 5.`,
+      under21: "Shared memory appears at age 21+ to avoid listing childhood or youth deaths.",
+      notablesPolicy: "Illustrative prototype sample (human-reviewed, balanced across gender and fields). Shows both peers still alive and those who died at 21+, never displaying cause of death.",
+      livingHead: "Still here with you",
+      deceasedHead: "No longer here (age 21+)",
+      reportBtn: "Report",
+      reportedMsg: "On the live site, this opens a 7-day review/removal request form.",
+      overlapMsg: "Uncertainty ranges overlap — we do not claim a conclusive difference.",
+      gapMsg: (diffLo, diffHi, n, leader) =>
+        `In ${leader}, between ${fmt(diffLo, "en")} and ${fmt(diffHi, "en")} more of every ${fmt(n, "en")} born remain alive.`,
+      timeProgressMsg: (diffLo, diffHi, n, yrEarlier, yrNow) =>
+        `In the ${yrNow} cohort, between ${fmt(diffLo, "en")} and ${fmt(diffHi, "en")} more of every ${fmt(n, "en")} reached childhood compared with ${yrEarlier}.`,
+      footerGrief: "This tool makes no individual predictions and never displays causes of death. If you are exploring the birth year of a loved one who passed away, you can relabel the warm dot above.",
+      unsupportedDesc: (name) => `${name} is not yet among the initial 10 countries. You can vote to prioritize it, sponsor its census compilation, or submit a verified CSV table.`,
+    },
+  };
+
+  function fmt(num, lang) {
+    return new Intl.NumberFormat(I18N[lang].locale, { maximumFractionDigits: 0 }).format(num);
+  }
+
+  function fold(str) {
+    return (str || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  }
+
+  // Stylized vector map coordinates (10 supported + sample unsupported requestable countries)
+  const MAP_SHAPES = [
+    { iso2: "CA", supported: true, label: "CA", cx: 185, cy: 86, d: "M85,48 L275,38 L295,78 L255,108 L108,108 Z" },
+    { iso2: "US", supported: true, label: "US", cx: 185, cy: 138, d: "M108,110 L262,110 L272,145 L240,168 L112,162 Z" },
+    { iso2: "MX", supported: true, label: "MX", cx: 168, cy: 190, d: "M122,166 L195,172 L212,208 L178,214 L138,195 Z" },
+    { iso2: "CO", supported: true, label: "CO", cx: 238, cy: 236, d: "M220,218 L254,218 L262,252 L222,255 Z" },
+    { iso2: "PE", supported: false, name: "Perú / Peru", label: "PE", cx: 224, cy: 274, d: "M206,256 L240,256 L242,292 L212,290 Z" },
+    { iso2: "BR", supported: true, label: "BR", cx: 288, cy: 274, d: "M256,232 L332,248 L322,308 L268,314 L245,286 Z" },
+    { iso2: "CL", supported: false, name: "Chile", label: "CL", cx: 234, cy: 330, d: "M224,296 L240,296 L244,364 L228,364 Z" },
+    { iso2: "AR", supported: true, label: "AR", cx: 266, cy: 332, d: "M244,298 L286,304 L276,364 L246,364 Z" },
+    { iso2: "GB", supported: false, name: "Reino Unido / UK", label: "UK", cx: 405, cy: 100, d: "M394,84 L416,84 L418,116 L392,116 Z" },
+    { iso2: "ES", supported: true, label: "ES", cx: 410, cy: 152, d: "M390,138 L430,138 L428,166 L390,166 Z" },
+    { iso2: "FR", supported: true, label: "FR", cx: 436, cy: 122, d: "M418,108 L456,108 L454,136 L418,136 Z" },
+    { iso2: "DE", supported: false, name: "Alemania / Germany", label: "DE", cx: 472, cy: 112, d: "M458,96 L488,96 L486,128 L458,128 Z" },
+    { iso2: "SE", supported: true, label: "SE", cx: 486, cy: 62, d: "M472,34 L502,38 L496,90 L474,90 Z" },
+    { iso2: "IT", supported: false, name: "Italia / Italy", label: "IT", cx: 476, cy: 148, d: "M462,132 L486,132 L494,166 L472,166 Z" },
+    { iso2: "NG", supported: false, name: "Nigeria", label: "NG", cx: 468, cy: 226, d: "M446,210 L490,210 L490,242 L446,242 Z" },
+    { iso2: "IN", supported: false, name: "India", label: "IN", cx: 616, cy: 194, d: "M590,164 L644,164 L632,226 L602,226 Z" },
+    { iso2: "JP", supported: true, label: "JP", cx: 742, cy: 148, d: "M734,116 L758,124 L750,178 L724,174 Z" },
+    { iso2: "AU", supported: false, name: "Australia", label: "AU", cx: 726, cy: 300, d: "M680,268 L774,270 L768,332 L684,328 Z" },
+  ];
+
+  // Sample Admin-1 preview lists (explicitly labeled uncomputed in Phase 0 -> "entre A y B")
+  const ADMIN1_PREVIEW = {
+    CO: ["País completo (UN WPP 2024)", "Antioquia (Fase 2)", "Bogotá D.C. (Fase 2)", "Valle del Cauca (Fase 2)"],
+    US: ["Entire country (UN WPP 2024)", "California (Wave 2)", "New York (Wave 2)", "Texas (Wave 2)"],
+  };
+
+  // Curated Phase 0 illustrative sample peers (both living & deceased 21+, ZERO cause of death)
+  const SAMPLE_NOTABLES = [
+    { name: "Laura Restrepo", initials: "LR", field: "Escritora", country: "CO", region: "Bogotá D.C.", birth: 1950, living: true, wiki: "https://es.wikipedia.org/wiki/Laura_Restrepo" },
+    { name: "Darío Gómez", initials: "DG", field: "Cantautor", country: "CO", region: "Antioquia", birth: 1951, living: false, death: 2022, age: 71, wiki: "https://es.wikipedia.org/wiki/Dar%C3%ADo_G%C3%B3mez" },
+    { name: "Toto la Momposina", initials: "TM", field: "Cantante tradicional", country: "CO", region: "Bolívar", birth: 1940, living: true, wiki: "https://es.wikipedia.org/wiki/Tot%C3%B3_la_Momposina" },
+    { name: "Carlos Vives", initials: "CV", field: "Músico", country: "CO", region: "Magdalena", birth: 1961, living: true, wiki: "https://es.wikipedia.org/wiki/Carlos_Vives" },
+    { name: "Mariana Pajón", initials: "MP", field: "Ciclista olímpica", country: "CO", region: "Antioquia", birth: 1991, living: true, wiki: "https://es.wikipedia.org/wiki/Mariana_Paj%C3%B3n" },
+    { name: "Djavan", initials: "DJ", field: "Músico", country: "BR", region: "Alagoas", birth: 1949, living: true, wiki: "https://pt.wikipedia.org/wiki/Djavan" },
+    { name: "Gal Costa", initials: "GC", field: "Cantora", country: "BR", region: "Bahia", birth: 1945, living: false, death: 2022, age: 77, wiki: "https://pt.wikipedia.org/wiki/Gal_Costa" },
+    { name: "Ayrton Senna", initials: "AS", field: "Piloto", country: "BR", region: "São Paulo", birth: 1960, living: false, death: 1994, age: 34, wiki: "https://pt.wikipedia.org/wiki/Ayrton_Senna" },
+    { name: "Marta Vieira", initials: "MV", field: "Futebolista", country: "BR", region: "Alagoas", birth: 1986, living: true, wiki: "https://pt.wikipedia.org/wiki/Marta_(futebolista)" },
+    { name: "Elena Poniatowska", initials: "EP", field: "Escritora", country: "MX", region: "CDMX", birth: 1932, living: true, wiki: "https://es.wikipedia.org/wiki/Elena_Poniatowska" },
+    { name: "Juan Gabriel", initials: "JG", field: "Cantautor", country: "MX", region: "Michoacán", birth: 1950, living: false, death: 2016, age: 66, wiki: "https://es.wikipedia.org/wiki/Juan_Gabriel" },
+    { name: "Natalia Lafourcade", initials: "NL", field: "Cantautora", country: "MX", region: "CDMX", birth: 1984, living: true, wiki: "https://es.wikipedia.org/wiki/Natalia_Lafourcade" },
+    { name: "Pedro Almodóvar", initials: "PA", field: "Cineasta", country: "ES", region: "Castilla-La Mancha", birth: 1949, living: true, wiki: "https://es.wikipedia.org/wiki/Pedro_Almod%C3%B3var" },
+    { name: "Almudena Grandes", initials: "AG", field: "Escritora", country: "ES", region: "Madrid", birth: 1960, living: false, death: 2021, age: 61, wiki: "https://es.wikipedia.org/wiki/Almudena_Grandes" },
+    { name: "Haruki Murakami", initials: "HM", field: "Novelist", country: "JP", region: "Kyoto", birth: 1949, living: true, wiki: "https://en.wikipedia.org/wiki/Haruki_Murakami" },
+    { name: "Ryuichi Sakamoto", initials: "RS", field: "Composer", country: "JP", region: "Tokyo", birth: 1952, living: false, death: 2023, age: 71, wiki: "https://en.wikipedia.org/wiki/Ryuichi_Sakamoto" },
+    { name: "Stevie Wonder", initials: "SW", field: "Musician", country: "US", region: "Michigan", birth: 1950, living: true, wiki: "https://en.wikipedia.org/wiki/Stevie_Wonder" },
+    { name: "Sally Ride", initials: "SR", field: "Astronaut & physicist", country: "US", region: "California", birth: 1951, living: false, death: 2012, age: 61, wiki: "https://en.wikipedia.org/wiki/Sally_Ride" },
+    { name: "Agnetha Fältskog", initials: "AF", field: "Singer", country: "SE", region: "Jönköping", birth: 1950, living: true, wiki: "https://en.wikipedia.org/wiki/Agnetha_F%C3%A4ltskog" },
+    { name: "Charly García", initials: "CG", field: "Músico", country: "AR", region: "Buenos Aires", birth: 1951, living: true, wiki: "https://es.wikipedia.org/wiki/Charly_Garc%C3%ADa" },
+    { name: "Mercedes Sosa", initials: "MS", field: "Cantante", country: "AR", region: "Tucumán", birth: 1935, living: false, death: 2009, age: 74, wiki: "https://es.wikipedia.org/wiki/Mercedes_Sosa" },
+  ];
+
+  // Sourced historical shocks (health & demographic citations only)
+  const SHOCKS = [
+    { year: 1960, label_es: "Expansión vacunas e higiene (1950–75 · ONU/OMS)", label_pt: "Expansão de vacinas e saneamento (1950–75 · ONU/OMS)", label_en: "Vaccines & sanitation expansion (1950–75 · UN/WHO)" },
+    { year: 2020, label_es: "Pandemia COVID-19 (2020–21 · OMS/WPP)", label_pt: "Pandemia de COVID-19 (2020–21 · OMS/WPP)", label_en: "COVID-19 pandemic (2020–21 · WHO/WPP)" },
+  ];
+
+  const state = {
+    lang: detectLang(),
+    theme: "light",
+    birthYear: 1950,
+    country: "CO",
+    regionIdx: 0,
+    scrubAge: REF_YEAR - 1950,
+    dotScale: 1000,
+    subjectLabel: "Tú",
+    cmpMode: "place",
+    cmpCountry: "JP",
+    activeTab: "compare",
+    family: [
+      { label: "Abuela", year: 1950, country: "CO" },
+      { label: "Mamá", year: 1974, country: "CO" },
+      { label: "Yo", year: 1998, country: "CO" },
+    ],
+    playing: false,
+    playTimer: null,
+    voice: "third",
+    showIqr: false,
+    unsupported: null,
+  };
+
+  function detectLang() {
+    const l = (navigator.language || "es").toLowerCase();
+    if (l.startsWith("pt")) return "pt";
+    if (l.startsWith("en")) return "en";
+    return "es";
+  }
+
+  function countryName(iso2) {
+    const c = DATA.countries[iso2];
+    if (!c) return iso2;
+    return c["name_" + state.lang] || c.name_en;
+  }
+
+  function activePlaceLabel() {
+    if (state.regionIdx > 0 && ADMIN1_PREVIEW[state.country]) {
+      const r = ADMIN1_PREVIEW[state.country][state.regionIdx].replace(/\s*\(.*\)/, "");
+      return `${r}, ${countryName(state.country)}`;
+    }
+    return countryName(state.country);
+  }
+
+  function getCohort(iso2, year) {
+    if (year < MIN_COMPUTED || year > REF_YEAR) return null;
+    const c = DATA.countries[iso2];
+    return c && c.cohorts[String(year)] ? c.cohorts[String(year)] : null;
+  }
+
+  function isComputedView() {
+    return state.regionIdx === 0 && state.birthYear >= MIN_COMPUTED && state.birthYear <= REF_YEAR;
+  }
+
+  function scaleVal(per1000, scale) {
+    return scale === 100 ? Math.round(per1000 / 10) : per1000;
+  }
+
+  // Parse ?variants=1 and #f=v1 family fragment on boot
+  function initFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("variants") === "1") {
+      document.getElementById("variants-bar").hidden = false;
+    }
+    if (window.location.hash.startsWith("#f=v1&")) {
+      const raw = new URLSearchParams(window.location.hash.slice(6));
+      const items = (raw.get("m") || "").split(";").filter(Boolean).slice(0, 6);
+      const parsed = [];
+      for (const item of items) {
+        const [label, yrStr, iso2] = item.split(",");
+        const yr = parseInt(yrStr, 10);
+        if (label && !isNaN(yr) && yr >= 1950 && yr <= 2025 && DATA.countries[iso2]) {
+          parsed.push({ label: decodeURIComponent(label).slice(0, 18), year: yr, country: iso2 });
+        }
+      }
+      if (parsed.length > 0) {
+        state.family = parsed;
+        state.birthYear = parsed[0].year;
+        state.country = parsed[0].country;
+        state.scrubAge = REF_YEAR - state.birthYear;
+        state.activeTab = "family";
+        const rb = document.getElementById("receiver-banner");
+        rb.hidden = false;
+        document.getElementById("receiver-text").textContent =
+          `Vista familiar compartida (${parsed.map((p) => `${p.label} ${p.year}`).join(" · ")}). ¿Quieres explorar también tu generación?`;
+      }
+    }
+    // Always default to Paper Light on Phase 0 unless user explicitly prefers dark or clicks toggle
+    document.documentElement.setAttribute("data-theme", state.theme);
+  }
+
+  function encodeFamilyHash() {
+    const encoded = state.family
+      .slice(0, 6)
+      .map((m) => `${encodeURIComponent(m.label)},${m.year},${m.country}`)
+      .join(";");
+    return `#f=v1&m=${encoded}`;
+  }
+
+  // Render Atlas SVG with live choropleth re-coloring
+  function renderAtlas() {
+    const svg = document.getElementById("world-atlas");
+    svg.innerHTML = "";
+    const ns = "http://www.w3.org/2000/svg";
+
+    // Subtle equirectangular graticule lines
+    for (let y = 76; y < 380; y += 76) {
+      const line = document.createElementNS(ns, "line");
+      line.setAttribute("x1", "0");
+      line.setAttribute("x2", "820");
+      line.setAttribute("y1", String(y));
+      line.setAttribute("y2", String(y));
+      line.setAttribute("stroke", "var(--border)");
+      line.setAttribute("stroke-opacity", "0.35");
+      line.setAttribute("stroke-dasharray", "3 4");
+      svg.appendChild(line);
+    }
+
+    for (const s of MAP_SHAPES) {
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", s.d);
+      path.setAttribute("tabindex", "0");
+      path.setAttribute("role", "button");
+      const fullName = s.supported ? countryName(s.iso2) : s.name;
+      path.setAttribute("aria-label", fullName);
+      path.classList.add("map-country");
+      if (!s.supported) {
+        path.classList.add("unsupported");
+      } else {
+        const coh = getCohort(s.iso2, state.birthYear);
+        if (coh) {
+          const ratio = coh.m[coh.m.length - 1] / 1000;
+          // Map survival ratio [0.45..1.0] to perceptually smooth teal lightness
+          const norm = Math.max(0, Math.min(1, (ratio - 0.45) / 0.55));
+          const lightness = (0.83 - norm * 0.41).toFixed(3);
+          const chroma = (0.025 + norm * 0.08).toFixed(3);
+          path.style.fill = `oklch(${lightness} ${chroma} 198)`;
+        } else {
+          path.style.fill = "var(--model-stripe)";
+        }
+        if (s.iso2 === state.country && !state.unsupported) {
+          path.classList.add("selected");
+        }
+      }
+
+      const selectHandler = () => {
+        if (s.supported) {
+          state.unsupported = null;
+          state.country = s.iso2;
+          state.regionIdx = 0;
+          renderAll();
+        } else {
+          state.unsupported = { iso2: s.iso2, name: s.name };
+          renderAll();
+        }
+      };
+      path.addEventListener("click", selectHandler);
+      path.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectHandler();
+        }
+      });
+      svg.appendChild(path);
+
+      const text = document.createElementNS(ns, "text");
+      text.setAttribute("x", String(s.cx));
+      text.setAttribute("y", String(s.cy + 4));
+      text.classList.add("map-label");
+      text.textContent = s.label;
+      svg.appendChild(text);
+    }
+
+    // Quick touch chips below map
+    const quick = document.getElementById("country-quick-row");
+    quick.innerHTML = "";
+    for (const iso2 of Object.keys(DATA.countries)) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip-btn" + (iso2 === state.country && !state.unsupported ? " active" : "");
+      btn.textContent = countryName(iso2);
+      btn.addEventListener("click", () => {
+        state.unsupported = null;
+        state.country = iso2;
+        state.regionIdx = 0;
+        renderAll();
+      });
+      quick.appendChild(btn);
+    }
+  }
+
+  // Render Canvas2D Cohort Crowd (4-bucket batched drawing, crisp DPR <= 2)
+  function drawCrowd(canvas, lowPer1000, highPer1000, scale, isPrimary, subjectLabel, aspectRatio) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = canvas.getBoundingClientRect();
+    const cssW = Math.max(260, rect.width || canvas.width);
+    const ratio = aspectRatio || (isPrimary ? 0.66 : 0.56);
+    const cssH = Math.round(cssW * ratio);
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+
+    const styles = getComputedStyle(document.documentElement);
+    const colAlive = isPrimary ? styles.getPropertyValue("--alive").trim() : styles.getPropertyValue("--compare").trim();
+    const colUnc = styles.getPropertyValue("--uncertain").trim();
+    const colDep = styles.getPropertyValue("--departed").trim();
+    const colSub = styles.getPropertyValue("--subject").trim();
+
+    const cols = scale === 100 ? 10 : 40;
+    const rows = scale === 100 ? 10 : 25;
+    const pad = isPrimary ? 16 : 10;
+    const cellW = (cssW - pad * 2) / cols;
+    const cellH = (cssH - pad * 2) / rows;
+    const r = Math.max(2.1, Math.min(cellW, cellH) * (scale === 100 ? 0.36 : 0.34));
+
+    if (lowPer1000 === null) {
+      // Uncomputed placeholder view (zero invented numbers!)
+      ctx.fillStyle = colDep;
+      for (let i = 0; i < scale; i++) {
+        const x = pad + (i % cols + 0.5) * cellW;
+        const y = pad + (Math.floor(i / cols) + 0.5) * cellH;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = styles.getPropertyValue("--ink").trim();
+      ctx.font = "600 15px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("entre A y B (pendiente de cálculo validado)", cssW / 2, cssH / 2);
+      return;
+    }
+
+    const lowCount = Math.min(scale, Math.max(0, scaleVal(lowPer1000, scale)));
+    const highCount = Math.min(scale, Math.max(lowCount, scaleVal(highPer1000, scale)));
+    const subjectIdx = isPrimary && lowCount > 0 ? Math.floor(lowCount * 0.42) : -1;
+
+    const alivePath = new Path2D();
+    const depPath = new Path2D();
+    const uncCoords = [];
+    let subCoord = null;
+
+    for (let i = 0; i < scale; i++) {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const x = pad + (col + 0.5) * cellW;
+      const y = pad + (row + 0.5) * cellH;
+      if (i === subjectIdx) {
+        subCoord = [x, y];
+      } else if (i < lowCount) {
+        alivePath.moveTo(x + r, y);
+        alivePath.arc(x, y, r, 0, Math.PI * 2);
+      } else if (i < highCount) {
+        uncCoords.push([x, y]);
+      } else {
+        depPath.moveTo(x + r, y);
+        depPath.arc(x, y, r, 0, Math.PI * 2);
+      }
+    }
+
+    ctx.fillStyle = colDep;
+    ctx.fill(depPath);
+
+    ctx.fillStyle = colAlive;
+    ctx.fill(alivePath);
+
+    // Half-tone uncertain dots: translucent fill + dashed ring
+    ctx.fillStyle = colUnc;
+    ctx.globalAlpha = 0.45;
+    for (const [x, y] of uncCoords) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = colUnc;
+    ctx.lineWidth = scale === 100 ? 1.8 : 1.1;
+    ctx.setLineDash([2, 2]);
+    for (const [x, y] of uncCoords) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // Single warm subject dot
+    if (subCoord) {
+      const [sx, sy] = subCoord;
+      ctx.fillStyle = colSub;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = styles.getPropertyValue("--surface").trim();
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+  }
+
+  // Render Timeline SVG + Coverage Stripe + Optional D11 IQR Span
+  function renderTimeline(coh) {
+    const svg = document.getElementById("timeline-svg");
+    const ns = "http://www.w3.org/2000/svg";
+    svg.innerHTML = "";
+    const W = 560, H = 250;
+    const padL = 46, padR = 20, padT = 20, padB = 34;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const maxAge = Math.max(1, REF_YEAR - state.birthYear);
+
+    const scrubber = document.getElementById("age-scrubber");
+    scrubber.max = String(maxAge);
+    if (state.scrubAge > maxAge) state.scrubAge = maxAge;
+    scrubber.value = String(state.scrubAge);
+
+    const xOf = (age) => padL + (age / maxAge) * plotW;
+    const yOf = (per1000) => padT + (1 - per1000 / 1000) * plotH;
+
+    // Horizontal grid & Y labels (integer per 1000 or 100)
+    for (const tick of [0, 250, 500, 750, 1000]) {
+      const y = yOf(tick);
+      const gl = document.createElementNS(ns, "line");
+      gl.setAttribute("x1", String(padL));
+      gl.setAttribute("x2", String(W - padR));
+      gl.setAttribute("y1", String(y));
+      gl.setAttribute("y2", String(y));
+      gl.setAttribute("stroke", "var(--border)");
+      gl.setAttribute("stroke-opacity", "0.55");
+      svg.appendChild(gl);
+
+      const lbl = document.createElementNS(ns, "text");
+      lbl.setAttribute("x", String(padL - 8));
+      lbl.setAttribute("y", String(y + 4));
+      lbl.setAttribute("text-anchor", "end");
+      lbl.setAttribute("font-size", "11");
+      lbl.setAttribute("fill", "var(--ink-muted)");
+      lbl.textContent = fmt(scaleVal(tick, state.dotScale), state.lang);
+      svg.appendChild(lbl);
+    }
+
+    // X-axis year/age ticks
+    const step = maxAge > 50 ? 20 : maxAge > 20 ? 10 : 5;
+    for (let a = 0; a <= maxAge; a += step) {
+      const x = xOf(a);
+      const lbl = document.createElementNS(ns, "text");
+      lbl.setAttribute("x", String(x));
+      lbl.setAttribute("y", String(H - 10));
+      lbl.setAttribute("text-anchor", "middle");
+      lbl.setAttribute("font-size", "11");
+      lbl.setAttribute("fill", "var(--ink-muted)");
+      lbl.textContent = `${state.birthYear + a}`;
+      svg.appendChild(lbl);
+    }
+
+    // Optional D11 A/B test: structural lifespan dispersion (IQR 25%–75% period 2023) clearly separated on age axis
+    if (state.showIqr && DATA.countries[state.country]) {
+      const [q25, q50, q75] = DATA.countries[state.country].period_2023_iqr;
+      const x1 = xOf(Math.min(maxAge, q25));
+      const x2 = xOf(Math.min(maxAge, q75));
+      if (q25 <= maxAge) {
+        const bar = document.createElementNS(ns, "rect");
+        bar.setAttribute("x", String(x1));
+        bar.setAttribute("y", String(padT + plotH - 8));
+        bar.setAttribute("width", String(Math.max(4, x2 - x1)));
+        bar.setAttribute("height", "8");
+        bar.setAttribute("fill", "var(--compare)");
+        bar.setAttribute("fill-opacity", "0.35");
+        svg.appendChild(bar);
+        const note = document.createElementNS(ns, "text");
+        note.setAttribute("x", String(W - padR));
+        note.setAttribute("y", String(padT + plotH - 12));
+        note.setAttribute("text-anchor", "end");
+        note.setAttribute("font-size", "10");
+        note.setAttribute("fill", "var(--compare)");
+        note.textContent = `IQR 2023: ${q25}–${q75} (med. ${q50})`;
+        svg.appendChild(note);
+      }
+    }
+
+    if (coh && isComputedView()) {
+      // Epistemic uncertainty ribbon [l, h]
+      let areaD = `M ${xOf(0)} ${yOf(coh.h[0])}`;
+      for (let a = 1; a <= maxAge; a++) areaD += ` L ${xOf(a)} ${yOf(coh.h[a])}`;
+      for (let a = maxAge; a >= 0; a--) areaD += ` L ${xOf(a)} ${yOf(coh.l[a])}`;
+      areaD += " Z";
+      const ribbon = document.createElementNS(ns, "path");
+      ribbon.setAttribute("d", areaD);
+      ribbon.setAttribute("fill", "var(--uncertain)");
+      ribbon.setAttribute("fill-opacity", "0.28");
+      svg.appendChild(ribbon);
+
+      // Mid survival line
+      let lineD = `M ${xOf(0)} ${yOf(coh.m[0])}`;
+      for (let a = 1; a <= maxAge; a++) lineD += ` L ${xOf(a)} ${yOf(coh.m[a])}`;
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", lineD);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "var(--alive)");
+      path.setAttribute("stroke-width", "2.6");
+      svg.appendChild(path);
+
+      // Sourced shock markers
+      for (const sh of SHOCKS) {
+        const shAge = sh.year - state.birthYear;
+        if (shAge >= 0 && shAge <= maxAge) {
+          const sx = xOf(shAge);
+          const ml = document.createElementNS(ns, "line");
+          ml.setAttribute("x1", String(sx));
+          ml.setAttribute("x2", String(sx));
+          ml.setAttribute("y1", String(padT));
+          ml.setAttribute("y2", String(padT + plotH));
+          ml.setAttribute("stroke", "var(--ink-muted)");
+          ml.setAttribute("stroke-dasharray", "3 3");
+          ml.setAttribute("stroke-opacity", "0.6");
+          svg.appendChild(ml);
+        }
+      }
+
+      // Active scrub cursor
+      const cx = xOf(state.scrubAge);
+      const cy = yOf(coh.m[state.scrubAge]);
+      const cursor = document.createElementNS(ns, "line");
+      cursor.setAttribute("x1", String(cx));
+      cursor.setAttribute("x2", String(cx));
+      cursor.setAttribute("y1", String(padT));
+      cursor.setAttribute("y2", String(padT + plotH));
+      cursor.setAttribute("stroke", "var(--subject)");
+      cursor.setAttribute("stroke-width", "2");
+      svg.appendChild(cursor);
+
+      const dot = document.createElementNS(ns, "circle");
+      dot.setAttribute("cx", String(cx));
+      dot.setAttribute("cy", String(cy));
+      dot.setAttribute("r", "5.5");
+      dot.setAttribute("fill", "var(--subject)");
+      dot.setAttribute("stroke", "var(--surface)");
+      dot.setAttribute("stroke-width", "2");
+      svg.appendChild(dot);
+
+      const scrubYear = state.birthYear + state.scrubAge;
+      const lo = scaleVal(coh.l[state.scrubAge], state.dotScale);
+      const hi = scaleVal(coh.h[state.scrubAge], state.dotScale);
+      document.getElementById("timeline-readout").textContent =
+        `${scrubYear} (${state.scrubAge} años): entre ${fmt(lo, state.lang)} y ${fmt(hi, state.lang)} de cada ${fmt(state.dotScale, state.lang)}`;
+    } else {
+      const msg = document.createElementNS(ns, "text");
+      msg.setAttribute("x", String(W / 2));
+      msg.setAttribute("y", String(H / 2));
+      msg.setAttribute("text-anchor", "middle");
+      msg.setAttribute("fill", "var(--ink-muted)");
+      msg.setAttribute("font-size", "13");
+      msg.textContent = "Curva pre-1950 / regional pendiente de compilación validada";
+      svg.appendChild(msg);
+      document.getElementById("timeline-readout").textContent = `${state.birthYear + state.scrubAge} (${state.scrubAge} años): entre A y B`;
+    }
+
+    // Continuous Per-Cell Coverage Stripe
+    const stripe = document.getElementById("coverage-stripe");
+    stripe.innerHTML = "";
+    let pre1950Yrs = 0, estYrs = 0, projYrs = 0;
+    for (let a = 0; a <= maxAge; a++) {
+      const yr = state.birthYear + a;
+      if (!isComputedView() || yr < MIN_COMPUTED) pre1950Yrs++;
+      else if (yr <= EST_END) estYrs++;
+      else projYrs++;
+    }
+    const total = Math.max(1, pre1950Yrs + estYrs + projYrs);
+    const addSeg = (cnt, cls) => {
+      if (cnt <= 0) return;
+      const div = document.createElement("div");
+      div.className = "stripe-seg " + cls;
+      div.style.width = ((cnt / total) * 100).toFixed(2) + "%";
+      stripe.appendChild(div);
+    };
+    addSeg(pre1950Yrs, "stripe-model");
+    addSeg(estYrs, "stripe-est");
+    addSeg(projYrs, "stripe-proj");
+    document.getElementById("coverage-summary").textContent =
+      isComputedView()
+        ? `${estYrs} años estimados · ${projYrs} años proyectados (${EST_END + 1}–${REF_YEAR})`
+        : `Pendiente de validación regional/histórica`;
+
+    // Sourced shock pills
+    const shockList = document.getElementById("shock-list");
+    shockList.innerHTML = "";
+    for (const sh of SHOCKS) {
+      if (sh.year >= state.birthYear && sh.year <= REF_YEAR) {
+        const span = document.createElement("span");
+        span.className = "shock-pill";
+        span.textContent = sh["label_" + state.lang] || sh.label_en;
+        shockList.appendChild(span);
+      }
+    }
+  }
+
+  function renderCompare(coh) {
+    const tr = I18N[state.lang];
+    const cmpWrap = document.getElementById("cmp-country-wrap");
+    cmpWrap.hidden = state.cmpMode !== "place";
+
+    const leftCanvas = document.getElementById("cmp-canvas-left");
+    const rightCanvas = document.getElementById("cmp-canvas-right");
+    const verdict = document.getElementById("compare-verdict");
+
+    if (!coh || !isComputedView()) {
+      verdict.textContent = "Selecciona un país completo entre 1950 y 2025 para ver comparaciones con cifras reales calculadas.";
+      drawCrowd(leftCanvas, null, null, 100, true, "", 0.56);
+      drawCrowd(rightCanvas, null, null, 100, false, "", 0.56);
+      return;
+    }
+
+    let leftTitle = `${countryName(state.country)} (${state.birthYear})`;
+    let rightTitle = "";
+    let lLo = coh.l[state.scrubAge], lHi = coh.h[state.scrubAge];
+    let rLo = null, rHi = null;
+
+    if (state.cmpMode === "place" || state.cmpMode === "bench") {
+      const targetIso = state.cmpMode === "bench" ? "JP" : state.cmpCountry;
+      const otherCoh = getCohort(targetIso, state.birthYear);
+      rightTitle = `${countryName(targetIso)} (${state.birthYear})`;
+      if (otherCoh) {
+        const idx = Math.min(state.scrubAge, otherCoh.l.length - 1);
+        rLo = otherCoh.l[idx];
+        rHi = otherCoh.h[idx];
+        if (lHi < rLo) {
+          const dLo = scaleVal(rLo - lHi, state.dotScale);
+          const dHi = scaleVal(rHi - lLo, state.dotScale);
+          verdict.textContent = tr.gapMsg(dLo, dHi, state.dotScale, countryName(targetIso));
+        } else if (rHi < lLo) {
+          const dLo = scaleVal(lLo - rHi, state.dotScale);
+          const dHi = scaleVal(lHi - rLo, state.dotScale);
+          verdict.textContent = tr.gapMsg(dLo, dHi, state.dotScale, countryName(state.country));
+        } else {
+          verdict.textContent = tr.overlapMsg;
+        }
+      }
+    } else {
+      // 30 years earlier at same childhood age (age 5 or scrubbed age)
+      const earlierYear = Math.max(MIN_COMPUTED, state.birthYear - 30);
+      const cmpAge = Math.min(5, state.scrubAge, REF_YEAR - state.birthYear);
+      const earlierCoh = getCohort(state.country, earlierYear);
+      leftTitle = `${countryName(state.country)} (${state.birthYear}, edad ${cmpAge})`;
+      rightTitle = `${countryName(state.country)} (${earlierYear}, edad ${cmpAge})`;
+      lLo = coh.l[cmpAge];
+      lHi = coh.h[cmpAge];
+      if (earlierCoh) {
+        rLo = earlierCoh.l[cmpAge];
+        rHi = earlierCoh.h[cmpAge];
+        if (rHi < lLo) {
+          verdict.textContent = tr.timeProgressMsg(
+            scaleVal(lLo - rHi, state.dotScale),
+            scaleVal(lHi - rLo, state.dotScale),
+            state.dotScale,
+            earlierYear,
+            state.birthYear
+          );
+        } else {
+          verdict.textContent = tr.overlapMsg;
+        }
+      }
+    }
+
+    document.getElementById("cmp-left-title").textContent = leftTitle;
+    document.getElementById("cmp-right-title").textContent = rightTitle;
+    document.getElementById("cmp-left-stat").textContent =
+      `Entre ${fmt(scaleVal(lLo, state.dotScale), state.lang)} y ${fmt(scaleVal(lHi, state.dotScale), state.lang)} de cada ${fmt(state.dotScale, state.lang)}`;
+    document.getElementById("cmp-right-stat").textContent =
+      rLo !== null
+        ? `Entre ${fmt(scaleVal(rLo, state.dotScale), state.lang)} y ${fmt(scaleVal(rHi, state.dotScale), state.lang)} de cada ${fmt(state.dotScale, state.lang)}`
+        : "entre A y B";
+
+    drawCrowd(leftCanvas, lLo, lHi, Math.min(state.dotScale, 100), true, "", 0.56);
+    drawCrowd(rightCanvas, rLo, rHi, Math.min(state.dotScale, 100), false, "", 0.56);
+  }
+
+  function renderFamily() {
+    const chips = document.getElementById("family-chips");
+    chips.innerHTML = "";
+    const palette = ["var(--alive)", "var(--subject)", "var(--compare)", "oklch(0.52 0.11 155)", "oklch(0.50 0.11 320)", "oklch(0.45 0.08 40)"];
+
+    state.family.forEach((m, idx) => {
+      const chip = document.createElement("span");
+      chip.className = "fam-chip";
+      const dot = document.createElement("i");
+      dot.className = "dot-key";
+      dot.style.background = palette[idx % palette.length];
+      chip.appendChild(dot);
+      const txt = document.createElement("span");
+      txt.textContent = `${m.label} · ${m.year} · ${countryName(m.country)}`;
+      chip.appendChild(txt);
+      if (state.family.length > 1) {
+        const rm = document.createElement("button");
+        rm.type = "button";
+        rm.setAttribute("aria-label", `Quitar ${m.label}`);
+        rm.textContent = "×";
+        rm.addEventListener("click", () => {
+          state.family.splice(idx, 1);
+          renderFamily();
+        });
+        chip.appendChild(rm);
+      }
+      chips.appendChild(chip);
+    });
+
+    // Shared calendar-year SVG (1950..=2026)
+    const svg = document.getElementById("family-svg");
+    const ns = "http://www.w3.org/2000/svg";
+    svg.innerHTML = "";
+    const W = 560, H = 230, padL = 44, padR = 64, padT = 18, padB = 30;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const xOf = (yr) => padL + ((yr - MIN_COMPUTED) / (REF_YEAR - MIN_COMPUTED)) * plotW;
+    const yOf = (val) => padT + (1 - val / 1000) * plotH;
+
+    for (const yr of [1950, 1970, 1990, 2010, 2026]) {
+      const lbl = document.createElementNS(ns, "text");
+      lbl.setAttribute("x", String(xOf(yr)));
+      lbl.setAttribute("y", String(H - 8));
+      lbl.setAttribute("text-anchor", "middle");
+      lbl.setAttribute("font-size", "11");
+      lbl.setAttribute("fill", "var(--ink-muted)");
+      lbl.textContent = String(yr);
+      svg.appendChild(lbl);
+    }
+
+    state.family.forEach((m, idx) => {
+      const coh = getCohort(m.country, m.year);
+      if (!coh) return;
+      let d = `M ${xOf(m.year)} ${yOf(coh.m[0])}`;
+      for (let a = 1; a < coh.m.length; a++) {
+        d += ` L ${xOf(m.year + a)} ${yOf(coh.m[a])}`;
+      }
+      const p = document.createElementNS(ns, "path");
+      p.setAttribute("d", d);
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke", palette[idx % palette.length]);
+      p.setAttribute("stroke-width", "2.4");
+      svg.appendChild(p);
+
+      const endY = yOf(coh.m[coh.m.length - 1]);
+      const lbl = document.createElementNS(ns, "text");
+      lbl.setAttribute("x", String(W - padR + 6));
+      lbl.setAttribute("y", String(endY + 4));
+      lbl.setAttribute("font-size", "11");
+      lbl.setAttribute("font-weight", "600");
+      lbl.setAttribute("fill", palette[idx % palette.length]);
+      lbl.textContent = m.label;
+      svg.appendChild(lbl);
+    });
+
+    // Update static WhatsApp preview card mock
+    const lead = state.family[0] || { label: state.subjectLabel, year: state.birthYear, country: state.country };
+    const leadCoh = getCohort(lead.country, lead.year);
+    const brand = document.getElementById("brand-title").textContent;
+    document.getElementById("wa-card-kicker").textContent = `${brand} · ${countryName(lead.country)} (${lead.year})`;
+    document.getElementById("wa-card-big").textContent = leadCoh
+      ? `Entre ${fmt(leadCoh.l[leadCoh.l.length - 1], state.lang)} y ${fmt(leadCoh.h[leadCoh.h.length - 1], state.lang)} de cada ${fmt(1000, state.lang)}`
+      : "Entre A y B de cada 1.000";
+    document.getElementById("wa-card-sub").textContent =
+      `Vista familiar: ${state.family.map((f) => `${f.label} (${f.year})`).join(" · ")}`;
+    document.getElementById("wa-meta-title").textContent = `${brand} — ${countryName(lead.country)} ${lead.year}`;
+    document.getElementById("wa-meta-desc").textContent = "Toca para ver la línea de tiempo y comparar con tu generación.";
+  }
+
+  function renderNotables() {
+    const tr = I18N[state.lang];
+    document.getElementById("notables-policy").textContent = tr.notablesPolicy;
+    document.getElementById("lbl-living-peers").textContent = tr.livingHead;
+    document.getElementById("lbl-deceased-peers").textContent = tr.deceasedHead;
+
+    const currentAge = REF_YEAR - state.birthYear;
+    const under21 = document.getElementById("notables-under21");
+    const groups = document.getElementById("notables-groups");
+    if (currentAge < 21) {
+      under21.hidden = false;
+      under21.textContent = tr.under21;
+      groups.hidden = true;
+      return;
+    }
+    under21.hidden = true;
+    groups.hidden = false;
+
+    // Prioritize matching country within ±2 years; transparently show broader illustrative peers if sparse in this small Phase 0 sample
+    const inWindow = SAMPLE_NOTABLES.filter((p) => Math.abs(p.birth - state.birthYear) <= 2);
+    const matches = inWindow.filter((p) => p.country === state.country);
+    const pool = matches.length >= 2 ? matches : inWindow.length > 0 ? inWindow : SAMPLE_NOTABLES.filter((p) => p.country === state.country).slice(0, 4);
+
+    const living = pool.filter((p) => p.living);
+    const deceased = pool.filter((p) => !p.living && p.age >= 21 && p.age <= state.scrubAge);
+
+    const renderList = (elId, items, isDeceased) => {
+      const container = document.getElementById(elId);
+      container.innerHTML = "";
+      if (items.length === 0) {
+        const p = document.createElement("p");
+        p.className = "subtle-note";
+        p.textContent = "Sin registros en esta muestra reducida de prototipo para esta edad y país.";
+        container.appendChild(p);
+        return;
+      }
+      for (const person of items) {
+        const card = document.createElement("article");
+        card.className = "notable-card";
+        const badgeScope = person.country === state.country ? person.region : `${countryName(person.country)} (cohorte internacional de muestra)`;
+        const lifeLine = isDeceased
+          ? `n. ${person.birth} – f. ${person.death} (${person.age} años)`
+          : `n. ${person.birth} · ${REF_YEAR - person.birth} años`;
+        card.innerHTML = `
+          <div class="medallion ${isDeceased ? "deceased" : ""}" aria-hidden="true">${person.initials}</div>
+          <div class="notable-meta">
+            <strong>${person.name}</strong>
+            <span class="notable-sub">${person.field} · ${badgeScope}</span>
+            <span class="notable-sub">${lifeLine}</span>
+          </div>
+          <div class="notable-actions">
+            <a class="small-link-btn" href="${person.wiki}" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+            <button type="button" class="small-link-btn report-btn">${tr.reportBtn}</button>
+          </div>
+        `;
+        card.querySelector(".report-btn").addEventListener("click", (e) => {
+          e.target.textContent = "✓";
+          e.target.title = tr.reportedMsg;
+          alert(tr.reportedMsg);
+        });
+        container.appendChild(card);
+      }
+    };
+
+    renderList("living-list", living, false);
+    renderList("deceased-list", deceased, true);
+  }
+
+  function renderAll() {
+    const tr = I18N[state.lang];
+    document.documentElement.lang = state.lang;
+    document.getElementById("proto-banner-text").textContent = tr.banner;
+    document.getElementById("open-sources-link").textContent = tr.sourcesLink;
+    document.getElementById("edition-badge").textContent = tr.edition;
+    document.getElementById("main-question").textContent = tr.heroQ;
+    document.getElementById("hero-sub").textContent = tr.heroSub;
+    document.getElementById("lbl-birth-year").textContent = tr.birthYear;
+    document.getElementById("lbl-place-search").textContent = tr.placeSearch;
+    document.getElementById("place-search").placeholder = tr.placePh;
+    document.getElementById("map-caption").textContent = tr.mapCaption;
+    document.getElementById("lbl-legend-low").textContent = tr.low;
+    document.getElementById("lbl-legend-high").textContent = tr.high;
+    document.getElementById("btn-theme-light").textContent = tr.themeLight;
+    document.getElementById("btn-theme-dark").textContent = tr.themeDark;
+    document.getElementById("btn-theme-proj").textContent = tr.themeProj;
+    document.getElementById("btn-scale-1000").textContent = tr.scale1000;
+    document.getElementById("btn-scale-100").textContent = tr.scale100;
+    document.getElementById("lbl-subject-dot").textContent = tr.subjectDot;
+    document.getElementById("open-provenance-btn").textContent = tr.provenanceBtn;
+    document.getElementById("leg-subject").textContent = state.subjectLabel || "Tú";
+    document.getElementById("leg-alive").textContent = tr.legAlive;
+    document.getElementById("leg-uncertain").textContent = tr.legUncertain;
+    document.getElementById("leg-departed").textContent = tr.legDeparted;
+    document.getElementById("lbl-a11y-table").textContent = tr.a11yTable;
+    document.getElementById("th-cat").textContent = tr.thCat;
+    document.getElementById("th-val").textContent = tr.thVal(state.dotScale);
+    document.getElementById("lbl-timeline-title").textContent = tr.timelineTitle;
+    document.getElementById("play-timeline-btn").textContent = state.playing ? tr.pause : tr.play;
+    document.getElementById("lbl-coverage").textContent = tr.coverageTitle;
+    document.getElementById("leg-stripe-est").textContent = tr.stripeEst;
+    document.getElementById("leg-stripe-proj").textContent = tr.stripeProj;
+    document.getElementById("leg-stripe-model").textContent = tr.stripeModel;
+    document.getElementById("disclosure-note").textContent = tr.disclosure;
+    document.getElementById("tab-compare").textContent = tr.tabCompare;
+    document.getElementById("tab-family").textContent = tr.tabFamily;
+    document.getElementById("tab-notables").textContent = tr.tabNotables;
+    document.getElementById("cmp-btn-place").textContent = tr.cmpPlace;
+    document.getElementById("cmp-btn-time").textContent = tr.cmpTime;
+    document.getElementById("cmp-btn-bench").textContent = tr.cmpBench;
+    document.getElementById("lbl-cmp-country").textContent = tr.cmpWith;
+    document.getElementById("footer-grief").textContent = tr.footerGrief;
+
+    // Sync birth year controls
+    document.getElementById("birth-year-range").value = String(state.birthYear);
+    document.getElementById("birth-year-out").textContent = String(state.birthYear);
+    document.getElementById("age-chip").textContent = tr.ageChip(REF_YEAR - state.birthYear);
+
+    // Sync Admin-1 preview chips when CO or US selected
+    const regionBar = document.getElementById("region-bar");
+    const regionChips = document.getElementById("region-chips");
+    if (ADMIN1_PREVIEW[state.country] && !state.unsupported) {
+      regionBar.hidden = false;
+      regionChips.innerHTML = "";
+      ADMIN1_PREVIEW[state.country].forEach((lbl, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip-btn" + (idx === state.regionIdx ? " active" : "");
+        b.textContent = lbl;
+        b.addEventListener("click", () => {
+          state.regionIdx = idx;
+          renderAll();
+        });
+        regionChips.appendChild(b);
+      });
+    } else {
+      regionBar.hidden = true;
+    }
+
+    // Unsupported country sheet
+    const reqSheet = document.getElementById("request-sheet");
+    if (state.unsupported) {
+      reqSheet.hidden = false;
+      document.getElementById("request-title").textContent = `${state.unsupported.name}`;
+      document.getElementById("request-desc").textContent = tr.unsupportedDesc(state.unsupported.name);
+    } else {
+      reqSheet.hidden = true;
+    }
+
+    // Populate compare/family selects cleanly
+    for (const selId of ["cmp-country-select", "fam-country"]) {
+      const sel = document.getElementById(selId);
+      const prev = selId === "cmp-country-select" ? state.cmpCountry : (sel.value || state.country);
+      sel.innerHTML = "";
+      for (const iso2 of Object.keys(DATA.countries)) {
+        const opt = document.createElement("option");
+        opt.value = iso2;
+        opt.textContent = countryName(iso2);
+        sel.appendChild(opt);
+      }
+      sel.value = prev;
+    }
+
+    // Cohort headline + crowd + a11y table
+    const coh = getCohort(state.country, state.birthYear);
+    const place = activePlaceLabel();
+    const headlineEl = document.getElementById("cohort-headline");
+    const sublineEl = document.getElementById("cohort-subline");
+    const tbody = document.getElementById("a11y-table-body");
+
+    if (coh && isComputedView()) {
+      const lo = scaleVal(coh.l[state.scrubAge], state.dotScale);
+      const hi = scaleVal(coh.h[state.scrubAge], state.dotScale);
+      headlineEl.textContent =
+        state.voice === "first"
+          ? tr.headlineFirst(state.dotScale, place, state.birthYear, lo, hi)
+          : tr.headlineThird(state.dotScale, place, state.birthYear, lo, hi);
+      const age5Idx = Math.min(5, coh.m.length - 1);
+      sublineEl.textContent = tr.sublineAge5(scaleVal(coh.m[age5Idx], state.dotScale), state.dotScale);
+
+      drawCrowd(document.getElementById("crowd-canvas"), coh.l[state.scrubAge], coh.h[state.scrubAge], state.dotScale, true, state.subjectLabel);
+
+      const depCount = Math.max(0, state.dotScale - hi);
+      const uncCount = Math.max(0, hi - lo);
+      tbody.innerHTML = `
+        <tr><td>${tr.legAlive} (${state.subjectLabel})</td><td>${fmt(lo, state.lang)}</td></tr>
+        <tr><td>${tr.legUncertain}</td><td>${fmt(uncCount, state.lang)}</td></tr>
+        <tr><td>${tr.legDeparted}</td><td>${fmt(depCount, state.lang)}</td></tr>
+      `;
+    } else {
+      headlineEl.textContent = tr.headlinePlaceholder(state.dotScale, place, state.birthYear);
+      sublineEl.textContent = "Este prototipo solo muestra números reales calculados para los 10 países completos (1950–2025).";
+      drawCrowd(document.getElementById("crowd-canvas"), null, null, state.dotScale, true, state.subjectLabel);
+      tbody.innerHTML = `<tr><td>${tr.legAlive}</td><td>entre A y B</td></tr>`;
+    }
+
+    renderAtlas();
+    renderTimeline(coh);
+    renderCompare(coh);
+    renderFamily();
+    renderNotables();
+    syncButtons();
+  }
+
+  function syncButtons() {
+    document.querySelectorAll("[data-lang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === state.lang)));
+    document.querySelectorAll("[data-theme-btn]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.themeBtn === state.theme)));
+    document.querySelectorAll("[data-dot-scale]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.dotScale) === state.dotScale)));
+    document.querySelectorAll("[data-cmp-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cmpMode === state.cmpMode)));
+    document.querySelectorAll("[data-preset-year]").forEach((b) => b.classList.toggle("active", Number(b.dataset.presetYear) === state.birthYear));
+    for (const tab of ["compare", "family", "notables"]) {
+      const btn = document.getElementById("tab-" + tab);
+      const pnl = document.getElementById("panel-" + tab);
+      const active = state.activeTab === tab;
+      btn.setAttribute("aria-selected", String(active));
+      pnl.hidden = !active;
+    }
+  }
+
+  function bindEvents() {
+    document.querySelectorAll("[data-lang]").forEach((b) =>
+      b.addEventListener("click", () => { state.lang = b.dataset.lang; renderAll(); })
+    );
+    document.querySelectorAll("[data-theme-btn]").forEach((b) =>
+      b.addEventListener("click", () => {
+        state.theme = b.dataset.themeBtn;
+        document.documentElement.setAttribute("data-theme", state.theme);
+        renderAll();
+      })
+    );
+    document.querySelectorAll("[data-dot-scale]").forEach((b) =>
+      b.addEventListener("click", () => { state.dotScale = Number(b.dataset.dotScale); renderAll(); })
+    );
+    document.querySelectorAll("[data-cmp-mode]").forEach((b) =>
+      b.addEventListener("click", () => { state.cmpMode = b.dataset.cmpMode; renderAll(); })
+    );
+    document.querySelectorAll("[data-preset-year]").forEach((b) =>
+      b.addEventListener("click", () => {
+        state.birthYear = Number(b.dataset.presetYear);
+        state.scrubAge = REF_YEAR - state.birthYear;
+        renderAll();
+      })
+    );
+
+    const setYear = (yr) => {
+      state.birthYear = Math.max(1926, Math.min(2025, yr));
+      state.scrubAge = REF_YEAR - state.birthYear;
+      renderAll();
+    };
+    document.getElementById("birth-year-range").addEventListener("input", (e) => setYear(Number(e.target.value)));
+    document.getElementById("year-dec").addEventListener("click", () => setYear(state.birthYear - 1));
+    document.getElementById("year-inc").addEventListener("click", () => setYear(state.birthYear + 1));
+
+    document.getElementById("age-scrubber").addEventListener("input", (e) => {
+      state.scrubAge = Number(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById("subject-label-input").addEventListener("input", (e) => {
+      state.subjectLabel = e.target.value.trim() || "Tú";
+      renderAll();
+    });
+
+    document.getElementById("cmp-country-select").addEventListener("change", (e) => {
+      state.cmpCountry = e.target.value;
+      renderAll();
+    });
+
+    for (const tab of ["compare", "family", "notables"]) {
+      document.getElementById("tab-" + tab).addEventListener("click", () => {
+        state.activeTab = tab;
+        renderAll();
+      });
+    }
+
+    // Visible birthplace search (accent-folded)
+    const searchInput = document.getElementById("place-search");
+    const resultsUl = document.getElementById("search-results");
+    const buildSearchIndex = () => {
+      const items = [];
+      for (const iso2 of Object.keys(DATA.countries)) {
+        const c = DATA.countries[iso2];
+        items.push({ label: countryName(iso2), search: fold(`${c.name_es} ${c.name_pt} ${c.name_en} ${iso2}`), supported: true, iso2, regionIdx: 0, tag: "País" });
+        if (ADMIN1_PREVIEW[iso2]) {
+          ADMIN1_PREVIEW[iso2].slice(1).forEach((r, i) => {
+            items.push({ label: `${r.replace(/\s*\(.*\)/, "")}, ${countryName(iso2)}`, search: fold(`${r} ${c.name_es} ${c.name_en}`), supported: true, iso2, regionIdx: i + 1, tag: "Región (Fase 2)" });
+          });
+        }
+      }
+      for (const s of MAP_SHAPES.filter((m) => !m.supported)) {
+        items.push({ label: s.name, search: fold(`${s.name} ${s.iso2}`), supported: false, iso2: s.iso2, name: s.name, tag: "Solicitar país" });
+      }
+      return items;
+    };
+
+    searchInput.addEventListener("input", () => {
+      const q = fold(searchInput.value);
+      if (!q) { resultsUl.hidden = true; return; }
+      const hits = buildSearchIndex().filter((it) => it.search.includes(q)).slice(0, 7);
+      resultsUl.innerHTML = "";
+      if (hits.length === 0) { resultsUl.hidden = true; return; }
+      for (const hit of hits) {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.innerHTML = `<span>${hit.label}</span><span class="search-tag">${hit.tag}</span>`;
+        btn.addEventListener("click", () => {
+          searchInput.value = hit.label;
+          resultsUl.hidden = true;
+          if (hit.supported) {
+            state.unsupported = null;
+            state.country = hit.iso2;
+            state.regionIdx = hit.regionIdx;
+          } else {
+            state.unsupported = { iso2: hit.iso2, name: hit.name };
+          }
+          renderAll();
+        });
+        li.appendChild(btn);
+        resultsUl.appendChild(li);
+      }
+      resultsUl.hidden = false;
+    });
+
+    document.getElementById("close-request-btn").addEventListener("click", () => {
+      state.unsupported = null;
+      searchInput.value = "";
+      renderAll();
+    });
+    document.getElementById("request-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("request-feedback").textContent =
+        "Voto registrado localmente en el prototipo (no se envió ningún dato a internet).";
+    });
+    document.getElementById("req-sponsor-btn").addEventListener("click", () => {
+      document.getElementById("request-feedback").textContent =
+        "En la versión publicada, este botón abrirá la página transparente de nuestro patrocinador fiscal 501(c)(3).";
+    });
+    document.getElementById("req-csv-btn").addEventListener("click", () => {
+      document.getElementById("request-feedback").textContent =
+        "Demógrafos y colaboradores podrán enviar un archivo CSV + ficha de fuentes sin escribir código Rust.";
+    });
+
+    // Family form & hash sharing
+    document.getElementById("family-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (state.family.length >= 6) return;
+      const lbl = document.getElementById("fam-label").value.trim();
+      const yr = Number(document.getElementById("fam-year").value);
+      const iso = document.getElementById("fam-country").value;
+      if (!lbl || isNaN(yr)) return;
+      state.family.push({ label: lbl.slice(0, 18), year: Math.max(1950, Math.min(2025, yr)), country: iso });
+      document.getElementById("fam-label").value = "";
+      renderFamily();
+    });
+
+    document.getElementById("copy-family-link").addEventListener("click", () => {
+      const hash = encodeFamilyHash();
+      window.history.replaceState(null, "", hash);
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      document.getElementById("copy-status").textContent = "Enlace guardado en la barra de direcciones (" + hash + ")";
+    });
+
+    document.getElementById("receiver-reset-btn").addEventListener("click", () => {
+      document.getElementById("receiver-banner").hidden = true;
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    });
+
+    // Timeline playback
+    const togglePlay = () => {
+      if (state.playing) {
+        clearInterval(state.playTimer);
+        state.playing = false;
+        renderAll();
+        return;
+      }
+      const maxAge = REF_YEAR - state.birthYear;
+      if (state.scrubAge >= maxAge) state.scrubAge = 0;
+      state.playing = true;
+      renderAll();
+      state.playTimer = setInterval(() => {
+        if (state.scrubAge >= maxAge) {
+          clearInterval(state.playTimer);
+          state.playing = false;
+        } else {
+          state.scrubAge += 1;
+        }
+        renderAll();
+      }, 95);
+    };
+    document.getElementById("play-timeline-btn").addEventListener("click", togglePlay);
+
+    // Sources & Provenance Dialog
+    const dialog = document.getElementById("sources-dialog");
+    const openDialog = (e) => {
+      if (e) e.preventDefault();
+      document.getElementById("dialog-body").innerHTML = `
+        <p><strong>Fuente principal:</strong> ${DATA.vintage.source_name}.</p>
+        <p><strong>Vigencia verificada:</strong> ${DATA.vintage.next_un_revision_note}</p>
+        <p><strong>Fórmula exacta (diagonal de Lexis):</strong> <code>S(c, a) = ∏ (1 − q(k, c + k))</code> para <code>k = 0 .. a − 1</code>.</p>
+        <p><strong>Cobertura y proyecciones:</strong> Los años 1950–${EST_END} son estimaciones oficiales de la ONU; ${EST_END + 1}–${REF_YEAR} son proyecciones de variante media, señaladas en la franja bajo la línea del tiempo.</p>
+        <p><strong>Bandas provisionales (Fase 0):</strong> El rango mostrado en este prototipo es provisional para evaluar la comprensión de los puntos a medio tono; la versión 1 calibrará los márgenes contra HMD, IPUMS y <code>censobr</code>.</p>
+        <p><strong>Supervivencia vs. residencia:</strong> Mide supervivencia biológica en cualquier lugar del mundo aplicando tasas del país de origen (no descuenta emigración).</p>
+      `;
+      dialog.showModal();
+    };
+    document.getElementById("open-provenance-btn").addEventListener("click", openDialog);
+    document.getElementById("open-sources-link").addEventListener("click", openDialog);
+    document.getElementById("close-dialog-btn").addEventListener("click", () => dialog.close());
+
+    // ?variants=1 A/B test controls
+    document.getElementById("variant-name").addEventListener("change", (e) => {
+      document.getElementById("brand-title").textContent = e.target.value;
+      renderFamily();
+    });
+    document.getElementById("variant-voice").addEventListener("change", (e) => {
+      state.voice = e.target.value;
+      renderAll();
+    });
+    document.getElementById("variant-iqr").addEventListener("change", (e) => {
+      state.showIqr = e.target.checked;
+      renderAll();
+    });
+
+    window.addEventListener("resize", () => renderAll());
+  }
+
+  initFromUrl();
+  bindEvents();
+  renderAll();
+})();

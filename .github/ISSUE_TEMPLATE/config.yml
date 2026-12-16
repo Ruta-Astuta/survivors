@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Vulnerability (Private Report)
+    url: https://github.com/Ruta-Astuta/survivors/security/advisories/new
+    about: Please report security issues privately rather than opening a public issue.
+  - name: Spanish Proposal for Non-Technical Reviewers
+    url: https://github.com/Ruta-Astuta/survivors/blob/main/docs/reviews/2026-12-16-propuesta-es.md
+    about: Lee la propuesta en español sin jerga técnica.

@@ -1,0 +1,79 @@
+# Survivors *(provisional name — testing "Seguimos aquí", "Los de mi año", "Mi generación")*
+
+> *"Of everyone born where and when I was, how many of us are still here?"*
+
+**Survivors** is an open-source, non-profit, zero-tracking demographic web app and citable open dataset. Using real single-year cohort life tables along the **Lexis diagonal** (not misleading period life expectancy), it shows how many people born in your country and region in your birth year remain alive as of the current edition — with honest uncertainty ranges, side-by-side comparisons, a privacy-preserving `#fragment` Family View, and a classroom kit in **Spanish, Portuguese, and English**.
+
+* **Para revisores en español (sin jerga técnica):** lee [docs/reviews/2026-12-16-propuesta-es.md](docs/reviews/2026-12-16-propuesta-es.md)
+* **Technical specification (Rev 2.1):** [docs/specs/2026-12-16-survivors-design-rev2.md](docs/specs/2026-12-16-survivors-design-rev2.md)
+* **Implementation plan (Vertical-Slice):** [docs/plans/2026-12-16-survivors-implementation-plan.md](docs/plans/2026-12-16-survivors-implementation-plan.md)
+
+---
+
+## Current Status: Phase 0 Interactive Prototype (Real UN WPP 2024 Data)
+
+Before locking the Rust/WASM production build, we are running **Phase 0 usability sessions** (target: 8–10 participants, at least half aged 60+, plus 5 teachers) using a zero-dependency prototype powered by **real UN World Population Prospects 2024** single-year Lexis-diagonal cohort survivorship for all 10 initial countries (`CO, BR, MX, AR, ES, US, CA, FR, SE, JP`, birth years `1950–2026`).
+
+### Quickstart (30 seconds, zero build step)
+
+**Prerequisites:** `git` and `python3` (standard library only — no Node, npm, or Rust needed to try Phase 0).
+
+```bash
+git clone https://github.com/Ruta-Astuta/survivors.git
+cd survivors
+python3 -m http.server -d prototype 8080
+```
+
+* Open **standard tester view:** `http://127.0.0.1:8080/`
+* Open **A/B variant tester view** (name candidates, headline voice, optional IQR span): `http://127.0.0.1:8080/?variants=1`
+* Inspect exact formulas, source URLs, and SHA-256 input checksums in [prototype/SOURCES.md](prototype/SOURCES.md).
+
+---
+
+## How You Can Join & Contribute Today
+
+You do **not** need to be a Rust programmer to make a major impact on this project:
+
+| Role | What We Need Right Now | Where to Start |
+| :--- | :--- | :--- |
+| **Usability Testers (especially 60+) & Teachers** | Try the Phase 0 prototype and tell us whether `100` or `1,000` dots feels clearer, how the tone lands, and what name resonates. | Open a [**Usability Feedback**](../../issues/new?template=usability_feedback.yml) issue |
+| **Demographers & Data Contributors** | Review our [validation plan](docs/specs/2026-12-16-survivors-design-rev2.md#21-authoritative-sources--pre-registered-numeric-thresholds-d4) or prepare a new country/region using a plain **CSV + YAML** submission (no Rust required!). | Read [data/curation/country_submission_schema.md](data/curation/country_submission_schema.md) & open [**Country Data Submission**](../../issues/new?template=country_data_submission.yml) |
+| **Translators & Copy/Grief Reviewers** | Review Spanish, Portuguese (`pt-BR`), and English phrasing for warmth, clarity, and grief sensitivity. | Check [CONTRIBUTING.md](CONTRIBUTING.md) |
+| **Notable-Peers Reviewers** | Help human-review the balanced living & deceased (`21+`) cohort peers pool (zero cause of death). | See [CONTRIBUTING.md](CONTRIBUTING.md#notable-peers-human-curation) |
+| **Rust / WASM Engineers** | Help build the lean 3-crate vertical-slice walking skeleton (`survivors-core`, `survivors-data`, `survivors-web` on Leptos + Canvas2D + Cloudflare Pages). | Read [CONTRIBUTING.md](CONTRIBUTING.md) & [Implementation Plan](docs/plans/2026-12-16-survivors-implementation-plan.md) |
+
+---
+
+## Repository Structure
+
+```text
+survivors/
+├── prototype/           # Phase 0 disposable HTML/CSS/JS mockup + real UN WPP 2024 slice
+├── docs/
+│   ├── specs/           # Active design specification (Rev 2.1)
+│   ├── plans/           # Staged vertical-slice implementation plan
+│   └── reviews/         # Fresh-eyes & best-practices reviews + Spanish proposal
+├── governance/          # Governance, fiscal sponsor, data attribution, boundaries, update & release policies
+├── data/
+│   ├── curation/        # Non-programmer CSV submission schema & human curation ledgers
+│   └── releases/        # Structured What's New feed (whats_new.json)
+└── .github/             # Issue templates, PR checklist, Dependabot config
+```
+
+---
+
+## Pre-Launch Placeholders (`TODO — assign before public launch`)
+
+Per our open-source transparency policy, the following items are intentionally marked pending until confirmed:
+* [ ] `TODO — assign before circulation`: Named Lead Maintainer, Demographer Advisors, and Copy/Grief Reviewer in [governance/GOVERNANCE.md](governance/GOVERNANCE.md).
+* [ ] `TODO — confirm before launch`: Active 501(c)(3) fiscal sponsor URL in `.env.example` and [governance/NONPROFIT_SETUP.md](governance/NONPROFIT_SETUP.md).
+* [ ] `TODO — confirm before launch`: Production custom domain and named privacy-friendly form/analytics endpoints in [PRIVACY.md](PRIVACY.md).
+* [ ] `TODO — decide after Phase 0`: Final project name (post-usability & trademark check).
+
+---
+
+## Credits & License
+
+* **Code License:** Dual-licensed under [MIT](LICENSE-MIT) OR [Apache-2.0](LICENSE-APACHE) at your option.
+* **Data & Research Attribution:** See [CREDITS.md](CREDITS.md) and [governance/DATA_ATTRIBUTION.md](governance/DATA_ATTRIBUTION.md).
+* **Privacy & Security:** See [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).

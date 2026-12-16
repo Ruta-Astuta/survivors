@@ -1,0 +1,33 @@
+name: Country or Regional Data Submission / Review
+description: Request a new country, submit a CSV life table, or flag a demographic residual (no Rust needed)
+labels: ["data", "help wanted"]
+body:
+  - type: input
+    id: place
+    attributes:
+      label: Country / Region (ISO-2 or ISO-3166-2)
+      placeholder: "e.g. PE (Peru) or CO-ANT (Antioquia, Colombia)"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Submission type
+      options:
+        - Request a new country
+        - Submit verified CSV + source.yml (see data/curation/country_submission_schema.md)
+        - Report a demographic calculation or validation error
+        - Notable peer correction or removal request (7-day SLA)
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Official sources, URLs, dataset vintage & license notes
+      placeholder: "Link official NSO, HMD, LAMBdA, or census tables and note license/redistribution terms."
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional context or residual notes

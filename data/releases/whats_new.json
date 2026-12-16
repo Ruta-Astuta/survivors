@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "date": "2026-12-16",
+      "version": "0.1.0-phase0",
+      "category": "prototype",
+      "title_es": "Prototipo interactivo Fase 0 con datos reales de la ONU (WPP 2024)",
+      "title_pt": "Protótipo interativo Fase 0 com dados reais da ONU (WPP 2024)",
+      "title_en": "Phase 0 interactive prototype with real UN WPP 2024 cohort data",
+      "summary_es": "Publicamos el prototipo local sin dependencias con curvas reales de cohorte (diagonal de Lexis, 1950–2026) para los 10 países iniciales, abierto a pruebas de usabilidad y revisión demográfica.",
+      "summary_pt": "Publicamos o protótipo local sem dependências com curvas reais de coorte (diagonal de Lexis, 1950–2026) para os 10 países iniciais, aberto para testes de usabilidade e revisão demográfica.",
+      "summary_en": "Published the zero-dependency local prototype with real Lexis-diagonal cohort curves (1950–2026) for all 10 initial countries, open for usability testing and demographic review.",
+      "credited_names": ["Ruta Astuta Contributors"]
+    }
+  ]
+}

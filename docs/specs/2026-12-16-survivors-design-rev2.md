@@ -1,0 +1,118 @@
+# Survivors — Design Specification (Rev 2.1)
+
+**Date:** 2026-12-16  
+**Status:** Active Specification (incorporates `docs/reviews/2026-12-16-fresh-eyes-review.md` and `docs/reviews/2026-12-16-mockup-best-practices-review.md`)  
+**Stack:** Pure Rust (`#![forbid(unsafe_code)]`, Edition 2024, 3-crate initial workspace) · `Leptos` WASM CSR (`Trunk`) + Main-Thread Canvas2D & SVG · Cloudflare Pages (`_headers`, `_redirects`, PR previews, Brotli) · Static Pre-Rendered Path Routes & `resvg` Share Cards
+
+---
+
+## 1. Vision, Scope & Prototype Gate
+
+**Survivors** *(provisional name — tested in Phase 0 against candidates including "Seguimos aquí", "Los de mi año", and "Mi generación")* is an open-source, non-profit, privacy-respecting web application and open dataset answering one human question with verifiable demographic rigor:
+
+> *"Of everyone born where and when I was, how many of us are still here?"*
+
+### 1.1 v1 Scope *(Confirmed by Phase 0 Usability Findings)*
+* **Reference Date, Age Convention & Vintage Metadata (D1, D2):**
+  * All dataset vintages and boundaries are manifest-driven (`wpp_vintage`, `estimates_end_year`, `projection_years`, `reference_year`, `min_birth_year`) — never hardcoded in prose, types, or tests. Verify before live ingestion whether a newer WPP revision has superseded WPP 2024; record the exact vintage in `sources.lock.json`, `manifest.json`, and `validation.json`.
+  * Reference convention: **"as of mid-`reference_year` edition; age reached in `reference_year`."** Display `"Datos a <reference_year>"` / `"Dados de <reference_year>"` / `"Data as of <reference_year>"` near the headline and disclose that the site stays fixed between annual data releases.
+* **Initial 10 Countries & Staged Regional Validation:**
+  * National Lexis cohort curves (`min_birth_year..=reference_year`, All / Female / Male) for **US, CA, JP, SE, FR, ES, MX, CO, BR, AR**.
+  * Admin-1 regional curves (~285 regions total) published **only where per-cell validation clears pre-registered numeric thresholds** (expect `>= 4` countries at Month 2, rolling out remaining validated regions through Months 5–6; unvalidated regions show the national curve with an explicit notice).
+* **Languages, Locale & Routing (D6):**
+  * Launch in **Spanish (`es`, neutral Latin American `1.000`)**, **Portuguese (`pt-BR`, `1.000`)**, and **English (`en`, `1,000`)** using one shared number formatter and `{n}` placeholders (never literal `"1,000"` in copy strings).
+  * Path routes: `/{lang}/{iso2}/{region?}/{birth_year}` (e.g., `/es/co/antioquia/1985`), `/request/{iso2}`, `/{lang}/whats-new` (`/es/novedades`, `/pt/novidades`, `/en/whats-new`). Root `/` redirects by `Accept-Language` via Cloudflare Pages `_redirects` with static `/es` fallback; emit `canonical`, `hreflang`, and `sitemap.xml`.
+* **Accessibility — WCAG 2.2 AA Target (D5):**
+  * Paper Light default (positive polarity per Piepenbrock et al. 2013) honoring `prefers-color-scheme`, Editorial Dark toggle, **Projector Mode** (large type, high contrast, zero hover reliance), `prefers-reduced-motion` static state, `>= 44×44 px` touch targets, visible focus rings, keyboard-operable timeline, and an **accessible text/table alternative** for the Canvas2D dot crowd. Evaluate **Atkinson Hyperlegible** (SIL OFL 1.1) as primary UI typeface.
+* **Proportions First & Honest Uncertainty:**
+  * Primary unit is integer ranges per `{n}` (`1,000` or `100` toggle — default confirmed in Phase 0; zero decimals anywhere), rendered as solid (alive), half-tone (epistemic uncertainty band), and dimmed (departed) dots.
+  * Show approximate headcounts (`≈ A–B`) **only** when `birth_data_reliable == true` (pre-registered threshold in §2.1), always as an integer range.
+  * **Zero Invented Numbers Rule:** No demographic number appears in docs, UI defaults, or share cards unless computed by the pipeline (otherwise letters like `entre A y B`).
+* **Per-Cell Provenance, Boundary Harmonization & Disclosures:**
+  * Every `(region, birth_year, age)` cell records `CellSource` (`DirectRegional | NationalScaledRegional | ModeledBackcast | UnProjection`), drawn as a continuous **coverage stripe** beneath the timeline.
+  * Regions with post-`min_birth_year` border changes (Tocantins 1988, Nunavut 1999, Colombia 1991, France 2016; `socarxiv/a3gtd_v1`) carry `BoundaryHarmonizationNote` metadata.
+  * Explicitly disclose projection years after `estimates_end_year` and the origin-mortality assumption for emigrants ("alive anywhere" ≠ current residency).
+* **Comparison & `#fragment` Family View:**
+  * One-gesture comparisons: *(1)* same year, another place (side-by-side crowds; difference language *"X more of every {n}"*, never counterfactual *"would have survived"*; gap headline suppressed when uncertainty intervals overlap), *(2)* same place 30 years earlier, *(3)* benchmark country overlay.
+  * **Family View:** Up to 6 labeled people on one timeline stored exclusively in a versioned, length-capped URL fragment (`#f=v1&…`), which browsers never transmit to servers — while clearly disclosing in UI/privacy docs that anyone holding the link can read it (not encryption). The warm subject dot is **relabelable** (`"Tú"` → `"Mamá"`) to respect grief.
+* **Human-Approved Notable Peers (`21+`, `±2` Birth Years — Living & Deceased, D8):**
+  * Hidden below age `21` (explained in one calm line).
+  * Realistic launch pool: **~1–2 human-approved entries per country × birth year (~1,000–1,500 total at launch, scaling over time)** balanced by gender and field, showing **both living ("still here with you") and deceased (`death_age >= 21`) peers** with regional match badges, **zero cause/manner of death**, a 1-tap **Report / Removal Request** button, and a documented 7-day correction/removal SLA for both living and deceased individuals.
+* **Interactive Birthplace Selection:**
+  * Visible **"Type your birthplace"** input beside the vector map (country preselected from browser locale), tap-to-select country → Admin-1 specimen view with insets & capital callout pills, `pointerdown` + idle-locale prefetch, all ~195 countries clickable (`/request/{iso2}`), and documented **Disputed Boundaries Policy** (Natural Earth v5+ POV by locale or neutral dashed outline with no label).
+* **Pre-Rendered Path Routes, Share Cards & Classroom Kit (D9):**
+  * Pre-render static HTML for all shareable routes (instant pre-WASM answer, `og:title`, receiver banner *"Compartido: … ¿y tú?"*, `_redirects` WASM boot).
+  * Generate `1200×630` OpenGraph and `1080×1920` (9:16) WhatsApp Status PNGs via `resvg` within a measured CI/edge cache budget, falling back automatically to a per-country card if the build/storage budget is exceeded.
+  * Classroom Kit: Projector Mode + 3 printable ES & PT lesson plans with stable links.
+* **Privacy-Respecting Third-Party Measurement & Forms (D3 Option B, D7):**
+  * The app itself has **zero custom backend** and **zero third-party requests by default** on core demographic views (self-hosted fonts, strict CSP & `Referrer-Policy` headers, zero cookies/trackers).
+  * Optional measurement, unsupported-country notification opt-ins, notable-peer report submissions, and end-of-visit 2-question feedback route strictly through **named, build-time-configured third-party privacy-friendly processors** (e.g., cookieless Cloudflare Web Analytics + a named privacy-compliant form/notify endpoint) explicitly enumerated in **`PRIVACY.md`**. Every external endpoint the shipped page may call is listed in `PRIVACY.md` and CSP `connect-src`/`form-action`; if unconfigured, actions degrade cleanly to pre-filled GitHub issue templates.
+* **What's New, Open Dataset & Non-Programmer Contributions:**
+  * Multilingual `/whats-new` page (`data/releases/whats_new.json` synced with `CHANGELOG.md`) crediting annual updates, new regions, and community-reported corrections.
+  * Open versioned CSV dataset with Zenodo DOI (`CITATION.cff`) and methods note.
+  * Non-programmer CSV + source-metadata YAML contribution path validated by `verify-pack`.
+
+### 1.2 Explicit Cuts & Non-Goals (Decision Record Required to Revisit)
+* **CUT:** Cohort presence pins & custom `cohort-api` stateful server; `OffscreenCanvas` Web Worker (`CrowdFrame` remains pure so a worker is optional later if profiling demands it); hover magnification lens & 80 ms hover prefetch; premature wire optimizations (RFC 9842 dictionaries, `wasm-split`, nightly `-Zbuild-std`, `slimwasm`); Kani/PMD/custom `xtask` complexity in v1 public CI; custom `u16` delta + `postcard` binary codec before measuring CDN-Brotli JSON (D10).
+* **DEFERRED ON A/B TESTING & ADVISOR-REVIEW PATH (D11):** Zero-tolerant $\alpha$-CoDa `85+` tail smoothing (Dong et al. 2025; Lim et al. 2025) and visual **Lifespan Dispersion (IQR 25th–75th percentile)** overlay. Default v1 uses standard published life-table closing methods and a calm epistemic band; test IQR overlay via `?variants=1` in Phase 0 and confirm with our demographer advisor before shipping in v1.x.
+* **P2 Roadmap:** Opt-in "Look Ahead" future tail (spline-constrained / UN WPP — never linear extrapolation), opt-in Compositional Lexis & Difference Surface Explorer (`JonMinton/Lexis_Surface_Difference_Maps`, `cimentadaj/lexis_plot`, `BugBunny/APCplot`, `tricolore`), newsroom embeds, offline PWA.
+
+### 1.3 Prototype Gate (Phase 0 — Before Any Rust Code)
+Before bootstrapping the Cargo workspace, build a disposable, zero-dependency prototype under `prototype/` (exempt from workspace lints and never shipped):
+* **Artifact:** `prototype/{index.html,mockup.css,mockup.js,data.js,compute_sample.py,SOURCES.md}`, served locally via `python3 -m http.server -d prototype 8080`.
+* **Real Data Rule:** `compute_sample.py` (Python stdlib only) computes a real slice from a publicly downloadable official file (e.g., UN WPP 2024 single-year life table for 1–2 countries across 1950 & 1990 cohorts) and logs source URL, vintage, retrieval date, SHA-256, and formula in `prototype/SOURCES.md`. Persistent banner states *"Prototipo de prueba — cifras calculadas de [fuente], pendientes de validación."* Any non-computed placeholder uses letters (`entre A y B`), never fake digits.
+* **Usability Sessions:** Test with **8–10 people (at least half aged 60+)** across CO/BR/MX/ES/US + **5 pilot teachers**. Include `?variants=1` to A/B test: `100` vs. `1,000` default dots, third-person vs. first-person plural copy, name candidates, and optional IQR lifespan span visibility (D11).
+* **Exit Criteria (`docs/reviews/2026-12-XX-mockup-findings.md`):** Locks default dot count, headline voice & grief copy, name shortlist, v1 feature confirmation, search-beside-map efficacy for 60+ adults, Paper Light typography/tokens, and **go/no-go** (if most older testers find the experience distressing rather than illuminating, revise the concept before Wave 0b).
+
+---
+
+## 2. Scientific Data Pipeline, Pre-Registered Validation & Governance
+
+### 2.1 Authoritative Sources & Pre-Registered Numeric Thresholds (D4)
+* **Sources (Official APIs & Bulk First; `rscr` Strictly Fallback):** HMD & STMF (`mortality.org`, CC BY 4.0), USMDB, CHMD, JMD, UN WPP (verified latest vintage), LAMBdA (UW–Madison, verify redistribution terms), HLTDB, IBGE SIDRA API, **`{censobr}`** (Pereira & Barbosa, DOI `10.31235/osf.io/yfq5j` — flagship Brazil enhancement for 1960–2022 state-of-birth census retention & regional completeness calibration), CONAPO CSVs, DANE, INDEC, Eurostat/INSEE/INE/SCB, Natural Earth v5+ POV, Wikidata/Wikipedia. Pin every downloaded artifact in `sources.lock.json` (URL, vintage, retrieval date, SHA-256).
+* **Pre-Registered Validation Bars (emitted to `validation.json` + `validation_report.md` on every release):**
+  1. **HMD National (6 countries):** `max_abs_error <= 0.5 pp` vs. HMD published cohort tables (`bltcoh_1x1`).
+  2. **Non-HMD National (4 countries):** intercensal cohort retention residual vs. IPUMS/`{censobr}` within `<= 2.5 pp` on low-emigration age bands (all residuals published).
+  3. **Admin-1 Publication Gate:** minimum `>= 3` validated registry/census anchor decades AND regional residual `<= 3.0 pp`; any region failing this bar is **withheld** to national-only.
+  4. **`birth_data_reliable` Rule:** `true` strictly when official vital-registration completeness for that `(region, birth_year)` is `>= 95%` per UN/HMD/NSO completeness assessments; otherwise `false` (headcount suppressed; proportions only).
+* **Notables Curation:** Spatial `P625` point-in-polygon Admin-1 tagging (`P131` fallback), exact birth year, living or `death_age >= 21`, zero cause-of-death extraction, gender/field balance, and **fail-closed `data/curation/notables_approved.csv`** requiring human reviewer + date.
+
+### 2.2 Governance, Credits, Continuity & Rollback
+* **Licensing & Credits:** `MIT OR Apache-2.0` (`LICENSE-MIT`, `LICENSE-APACHE`), DCO `Signed-off-by` (no CLA), `CREDITS.md`, `THIRD_PARTY_NOTICES.md`, `governance/DATA_ATTRIBUTION.md` (crediting all data sources + `JonMinton/Lexis_Surface_Difference_Maps`, `cimentadaj/lexis_plot` `10.31235/osf.io/hxy7d`, `BugBunny/APCplot`, `10.31235/osf.io/a3gtd`, `10.31235/osf.io/yfq5j`, Galesic et al. 2009, Piepenbrock et al. 2013, FlowingData), `CODE_OF_CONDUCT.md`, `SECURITY.md`, `PRIVACY.md`, `governance/OPEN_SOURCE_RELEASE_CHECKLIST.md`, `governance/ACCESS_AND_CONTINUITY.md` (2-admin bus-factor rule for domain, DNS, CDN, GitHub org, fiscal sponsor), and `docs/adr/` Architecture Decision Records.
+* **Fiscal Sponsor:** Evaluate active 501(c)(3) sponsors (**Code for Science & Society**, **Hack Club HCB**); explicitly state country-by-country deductibility (US 501(c)(3) is deductible in the US only).
+* **Atomic Rollback (`governance/UPDATE_PROCESS.md`):** Content-addressed assets on Cloudflare Pages (`manifest.json` pointing to hashed files with `Cache-Control: public, max-age=31536000, immutable`) allow 5-line rollback by restoring the prior `manifest.json` + HTML routes while immutable hashed assets remain cached.
+
+---
+
+## 3. Lean 3-Crate Architecture & Performance Budgets (D10, D12)
+
+Start with **3 focused crates** (split further only if compile time or ownership genuinely hurts):
+
+```text
+survivors/
+├── prototype/                  # Phase 0 disposable HTML/CSS/JS mockup (exempt from Cargo workspace)
+├── Cargo.toml                  # Rust 2024 workspace (3 crates), #![forbid(unsafe_code)]
+├── rust-toolchain.toml         # Pinned stable + wasm32-unknown-unknown
+├── deny.toml / Cargo.lock      # Committed lockfile + license/crate policy
+├── .github/                    # workflows/ci.yml, deploy.yml (Cloudflare Pages), dependabot.yml, templates
+├── docs/{specs,plans,reviews,adr}/
+├── governance/ / classroom/ / data/{curation,fixtures,releases}/
+└── crates/
+    ├── survivors-core/  [L0]   # 100% pure (zero I/O/DOM): Lexis math, Brass scaling, CellSource, vintage metadata,
+    │                           # routes, #f=v1 FamilyView, comparisons, i18n (ES/PT/EN), CrowdFrame, notables filter
+    ├── survivors-data/  [L1]   # Native sync CLI (clap/ureq allowed): real source ingest, Brazil {censobr} enhancement,
+    │                           # real-seeded offline SourceTransport twin, validation.json, verify-pack, notables gate, resvg cards
+    └── survivors-web/   [L2]   # Thin Leptos WASM CSR (Trunk, strict zero-bloat): visible search + SVG map,
+                                # main-thread Canvas2D crowd + a11y table, timeline/coverage stripe, comparisons, FamilyView
+```
+
+* **Measure-First Pack Format (D10):** Ship **CDN-Brotli-compressed JSON/GeoJSON** for the walking skeleton and initial launch; adopt a binary codec (`u16` delta + `postcard`) **only if** real measurement misses our user-facing performance budgets:
+  * **LCP `<= 2.0 s`** on mid-tier mobile (`4G`), **Initial compressed wire transfer `<= 150 KB`**, **CLS `< 0.05`**, **INP `< 200 ms`**, **`survivors_web.wasm.br <= 300 KB`**.
+* **Hosting (D12):** **Cloudflare Pages** (`main` → production, every PR → preview URL for usability & demographer review), `_headers` (CSP, `Referrer-Policy`, immutable hashed cache), `_redirects` (`/` locale redirect + pre-rendered SPA boot).
+
+---
+
+## 4. Verification & Evidence Hierarchy
+
+1. **Human & Domain Evidence (Primary):** Phase 0 usability findings (8–10 participants, half 60+), 5-teacher classroom pilot, external demographer validation review.
+2. **Automated Scientific & Engineering CI:** `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo nextest` (`proptest` + HMD `< 0.5pp` golden checks + real-seeded offline `SourceTransport` twin + adversarial Pablo Escobar/cause-of-death/Malvinas/XSS regressions), `cargo deny check`, `trunk build --release`, 20-line Brotli size check, and browser smoke checks (desktop `1440×900`, mobile `390×844`, Projector Mode, WCAG 2.2 AA contrast & keyboard navigation).
