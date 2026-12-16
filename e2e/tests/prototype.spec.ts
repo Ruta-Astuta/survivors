@@ -277,6 +277,85 @@ test.describe("Seguimos aquí preview", () => {
     expect(linearCard.shadow).not.toBe("none");
   });
 
+  test("family view supports optional death year with marker, hash round-trip and usage event", async ({ page, context }) => {
+    await page.goto("/?lang=es&c=CO");
+    await page.locator("#tab-family").click();
+    await page.locator("#fam-label").fill("Abuelo");
+    await page.locator("#fam-year").fill("1950");
+    await page.locator("#fam-death-year").fill("2018");
+    await page.locator("#fam-add-btn").click();
+
+    await expect(page.locator("#family-chips")).toContainText("Abuelo · 1950–2018");
+    await expect(page.locator("#family-svg")).toContainText("Abuelo †2018");
+    await expect(page.locator("#family-svg circle")).toHaveCount(1);
+
+    // Invalid death year (before birth) is rejected by the form validation without adding a member.
+    await page.locator("#fam-label").fill("Inválido");
+    await page.locator("#fam-year").fill("1980");
+    await page.locator("#fam-death-year").fill("1970");
+    await page.locator("#fam-add-btn").click();
+    await expect(page.locator("#family-chips")).not.toContainText("Inválido");
+    const msg = await page.locator("#fam-death-year").evaluate((el: HTMLInputElement) => el.validationMessage);
+    expect(msg.length).toBeGreaterThan(0);
+
+    // Copy link -> #f=v1 payload carries the optional death year; opening it restores the member.
+    await page.locator("#copy-family-link").click();
+    await page.waitForFunction(() => window.location.hash.startsWith("#f=v1&"));
+    const shared = await page.evaluate(() => window.location.href);
+    expect(decodeURIComponent(shared)).toContain("Abuelo,1950,CO,2018");
+
+    const summary = await page.evaluate(() => (window as any).SURVIVORS_MONITOR.summary());
+    expect(summary.counts["family_member_added_with_death_year"]).toBe(1);
+
+    const fresh = await context.newPage();
+    await fresh.goto(shared);
+    await expect(fresh.locator("#receiver-banner")).toBeVisible();
+    await expect(fresh.locator("#family-chips")).toContainText("Abuelo · 1950–2018");
+    await expect(fresh.locator("#family-svg")).toContainText("Abuelo †2018");
+    await fresh.close();
+  });
+
+  test("history mind map shows sourced pilot events, collapse and event drilldown", async ({ page }) => {
+    await page.goto("/?lang=es&c=CO&y=1950");
+    await page.locator("#tab-history").click();
+    await expect(page.locator("#tab-history")).toHaveAttribute("aria-selected", "true");
+    const map = page.locator("#history-mindmap");
+    await expect(map).toBeVisible();
+    await expect(map.locator(".mm-root")).toContainText("Colombia · 1950");
+    await expect(map.locator(".mm-cat")).toHaveCount(3);
+    await expect(map.locator(".mm-event")).toHaveCount(7);
+    await expect(page.locator("#history-note")).toContainText("Muestra editorial piloto");
+
+    await map.locator(".mm-event", { hasText: "Bogotazo" }).click();
+    const detail = page.locator("#history-detail");
+    await expect(detail).toBeVisible();
+    await expect(detail.locator("h4")).toHaveText("Bogotazo");
+    await expect(detail.locator(".history-detail-meta")).toContainText("1948 · Política · Antes de que nacieras (1948)");
+    await expect(detail.locator('a[href*="wikipedia.org/wiki/Bogotazo"]')).toHaveAttribute("rel", /noopener noreferrer/);
+    await expect(detail.locator("a")).toHaveAttribute("target", "_blank");
+
+    // Drilldown: collapsing a branch hides its event nodes; the accessible list keeps all events.
+    await map.locator('.mm-cat[data-cat="politics"]').click();
+    await expect(map.locator('.mm-event[data-cat="politics"]')).toHaveCount(0);
+    await expect(map.locator('.mm-cat[data-cat="politics"]')).toHaveAttribute("aria-expanded", "false");
+    await expect(page.locator("#history-list")).toContainText("Tragedia de Armero");
+
+    const summary = await page.evaluate(() => (window as any).SURVIVORS_MONITOR.summary());
+    expect(summary.counts["history_event_opened:co-1948-bogotazo"]).toBe(1);
+    expect(summary.counts["history_category_toggled:politics"]).toBe(1);
+    expect(summary.counts["tab_opened:history"]).toBe(1);
+  });
+
+  test("history mind map falls back to global pilot events for other countries", async ({ page }) => {
+    await page.goto("/?lang=en&c=BR");
+    await page.locator("#tab-history").click();
+    await expect(page.locator("#history-mindmap .mm-root")).toContainText("Brazil · 1950");
+    await expect(page.locator("#history-note")).toContainText("only global events");
+    await expect(page.locator("#history-mindmap .mm-cat")).toHaveCount(1);
+    await expect(page.locator("#history-mindmap .mm-event")).toHaveCount(2);
+    await expect(page.locator("#history-mindmap .mm-event", { hasText: "COVID-19 pandemic" })).toBeVisible();
+  });
+
   test("prefers-reduced-motion removes entrance animations while keeping canvas output", async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: "reduce" });
     const page = await context.newPage();

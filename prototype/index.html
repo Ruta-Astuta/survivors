@@ -347,6 +347,7 @@
       <div class="tab-bar" role="tablist">
         <button type="button" role="tab" id="tab-compare" aria-selected="true" aria-controls="panel-compare" class="tab-btn">Comparar</button>
         <button type="button" role="tab" id="tab-family" aria-selected="false" aria-controls="panel-family" class="tab-btn">Vista familiar</button>
+        <button type="button" role="tab" id="tab-history" aria-selected="false" aria-controls="panel-history" class="tab-btn">Mapa histórico</button>
         <button type="button" role="tab" id="tab-notables" aria-selected="false" aria-controls="panel-notables" class="tab-btn">Memoria compartida (21+)</button>
         <button type="button" role="tab" id="tab-widget" aria-selected="false" aria-controls="panel-widget" class="tab-btn">Crear tarjeta para compartir</button>
       </div>
@@ -394,6 +395,7 @@
         <form id="family-add-form" class="family-form">
           <input type="text" id="fam-label" placeholder="Ej. Mamá, Abuela" maxlength="18" required />
           <input type="number" id="fam-year" min="1935" max="2025" value="1975" required aria-label="Año de nacimiento" />
+          <input type="number" id="fam-death-year" min="1935" max="2026" inputmode="numeric" placeholder="Fallecimiento (opcional)" aria-label="Año de fallecimiento (opcional)" />
           <select id="fam-country" aria-label="País"></select>
           <button type="submit" class="btn-primary" id="fam-add-btn">Agregar persona</button>
         </form>
@@ -425,6 +427,24 @@
               <span id="copy-status" class="subtle-note" role="status"></span>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- TAB: Historical context mind map (pilot editorial sample; sourced & labelled) -->
+      <div id="panel-history" role="tabpanel" aria-labelledby="tab-history" class="tab-panel" hidden>
+        <p id="history-intro" class="body-measure"></p>
+        <p id="history-note" class="subtle-note"></p>
+        <div class="mindmap-shell">
+          <div id="history-mindmap" class="mindmap" role="group" aria-label="Mapa de eventos históricos"></div>
+          <section id="history-detail" class="history-detail" hidden aria-live="polite"></section>
+          <details id="history-list" class="a11y-table-details">
+            <summary id="history-list-summary"></summary>
+            <div id="history-list-body"></div>
+          </details>
+        </div>
+        <div class="fb-inline-bar">
+          <span id="fb-q-history" class="subtle-note"></span>
+          <button type="button" id="fb-btn-history" class="fb-trigger-btn fb-surface-only" data-feedback-surface="history_map"></button>
         </div>
       </div>
 
@@ -635,6 +655,7 @@
     </form>
   </dialog>
 
+  <script src="config.js"></script>
   <script src="monitor.js"></script>
   <script src="data.js"></script>
   <script src="mockup.js"></script>

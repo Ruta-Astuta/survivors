@@ -714,6 +714,81 @@
   I18N.es.abRange = "entre A y B";
   I18N.pt.abRange = "entre A e B";
   I18N.en.abRange = "between A and B";
+  Object.assign(I18N.es, {
+    tabHistory: "Mapa histórico",
+    historyIntro: "Explora los hechos que marcaron el contexto de tu generación. Haz clic en una categoría para plegarla o desplegarla y en un evento para leer su resumen y su fuente.",
+    historyNoteCO: "Muestra editorial piloto (Colombia): 5 eventos nacionales y 2 globales con enlace a su fuente. Aún no es el catálogo validado: la selección final pasará por revisión humana según la política editorial.",
+    historyNoteGlobal: "Para este país aún no hay eventos nacionales en la muestra piloto; se muestran solo eventos globales. Los eventos nacionales se añadirán con fuentes y revisión humana.",
+    historyListSummary: "Ver todos los eventos como lista accesible",
+    historyDetailClose: "Cerrar detalle",
+    historySource: "Fuente",
+    historyBeforeBirth: (yr) => `Antes de que nacieras (${yr})`,
+    historyAtAge: (age, yr) => `Cuando tenías ${age} ${age === 1 ? "año" : "años"} (${yr})`,
+    historyRootSub: (yr) => `Nacimiento ${yr}`,
+    historyCat_health: "Salud",
+    historyCat_disaster: "Desastres",
+    historyCat_politics: "Política",
+    historyOpen: (n) => `Ver ${n} eventos`,
+    historyCollapse: "Plegar categoría",
+    historyExpand: "Desplegar categoría",
+    famDeathPh: "Fallecimiento (opcional)",
+    famDeathAria: "Año de fallecimiento (opcional)",
+    famDeathInvalid: "El año de fallecimiento debe ser un año entre el nacimiento y 2026.",
+    familyIntro: "Coloca hasta 6 personas de tu familia o círculo cercano en una sola línea del tiempo. Si quieres, añade el año de fallecimiento de cada persona. Esta vista viaja únicamente en el fragmento del enlace (<code>#f=v1</code>): nunca se envía a un servidor, aunque cualquier persona que reciba el enlace podrá leerla.",
+    fbQHistory: "¿Te ayudó el mapa histórico a entender el contexto?",
+    fbBtnHistory: "Opinar sobre el mapa histórico",
+  });
+  Object.assign(I18N.pt, {
+    tabHistory: "Mapa histórico",
+    historyIntro: "Explore os fatos que marcaram o contexto da sua geração. Clique em uma categoria para recolhê-la ou expandi-la e em um evento para ler o resumo e a fonte.",
+    historyNoteCO: "Amostra editorial piloto (Colômbia): 5 eventos nacionais e 2 globais com link para a fonte. Ainda não é o catálogo validado: a seleção final passará por revisão humana conforme a política editorial.",
+    historyNoteGlobal: "Para este país ainda não há eventos nacionais na amostra piloto; mostram-se apenas eventos globais. Os eventos nacionais serão adicionados com fontes e revisão humana.",
+    historyListSummary: "Ver todos os eventos como lista acessível",
+    historyDetailClose: "Fechar detalhe",
+    historySource: "Fonte",
+    historyBeforeBirth: (yr) => `Antes de você nascer (${yr})`,
+    historyAtAge: (age, yr) => `Quando você tinha ${age} ${age === 1 ? "ano" : "anos"} (${yr})`,
+    historyRootSub: (yr) => `Nascimento ${yr}`,
+    historyCat_health: "Saúde",
+    historyCat_disaster: "Desastres",
+    historyCat_politics: "Política",
+    historyOpen: (n) => `Ver ${n} eventos`,
+    historyCollapse: "Recolher categoria",
+    historyExpand: "Expandir categoria",
+    famDeathPh: "Falecimento (opcional)",
+    famDeathAria: "Ano de falecimento (opcional)",
+    famDeathInvalid: "O ano de falecimento deve ser um ano entre o nascimento e 2026.",
+    familyIntro: "Coloque até 6 pessoas da sua família ou círculo próximo em uma única linha do tempo. Se quiser, adicione o ano de falecimento de cada pessoa. Esta visão viaja apenas no fragmento do link (<code>#f=v1</code>): nunca é enviada a um servidor, embora qualquer pessoa que receba o link possa lê-la.",
+    fbQHistory: "O mapa histórico ajudou a entender o contexto?",
+    fbBtnHistory: "Opinar sobre o mapa histórico",
+  });
+  Object.assign(I18N.en, {
+    tabHistory: "History map",
+    historyIntro: "Explore the events that shaped the context of your generation. Click a category to collapse or expand it and an event to read its summary and source.",
+    historyNoteCO: "Pilot editorial sample (Colombia): 5 national and 2 global events linked to their source. This is not yet the validated catalogue: final selection will pass human review under the editorial policy.",
+    historyNoteGlobal: "This country has no national events in the pilot sample yet; only global events are shown. National events will be added with sources and human review.",
+    historyListSummary: "View all events as an accessible list",
+    historyDetailClose: "Close detail",
+    historySource: "Source",
+    historyBeforeBirth: (yr) => `Before you were born (${yr})`,
+    historyAtAge: (age, yr) => `When you were ${age} ${age === 1 ? "year" : "years"} old (${yr})`,
+    historyRootSub: (yr) => `Born ${yr}`,
+    historyCat_health: "Health",
+    historyCat_disaster: "Disasters",
+    historyCat_politics: "Politics",
+    historyOpen: (n) => `View ${n} events`,
+    historyCollapse: "Collapse category",
+    historyExpand: "Expand category",
+    famDeathPh: "Death year (optional)",
+    famDeathAria: "Year of death (optional)",
+    famDeathInvalid: "Year of death must be a year between birth and 2026.",
+    familyIntro: "Place up to 6 people from your family or close circle on a single timeline. If you like, add each person's year of death. This view travels only in the link fragment (<code>#f=v1</code>): it is never sent to a server, although anyone who receives the link can read it.",
+    fbQHistory: "Did the history map help you understand the context?",
+    fbBtnHistory: "Feedback on history map",
+  });
+  I18N.es.fbSurfaces.history_map = "Mapa histórico";
+  I18N.pt.fbSurfaces.history_map = "Mapa histórico";
+  I18N.en.fbSurfaces.history_map = "History map";
 
   function fmt(num, lang) {
     return new Intl.NumberFormat(I18N[lang].locale, { maximumFractionDigits: 0 }).format(num);
@@ -782,6 +857,41 @@
     { year: 2020, label_es: "Pandemia COVID-19 (2020–21 · OMS/WPP)", label_pt: "Pandemia de COVID-19 (2020–21 · OMS/WPP)", label_en: "COVID-19 pandemic (2020–21 · WHO/WPP)" },
   ];
 
+  // Pilot editorial sample for the history mind map (sourced; pending human editorial policy review).
+  const HISTORY_CATEGORY_ORDER = ["health", "disaster", "politics"];
+  const HISTORY_EVENTS_GLOBAL = [
+    { id: "global-1960-immunization", year: 1960, category: "health",
+      title: { es: "Expansión de vacunas e higiene (1950–1975)", pt: "Expansão de vacinas e saneamento (1950–1975)", en: "Vaccines and sanitation expansion (1950–1975)" },
+      summary: { es: "Ampliación de programas de vacunación, agua potable y saneamiento durante el siglo XX.", pt: "Ampliação de programas de vacinação, água potável e saneamento no século XX.", en: "Expansion of vaccination, safe water and sanitation programmes during the 20th century." },
+      source: { label: "OMS / WHO", urls: { es: "https://www.who.int/health-topics/vaccines-and-immunization", pt: "https://www.who.int/health-topics/vaccines-and-immunization", en: "https://www.who.int/health-topics/vaccines-and-immunization" } } },
+    { id: "global-2020-covid", year: 2020, category: "health",
+      title: { es: "Pandemia de COVID-19", pt: "Pandemia de COVID-19", en: "COVID-19 pandemic" },
+      summary: { es: "La OMS declaró la pandemia mundial de COVID-19 en marzo de 2020; los países adoptaron medidas sanitarias extraordinarias.", pt: "A OMS declarou a pandemia mundial de COVID-19 em março de 2020; os países adotaram medidas sanitárias extraordinárias.", en: "WHO declared the global COVID-19 pandemic in March 2020; countries adopted extraordinary health measures." },
+      source: { label: "OMS / WHO", urls: { es: "https://www.who.int/emergencies/diseases/novel-coronavirus-2019", pt: "https://www.who.int/emergencies/diseases/novel-coronavirus-2019", en: "https://www.who.int/emergencies/diseases/novel-coronavirus-2019" } } },
+  ];
+  const HISTORY_EVENTS_CO = [
+    { id: "co-1948-bogotazo", year: 1948, category: "politics",
+      title: { es: "Bogotazo", pt: "Bogotaço", en: "Bogotazo" },
+      summary: { es: "Disturbios ocurridos en Bogotá tras el asesinato del líder político Jorge Eliécer Gaitán.", pt: "Distúrbios ocorridos em Bogotá após o assassinato do líder político Jorge Eliécer Gaitán.", en: "Riots in Bogotá after the assassination of political leader Jorge Eliécer Gaitán." },
+      source: { label: "Wikipedia", urls: { es: "https://es.wikipedia.org/wiki/Bogotazo", pt: "https://pt.wikipedia.org/wiki/Bogotazo", en: "https://en.wikipedia.org/wiki/Bogotazo" } } },
+    { id: "co-1985-armero", year: 1985, category: "disaster",
+      title: { es: "Tragedia de Armero", pt: "Tragédia de Armero", en: "Armero tragedy" },
+      summary: { es: "La erupción del volcán Nevado del Ruiz provocó flujos de lodo que sepultaron la población de Armero, en Tolima.", pt: "A erupção do vulcão Nevado del Ruiz provocou fluxos de lama que soterraram a população de Armero, em Tolima.", en: "The eruption of the Nevado del Ruiz volcano sent mudflows that buried the town of Armero, in Tolima." },
+      source: { label: "Wikipedia", urls: { es: "https://es.wikipedia.org/wiki/Tragedia_de_Armero", pt: "https://pt.wikipedia.org/wiki/Trag%C3%A9dia_de_Armero", en: "https://en.wikipedia.org/wiki/Armero_tragedy" } } },
+    { id: "co-1991-constitution", year: 1991, category: "politics",
+      title: { es: "Constitución de 1991", pt: "Constituição de 1991", en: "1991 Constitution" },
+      summary: { es: "Una asamblea constituyente promulgó una nueva Constitución que reemplazó la de 1886 y creó nuevas instituciones y derechos.", pt: "Uma assembleia constituinte promulgou uma nova Constituição que substituiu a de 1886 e criou novas instituições e direitos.", en: "A constituent assembly enacted a new Constitution replacing the 1886 charter and creating new institutions and rights." },
+      source: { label: "Wikipedia", urls: { es: "https://es.wikipedia.org/wiki/Constituci%C3%B3n_de_Colombia", pt: "https://en.wikipedia.org/wiki/Colombian_Constitution_of_1991", en: "https://en.wikipedia.org/wiki/Colombian_Constitution_of_1991" } } },
+    { id: "co-1999-eje-cafetero", year: 1999, category: "disaster",
+      title: { es: "Terremoto del Eje Cafetero", pt: "Terremoto do Eixo Cafeeiro", en: "1999 Eje Cafetero earthquake" },
+      summary: { es: "Un terremoto afectó el Eje Cafetero el 25 de enero de 1999, con graves daños en Armenia y otras poblaciones.", pt: "Um terremoto atingiu o Eixo Cafeeiro em 25 de janeiro de 1999, com graves danos em Armenia e outras cidades.", en: "An earthquake struck the Eje Cafetero region on 25 January 1999, causing severe damage in Armenia and nearby towns." },
+      source: { label: "Wikipedia", urls: { es: "https://es.wikipedia.org/wiki/Terremoto_del_eje_cafetero_de_1999", pt: "https://en.wikipedia.org/wiki/1999_Colombia_earthquake", en: "https://en.wikipedia.org/wiki/1999_Colombia_earthquake" } } },
+    { id: "co-2016-peace", year: 2016, category: "politics",
+      title: { es: "Acuerdo de paz con las FARC-EP", pt: "Acordo de paz com as FARC-EP", en: "Peace agreement with the FARC-EP" },
+      summary: { es: "El Estado colombiano y las FARC-EP firmaron un acuerdo de paz en 2016 tras décadas de conflicto armado.", pt: "O Estado colombiano e as FARC-EP assinaram um acordo de paz em 2016 após décadas de conflito armado.", en: "The Colombian State and the FARC-EP signed a peace agreement in 2016 after decades of armed conflict." },
+      source: { label: "Wikipedia", urls: { es: "https://es.wikipedia.org/wiki/Acuerdo_de_paz_entre_el_Estado_colombiano_y_las_FARC-EP", pt: "https://en.wikipedia.org/wiki/Colombian_peace_process", en: "https://en.wikipedia.org/wiki/Colombian_peace_process" } } },
+  ];
+
   function detectUserLocale() {
     const params = new URLSearchParams(window.location.search);
     const paramLang = (params.get("lang") || "").toLowerCase();
@@ -835,6 +945,8 @@
     cmpMode: "place",
     cmpCountry: DETECTED.country === "JP" ? "SE" : "JP",
     activeTab: "compare",
+    historyExpanded: { health: true, disaster: true, politics: true },
+    historySelectedEvent: null,
     family: [
       { label: DETECTED.lang === "en" ? "Grandma" : DETECTED.lang === "pt" ? "Avó" : "Abuela", year: 1950, country: DETECTED.country },
       { label: DETECTED.lang === "en" ? "Mom" : DETECTED.lang === "pt" ? "Mãe" : "Mamá", year: 1974, country: DETECTED.country },
@@ -994,12 +1106,20 @@
       const items = rawM.split(";").filter(Boolean).slice(0, 6);
       const parsed = [];
       for (const item of items) {
-        const [labelEnc, yrStr, iso2] = item.split(",");
+        const [labelEnc, yrStr, iso2, deathStr] = item.split(",");
         const yr = parseInt(yrStr, 10);
         if (labelEnc && !isNaN(yr) && DATA.countries[iso2] && yr >= countryMinYear(iso2) && yr <= 2025) {
           let cleanLabel = labelEnc;
           try { cleanLabel = decodeURIComponent(labelEnc); } catch (_) { /* keep raw */ }
-          parsed.push({ label: cleanLabel.slice(0, 18), year: yr, country: iso2 });
+          let deathYear = null;
+          if (deathStr) {
+            const dy = parseInt(deathStr, 10);
+            if (!Number.isInteger(dy) || dy < yr || dy > REF_YEAR) continue;
+            deathYear = dy;
+          }
+          const member = { label: cleanLabel.slice(0, 18), year: yr, country: iso2 };
+          if (deathYear !== null) member.deathYear = deathYear;
+          parsed.push(member);
         }
       }
       if (parsed.length > 0) {
@@ -1110,7 +1230,7 @@
   function encodeFamilyHash() {
     const encoded = state.family
       .slice(0, 6)
-      .map((m) => `${encodeURIComponent(m.label)},${m.year},${m.country}`)
+      .map((m) => `${encodeURIComponent(m.label)},${m.year},${m.country}${m.deathYear ? `,${m.deathYear}` : ""}`)
       .join(";");
     return `#f=v1&m=${encoded}`;
   }
@@ -1883,7 +2003,8 @@
       dot.style.background = palette[idx % palette.length];
       chip.appendChild(dot);
       const txt = document.createElement("span");
-      txt.textContent = `${m.label} · ${m.year} · ${countryName(m.country)}`;
+      const lifeSpan = m.deathYear ? `${m.year}–${m.deathYear}` : `${m.year}`;
+      txt.textContent = `${m.label} · ${lifeSpan} · ${countryName(m.country)}`;
       chip.appendChild(txt);
       if (state.family.length > 1) {
         const rm = document.createElement("button");
@@ -1905,7 +2026,8 @@
     svg.innerHTML = "";
     const W = 560, H = 230, padL = 44, padR = 64, padT = 18, padB = 30;
     const plotW = W - padL - padR, plotH = H - padT - padB;
-    const xOf = (yr) => padL + ((yr - MIN_COMPUTED) / (REF_YEAR - MIN_COMPUTED)) * plotW;
+    const FAMILY_MIN_YEAR = 1935;
+    const xOf = (yr) => padL + ((yr - FAMILY_MIN_YEAR) / (REF_YEAR - FAMILY_MIN_YEAR)) * plotW;
     const yOf = (val) => padT + (1 - val / 1000) * plotH;
 
     for (const yr of [1950, 1970, 1990, 2010, 2026]) {
@@ -1922,6 +2044,7 @@
     state.family.forEach((m, idx) => {
       const coh = getCohort(m.country, m.year);
       if (!coh) return;
+      const col = palette[idx % palette.length];
       let d = `M ${xOf(m.year)} ${yOf(coh.m[0])}`;
       for (let a = 1; a < coh.m.length; a++) {
         d += ` L ${xOf(m.year + a)} ${yOf(coh.m[a])}`;
@@ -1929,18 +2052,46 @@
       const p = document.createElementNS(ns, "path");
       p.setAttribute("d", d);
       p.setAttribute("fill", "none");
-      p.setAttribute("stroke", palette[idx % palette.length]);
-      p.setAttribute("stroke-width", "2.4");
+      p.setAttribute("stroke", col);
+      p.setAttribute("stroke-width", m.deathYear ? "1.8" : "2.4");
+      if (m.deathYear) p.setAttribute("stroke-opacity", "0.32");
       svg.appendChild(p);
 
-      const endY = yOf(coh.m[coh.m.length - 1]);
+      let labelY = yOf(coh.m[coh.m.length - 1]);
+      let labelText = m.label;
+      if (m.deathYear) {
+        const deathAge = Math.min(coh.m.length - 1, Math.max(0, m.deathYear - m.year));
+        let aliveD = `M ${xOf(m.year)} ${yOf(coh.m[0])}`;
+        for (let a = 1; a <= deathAge; a++) {
+          aliveD += ` L ${xOf(m.year + a)} ${yOf(coh.m[a])}`;
+        }
+        const alivePath = document.createElementNS(ns, "path");
+        alivePath.setAttribute("d", aliveD);
+        alivePath.setAttribute("fill", "none");
+        alivePath.setAttribute("stroke", col);
+        alivePath.setAttribute("stroke-width", "2.6");
+        svg.appendChild(alivePath);
+        const mx = xOf(m.year + deathAge);
+        const my = yOf(coh.m[deathAge]);
+        const marker = document.createElementNS(ns, "circle");
+        marker.setAttribute("cx", String(mx));
+        marker.setAttribute("cy", String(my));
+        marker.setAttribute("r", "4");
+        marker.setAttribute("fill", col);
+        marker.setAttribute("stroke", "var(--surface)");
+        marker.setAttribute("stroke-width", "1.8");
+        svg.appendChild(marker);
+        labelY = my;
+        labelText = `${m.label} †${m.deathYear}`;
+      }
       const lbl = document.createElementNS(ns, "text");
-      lbl.setAttribute("x", String(W - padR + 6));
-      lbl.setAttribute("y", String(endY + 4));
-      lbl.setAttribute("font-size", "11");
+      lbl.setAttribute("x", String(W - 4));
+      lbl.setAttribute("y", String(labelY + 4));
+      lbl.setAttribute("text-anchor", "end");
+      lbl.setAttribute("font-size", "10.5");
       lbl.setAttribute("font-weight", "600");
-      lbl.setAttribute("fill", palette[idx % palette.length]);
-      lbl.textContent = m.label;
+      lbl.setAttribute("fill", col);
+      lbl.textContent = labelText;
       svg.appendChild(lbl);
     });
 
@@ -1953,7 +2104,7 @@
       ? tr.waFamilyBig(leadCoh.l[leadCoh.l.length - 1], leadCoh.h[leadCoh.h.length - 1], 1000)
       : tr.waFamilyPlaceholder;
     document.getElementById("wa-card-sub").textContent =
-      tr.waFamilySub(state.family.map((f) => `${f.label} (${f.year})`).join(" · "));
+      tr.waFamilySub(state.family.map((f) => `${f.label} (${f.year}${f.deathYear ? "–" + f.deathYear : ""})`).join(" · "));
     document.getElementById("wa-meta-title").textContent = `${brand} — ${countryName(lead.country)} ${lead.year}`;
     document.getElementById("wa-meta-desc").textContent = tr.waMetaDesc;
   }
@@ -2027,6 +2178,216 @@
     renderList("deceased-list", deceased, true);
   }
 
+  function historyEventsForCountry(iso2) {
+    return (iso2 === "CO" ? HISTORY_EVENTS_CO : []).concat(HISTORY_EVENTS_GLOBAL);
+  }
+
+  function pickLocalized(values, lang) {
+    return values[lang] || values.es || values.en || "";
+  }
+
+  // Native radial/hierarchical mind map inspired by Lyra UI lr-mind-map: root → categories → events,
+  // with drill-down detail + source links, plus a parallel accessible list and keyboard-operable buttons.
+  function renderHistory() {
+    const panel = document.getElementById("panel-history");
+    if (!panel || state.activeTab !== "history") return;
+    const tr = I18N[state.lang];
+    const events = historyEventsForCountry(state.country);
+    if (state.historySelectedEvent && !events.some((e) => e.id === state.historySelectedEvent)) {
+      state.historySelectedEvent = null;
+    }
+    document.getElementById("history-intro").textContent = tr.historyIntro;
+    document.getElementById("history-note").textContent = state.country === "CO" ? tr.historyNoteCO : tr.historyNoteGlobal;
+    document.getElementById("history-list-summary").textContent = tr.historyListSummary;
+    document.getElementById("fb-q-history").textContent = tr.fbQHistory;
+    document.getElementById("fb-btn-history").textContent = tr.fbBtnHistory;
+
+    const map = document.getElementById("history-mindmap");
+    const detail = document.getElementById("history-detail");
+    const listBody = document.getElementById("history-list-body");
+    map.innerHTML = "";
+    listBody.innerHTML = "";
+    detail.hidden = true;
+    detail.innerHTML = "";
+
+    const isMobile = typeof window.matchMedia === "function" && window.matchMedia("(max-width: 760px)").matches;
+    map.classList.toggle("mindmap-mobile", isMobile);
+    const ns = "http://www.w3.org/2000/svg";
+    const CW = 1000, CH = 560, cx = CW / 2, cy = CH / 2;
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("class", "mindmap-links");
+    svg.setAttribute("viewBox", `0 0 ${CW} ${CH}`);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("preserveAspectRatio", "none");
+    map.appendChild(svg);
+
+    const place = (node, x, y) => {
+      if (isMobile) return { x, y };
+      const xPct = Math.max(11, Math.min(89, (x / CW) * 100));
+      const yPct = Math.max(9, Math.min(91, (y / CH) * 100));
+      node.style.left = `${xPct.toFixed(2)}%`;
+      node.style.top = `${yPct.toFixed(2)}%`;
+      return { x: (xPct / 100) * CW, y: (yPct / 100) * CH };
+    };
+    const addLink = (x1, y1, x2, y2, cls, cat) => {
+      const path = document.createElementNS(ns, "path");
+      const mx = (x1 + x2) / 2;
+      path.setAttribute("d", `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`);
+      path.setAttribute("class", cls);
+      path.setAttribute("data-cat", cat);
+      svg.appendChild(path);
+    };
+
+    const presentCats = HISTORY_CATEGORY_ORDER.filter((cat) => events.some((e) => e.category === cat));
+    const rootNode = document.createElement("div");
+    rootNode.className = "mm-node mm-root";
+    if (!isMobile) {
+      rootNode.style.left = "50%";
+      rootNode.style.top = "50%";
+    }
+    const rootTitle = document.createElement("span");
+    rootTitle.textContent = `${countryName(state.country)} · ${state.birthYear}`;
+    const rootSub = document.createElement("span");
+    rootSub.className = "mm-root-sub";
+    rootSub.textContent = tr.historyRootSub(state.birthYear);
+    rootNode.appendChild(rootTitle);
+    rootNode.appendChild(rootSub);
+    map.appendChild(rootNode);
+
+    const listRoot = document.createElement("ul");
+    listRoot.className = "history-list";
+
+    presentCats.forEach((cat, ci) => {
+      const catEvents = events.filter((e) => e.category === cat).sort((a, b) => a.year - b.year);
+      const angle = presentCats.length === 1 ? 0 : -Math.PI / 2 + (ci * 2 * Math.PI) / presentCats.length;
+      const catX = cx + Math.cos(angle) * 215;
+      const catY = cy + Math.sin(angle) * 150;
+      const expanded = state.historyExpanded[cat] !== false;
+      const catLabel = tr[`historyCat_${cat}`] || cat;
+
+      const catNode = document.createElement("button");
+      catNode.type = "button";
+      catNode.className = "mm-node mm-cat";
+      catNode.dataset.cat = cat;
+      catNode.setAttribute("aria-expanded", String(expanded));
+      catNode.setAttribute("aria-label", `${catLabel}. ${tr.historyOpen(catEvents.length)}. ${expanded ? tr.historyCollapse : tr.historyExpand}`);
+      const disclosure = document.createElement("span");
+      disclosure.className = "mm-disclosure";
+      disclosure.setAttribute("aria-hidden", "true");
+      disclosure.textContent = expanded ? "−" : "+";
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = catLabel;
+      const countSpan = document.createElement("span");
+      countSpan.className = "mm-count";
+      countSpan.textContent = String(catEvents.length);
+      catNode.append(disclosure, labelSpan, countSpan);
+      const catPos = place(catNode, catX, catY);
+      if (!isMobile) addLink(cx, cy, catPos.x, catPos.y, "mm-link-cat", cat);
+      catNode.addEventListener("click", () => {
+        state.historyExpanded[cat] = !(state.historyExpanded[cat] !== false);
+        track(`history_category_toggled:${cat}`);
+        renderHistory();
+        const nextBtn = map.querySelector(`.mm-cat[data-cat="${cat}"]`);
+        if (nextBtn) nextBtn.focus();
+      });
+      map.appendChild(catNode);
+
+      const liCat = document.createElement("li");
+      const strong = document.createElement("strong");
+      strong.textContent = `${catLabel} (${catEvents.length})`;
+      liCat.appendChild(strong);
+      const ul = document.createElement("ul");
+      if (expanded) {
+        const n = catEvents.length;
+        const radialX = Math.cos(angle);
+        const radialY = Math.sin(angle);
+        const tangentX = -Math.sin(angle);
+        const tangentY = Math.cos(angle);
+        catEvents.forEach((ev, ei) => {
+          const offset = (ei - (n - 1) / 2) * 200;
+          const evX = catPos.x + radialX * 140 + tangentX * offset;
+          const evY = catPos.y + radialY * 105 + tangentY * offset;
+          const evNode = document.createElement("button");
+          evNode.type = "button";
+          evNode.className = "mm-node mm-event";
+          evNode.dataset.cat = cat;
+          evNode.dataset.eventId = ev.id;
+          evNode.setAttribute("aria-pressed", String(state.historySelectedEvent === ev.id));
+          const yearEl = document.createElement("span");
+          yearEl.className = "mm-event-year";
+          yearEl.textContent = String(ev.year);
+          const titleEl = document.createElement("span");
+          titleEl.textContent = pickLocalized(ev.title, state.lang);
+          evNode.append(yearEl, titleEl);
+          const evPos = place(evNode, evX, evY);
+          if (!isMobile) addLink(catPos.x, catPos.y, evPos.x, evPos.y, "mm-link-event", cat);
+          evNode.addEventListener("click", () => {
+            state.historySelectedEvent = ev.id;
+            track(`history_event_opened:${ev.id}`);
+            renderHistory();
+            const fresh = map.querySelector(`[data-event-id="${ev.id}"]`);
+            if (fresh) fresh.focus();
+            const det = document.getElementById("history-detail");
+            if (det) det.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+          });
+          map.appendChild(evNode);
+
+          const li = document.createElement("li");
+          li.textContent = `${ev.year} — ${pickLocalized(ev.title, state.lang)}. `;
+          const srcLink = document.createElement("a");
+          srcLink.href = pickLocalized(ev.source.urls, state.lang);
+          srcLink.target = "_blank";
+          srcLink.rel = "noopener noreferrer";
+          srcLink.textContent = ev.source.label;
+          li.appendChild(srcLink);
+          ul.appendChild(li);
+        });
+      }
+      liCat.appendChild(ul);
+      listRoot.appendChild(liCat);
+    });
+    listBody.appendChild(listRoot);
+
+    const selected = events.find((e) => e.id === state.historySelectedEvent);
+    if (selected) {
+      const sTitle = pickLocalized(selected.title, state.lang);
+      const sSum = pickLocalized(selected.summary, state.lang);
+      const srcUrl = pickLocalized(selected.source.urls, state.lang);
+      const relAge = selected.year < state.birthYear
+        ? tr.historyBeforeBirth(selected.year)
+        : tr.historyAtAge(selected.year - state.birthYear, selected.year);
+      detail.hidden = false;
+      const head = document.createElement("div");
+      head.className = "history-detail-head";
+      const h4 = document.createElement("h4");
+      h4.textContent = sTitle;
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "btn-secondary";
+      closeBtn.textContent = tr.historyDetailClose;
+      closeBtn.addEventListener("click", () => {
+        state.historySelectedEvent = null;
+        renderHistory();
+      });
+      head.append(h4, closeBtn);
+      const meta = document.createElement("p");
+      meta.className = "history-detail-meta";
+      meta.textContent = `${selected.year} · ${tr[`historyCat_${selected.category}`] || selected.category} · ${relAge}`;
+      const sum = document.createElement("p");
+      sum.textContent = sSum;
+      const src = document.createElement("p");
+      src.className = "subtle-note";
+      src.textContent = `${tr.historySource}: `;
+      const link = document.createElement("a");
+      link.href = srcUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = selected.source.label;
+      src.appendChild(link);
+      detail.append(head, meta, sum, src);
+    }
+  }
+
   function renderAll() {
     const tr = I18N[state.lang];
     document.documentElement.lang = state.lang;
@@ -2083,6 +2444,7 @@
     document.getElementById("disclosure-note").textContent = tr.disclosure;
     document.getElementById("tab-compare").textContent = tr.tabCompare;
     document.getElementById("tab-family").textContent = tr.tabFamily;
+    document.getElementById("tab-history").textContent = tr.tabHistory;
     document.getElementById("tab-notables").textContent = tr.tabNotables;
     document.getElementById("tab-widget").textContent = tr.tabWidget;
     document.getElementById("fb-q-map").textContent = tr.fbQMap;
@@ -2135,6 +2497,11 @@
     document.getElementById("family-intro").innerHTML = tr.familyIntro;
     document.getElementById("fam-label").placeholder = tr.famLabelPh;
     document.getElementById("fam-year").setAttribute("aria-label", tr.famYearAria);
+    const famDeathInput = document.getElementById("fam-death-year");
+    if (famDeathInput) {
+      famDeathInput.placeholder = tr.famDeathPh;
+      famDeathInput.setAttribute("aria-label", tr.famDeathAria);
+    }
     document.getElementById("fam-country").setAttribute("aria-label", tr.famCountryAria);
     document.getElementById("fam-add-btn").textContent = tr.famAddBtn;
     document.getElementById("wc-intro").innerHTML = tr.wcIntro;
@@ -2275,6 +2642,7 @@
     renderTimeline(coh);
     renderCompare(coh);
     renderFamily();
+    renderHistory();
     renderNotables();
     renderWidgetCreator();
     renderWidgetPlayer();
@@ -2414,7 +2782,7 @@
     document.querySelectorAll("[data-dot-scale]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.dotScale) === state.dotScale)));
     document.querySelectorAll("[data-cmp-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.cmpMode === state.cmpMode)));
     document.querySelectorAll("[data-preset-year]").forEach((b) => b.classList.toggle("active", Number(b.dataset.presetYear) === state.birthYear));
-    for (const tab of ["compare", "family", "notables", "widget"]) {
+    for (const tab of ["compare", "family", "history", "notables", "widget"]) {
       const btn = document.getElementById("tab-" + tab);
       const pnl = document.getElementById("panel-" + tab);
       const active = state.activeTab === tab;
@@ -2492,7 +2860,7 @@
       renderAll();
     });
 
-    const TAB_ORDER = ["compare", "family", "notables", "widget"];
+    const TAB_ORDER = ["compare", "family", "history", "notables", "widget"];
     for (const tab of TAB_ORDER) {
       const tabBtn = document.getElementById("tab-" + tab);
       tabBtn.addEventListener("click", () => {
@@ -2779,16 +3147,35 @@
       renderAll();
     });
 
-    // Family form & hash sharing
+    // Family form & hash sharing (optional year of death)
+    const famDeathInput = document.getElementById("fam-death-year");
+    famDeathInput.addEventListener("input", () => famDeathInput.setCustomValidity(""));
     document.getElementById("family-add-form").addEventListener("submit", (e) => {
       e.preventDefault();
       if (state.family.length >= 6) return;
       const lbl = document.getElementById("fam-label").value.trim();
-      const yr = Number(document.getElementById("fam-year").value);
+      const yrRaw = Number(document.getElementById("fam-year").value);
       const iso = document.getElementById("fam-country").value;
-      if (!lbl || isNaN(yr)) return;
-      state.family.push({ label: lbl.slice(0, 18), year: Math.max(countryMinYear(iso), Math.min(2025, yr)), country: iso });
+      if (!lbl || isNaN(yrRaw)) return;
+      const birthYear = Math.max(countryMinYear(iso), Math.min(2025, yrRaw));
+      const deathRaw = famDeathInput.value.trim();
+      let deathYear = null;
+      if (deathRaw !== "") {
+        const dy = Number(deathRaw);
+        if (!Number.isInteger(dy) || dy < birthYear || dy > REF_YEAR) {
+          famDeathInput.setCustomValidity(I18N[state.lang].famDeathInvalid);
+          famDeathInput.reportValidity();
+          return;
+        }
+      }
+      famDeathInput.setCustomValidity("");
+      if (deathRaw !== "") deathYear = Number(deathRaw);
+      const member = { label: lbl.slice(0, 18), year: birthYear, country: iso };
+      if (deathYear !== null) member.deathYear = deathYear;
+      state.family.push(member);
+      track(deathYear !== null ? "family_member_added_with_death_year" : "family_member_added");
       document.getElementById("fam-label").value = "";
+      famDeathInput.value = "";
       renderFamily();
     });
 
@@ -2797,6 +3184,7 @@
       const url = window.location.origin + window.location.pathname + window.location.search + hash;
       window.history.replaceState(null, "", hash);
       copyText(url);
+      track("family_link_copied");
       document.getElementById("copy-status").textContent = I18N[state.lang].famLinkSaved(hash);
     });
 

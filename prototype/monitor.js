@@ -21,7 +21,7 @@
     /^country_selected:[A-Z]{2}$/,
     /^dot_scale_selected:(100|1000)$/,
     /^timeline_scrubbed$/,
-    /^tab_opened:(compare|family|notables|widget)$/,
+    /^tab_opened:(compare|family|history|notables|widget)$/,
     /^theme_changed:(linear|shadcn|projector|light|dark)$/,
     /^lang_changed:(es|pt|en)$/,
     /^widget_created:(guess|progress)$/,
@@ -29,6 +29,10 @@
     /^widget_guess_submitted:(under|within|over)$/,
     /^widget_join_cta_clicked$/,
     /^unsupported_country_clicked:[A-Z]{2}$/,
+    /^family_member_added(?:_with_death_year)?$/,
+    /^family_link_copied$/,
+    /^history_category_toggled:(health|disaster|politics)$/,
+    /^history_event_opened:[a-z0-9-]+$/,
   ];
 
   const sessionCounts = Object.create(null);
