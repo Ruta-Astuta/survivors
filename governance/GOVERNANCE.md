@@ -9,7 +9,7 @@
 | **Lead Maintainer** | Architecture, release sign-off, CI/hosting stewardship | ~8–10 weeks part-time | `TODO — assign before circulation` |
 | **Demographer Advisor(s)** | External review of `validation_report.md`, Admin-1 bars, D11 math review | 6–10 hours across milestones | `TODO — assign before circulation` |
 | **Copy & Grief Reviewer** | Review ES/PT/EN tone, relabeling, grief guidance | 4–6 hours | `TODO — assign before circulation` |
-| **Notables Human Reviewers** | Sign off curated launch entries in `notables_approved.csv` | 15–25 hours total | Initial 20-entry lean queue approved by project owner `ndres` (2026-12-16); full launch pool reviewer `TODO — assign before circulation` |
+| **Notables Human Reviewers** | Sign off curated launch entries in `notables_approved.csv` | 15–25 hours total | 98-entry review queue approved by project owner `ndres` (2026-12-16); full launch pool reviewer `TODO — assign before circulation` |
 | **Teacher Pilot Lead** | Coordinate 5 teachers across 2+ countries for ES/PT lesson plans | 2–3 hours/teacher | `TODO — assign before circulation` |
 
 ## 2. Decision-Making & Editorial Principles

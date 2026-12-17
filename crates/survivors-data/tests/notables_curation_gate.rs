@@ -491,7 +491,7 @@ fn curation_blocks_unapproved_and_strips_cause_of_death() {
 }
 
 #[test]
-fn committed_notables_ledger_compiles_exactly_twenty_approved_peers() {
+fn committed_notables_ledger_compiles_all_approved_peers() {
     let root = workspace_root();
     let vintage = fixture_vintage();
     let ledger = match std::fs::read_to_string(root.join("data/curation/notables_approved.csv")) {
@@ -507,7 +507,7 @@ fn committed_notables_ledger_compiles_exactly_twenty_approved_peers() {
         Ok(p) => p,
         Err(e) => panic!("committed ledger compile failed: {e}"),
     };
-    assert_eq!(peers.len(), 20);
+    assert_eq!(peers.len(), 98);
     assert!(peers.iter().all(|p| p.status == NotableStatus::Approved));
     assert!(
         peers

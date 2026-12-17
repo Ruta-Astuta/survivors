@@ -1,5 +1,53 @@
 [
   {
+    "qid": "Q100522",
+    "name": "Silvia Arroyo Camejo",
+    "iso2": [
+      69,
+      83
+    ],
+    "admin1_id": "Germany",
+    "birth_year": 1986,
+    "death_year": null,
+    "occupation": "physicist",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Silvia_Arroyo_Camejo",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q101137",
+    "name": "Yasuo Fukuda",
+    "iso2": [
+      74,
+      80
+    ],
+    "admin1_id": "Tokyo",
+    "birth_year": 1936,
+    "death_year": 2026,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Yasuo_Fukuda",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q102331",
+    "name": "Sócrates",
+    "iso2": [
+      66,
+      82
+    ],
+    "admin1_id": "Pará",
+    "birth_year": 1954,
+    "death_year": 2011,
+    "occupation": "association football coach",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/S%C3%B3crates_(futbolista)",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
     "qid": "Q10390",
     "name": "John McCain",
     "iso2": [
@@ -11,6 +59,118 @@
     "death_year": 2018,
     "occupation": "politician",
     "wikipedia_url": "https://es.wikipedia.org/wiki/John_McCain",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q10560",
+    "name": "Freddie Ljungberg",
+    "iso2": [
+      83,
+      69
+    ],
+    "admin1_id": "Hässleholm Municipality",
+    "birth_year": 1977,
+    "death_year": null,
+    "occupation": "model",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Fredrik_Ljungberg",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q105927",
+    "name": "Ei-ichi Negishi",
+    "iso2": [
+      74,
+      80
+    ],
+    "admin1_id": null,
+    "birth_year": 1935,
+    "death_year": 2021,
+    "occupation": "professor",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Eiichi_Negishi",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q110916",
+    "name": "Hideki Shirakawa",
+    "iso2": [
+      74,
+      80
+    ],
+    "admin1_id": "Tokyo",
+    "birth_year": 1936,
+    "death_year": 2026,
+    "occupation": "engineer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Hideki_Shirakawa",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q111507",
+    "name": "Amazonino Mendes",
+    "iso2": [
+      66,
+      82
+    ],
+    "admin1_id": "Amazonas",
+    "birth_year": 1939,
+    "death_year": 2023,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Amazonino_Mendes",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q111565",
+    "name": "Matthew Barber",
+    "iso2": [
+      67,
+      65
+    ],
+    "admin1_id": "Regional Municipality of Peel",
+    "birth_year": 1977,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Matthew_Barber_(singer-songwriter)",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q116018",
+    "name": "Nana Attakora",
+    "iso2": [
+      67,
+      65
+    ],
+    "admin1_id": "Toronto",
+    "birth_year": 1989,
+    "death_year": null,
+    "occupation": "association football coach",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Nana_Attakora",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q116059",
+    "name": "Rodrigo Lara",
+    "iso2": [
+      67,
+      79
+    ],
+    "admin1_id": "Huila Department",
+    "birth_year": 1946,
+    "death_year": 1984,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Rodrigo_Lara_Bonilla",
     "reviewer": "ndres",
     "review_date": "2026-12-16",
     "status": "approved"
@@ -48,6 +208,38 @@
     "status": "approved"
   },
   {
+    "qid": "Q118424",
+    "name": "María Ostiz",
+    "iso2": [
+      69,
+      83
+    ],
+    "admin1_id": "Province of Asturias",
+    "birth_year": 1944,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Mar%C3%ADa_Ostiz",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q124524",
+    "name": "Brian Peckford",
+    "iso2": [
+      67,
+      65
+    ],
+    "admin1_id": "Newfoundland and Labrador",
+    "birth_year": 1942,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Brian_Peckford",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
     "qid": "Q125106",
     "name": "Salma Hayek",
     "iso2": [
@@ -80,6 +272,22 @@
     "status": "approved"
   },
   {
+    "qid": "Q127423",
+    "name": "Victoria Silvstedt",
+    "iso2": [
+      83,
+      69
+    ],
+    "admin1_id": "Skellefteå Municipality",
+    "birth_year": 1974,
+    "death_year": null,
+    "occupation": "model",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Victoria_Silvstedt",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
     "qid": "Q129140",
     "name": "Mercedes Lambre",
     "iso2": [
@@ -91,6 +299,54 @@
     "death_year": null,
     "occupation": "singer",
     "wikipedia_url": "https://es.wikipedia.org/wiki/Mercedes_Lambre",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q12926",
+    "name": "Pascale Crozon",
+    "iso2": [
+      70,
+      82
+    ],
+    "admin1_id": "Haute-Savoie",
+    "birth_year": 1944,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Pascale_Crozon",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q12927",
+    "name": "Marine Le Pen",
+    "iso2": [
+      70,
+      82
+    ],
+    "admin1_id": "Hauts-de-Seine",
+    "birth_year": 1968,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Marine_Le_Pen",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q129922",
+    "name": "Alejandra Azcárate",
+    "iso2": [
+      67,
+      79
+    ],
+    "admin1_id": "Cundinamarca Department",
+    "birth_year": 1978,
+    "death_year": null,
+    "occupation": "comedian",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Alejandra_Azc%C3%A1rate",
     "reviewer": "ndres",
     "review_date": "2026-12-16",
     "status": "approved"
@@ -112,6 +368,246 @@
     "status": "approved"
   },
   {
+    "qid": "Q1379",
+    "name": "Gary Gygax",
+    "iso2": [
+      85,
+      83
+    ],
+    "admin1_id": "Cook County",
+    "birth_year": 1938,
+    "death_year": 2008,
+    "occupation": "board game designer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Gary_Gygax",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q14218",
+    "name": "Colette Rolland",
+    "iso2": [
+      70,
+      82
+    ],
+    "admin1_id": "Tarn-et-Garonne",
+    "birth_year": 1943,
+    "death_year": null,
+    "occupation": "computer scientist",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Colette_Rolland",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q145514",
+    "name": "Wanessa Camargo",
+    "iso2": [
+      66,
+      82
+    ],
+    "admin1_id": "Goiás",
+    "birth_year": 1982,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Wanessa",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q149389",
+    "name": "Glória Pires",
+    "iso2": [
+      66,
+      82
+    ],
+    "admin1_id": "Rio de Janeiro",
+    "birth_year": 1963,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Gl%C3%B3ria_Pires",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q152472",
+    "name": "Ingrid Betancourt",
+    "iso2": [
+      67,
+      79
+    ],
+    "admin1_id": "Cundinamarca Department",
+    "birth_year": 1961,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/%C3%8Dngrid_Betancourt",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q152728",
+    "name": "Yukiko Kada",
+    "iso2": [
+      74,
+      80
+    ],
+    "admin1_id": "Saitama Prefecture",
+    "birth_year": 1950,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Yukiko_Kada",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q1545",
+    "name": "Cyndi Lauper",
+    "iso2": [
+      85,
+      83
+    ],
+    "admin1_id": "New York City",
+    "birth_year": 1953,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Cyndi_Lauper",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q157",
+    "name": "François Hollande",
+    "iso2": [
+      70,
+      82
+    ],
+    "admin1_id": "Seine-Maritime",
+    "birth_year": 1954,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Fran%C3%A7ois_Hollande",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q162892",
+    "name": "Luis del Sol",
+    "iso2": [
+      69,
+      83
+    ],
+    "admin1_id": "Soria Province",
+    "birth_year": 1935,
+    "death_year": 2021,
+    "occupation": "association football coach",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Luis_del_Sol",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q16475",
+    "name": "Mats Wilander",
+    "iso2": [
+      83,
+      69
+    ],
+    "admin1_id": "Växjö Municipality",
+    "birth_year": 1964,
+    "death_year": null,
+    "occupation": "tennis player",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Mats_Wilander",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q1716",
+    "name": "Renaud",
+    "iso2": [
+      70,
+      82
+    ],
+    "admin1_id": "Paris",
+    "birth_year": 1952,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Renaud_S%C3%A9chan",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q172143",
+    "name": "Moisés Solana",
+    "iso2": [
+      77,
+      88
+    ],
+    "admin1_id": "Mexico City",
+    "birth_year": 1935,
+    "death_year": 1969,
+    "occupation": "engineer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Mois%C3%A9s_Solana_Arciniega",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q172474",
+    "name": "Ricardo Londoño",
+    "iso2": [
+      67,
+      79
+    ],
+    "admin1_id": "Antioquia",
+    "birth_year": 1949,
+    "death_year": 2009,
+    "occupation": "engineer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Ricardo_Londo%C3%B1o",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q17515",
+    "name": "Diego Maradona",
+    "iso2": [
+      65,
+      82
+    ],
+    "admin1_id": "Lanús Partido",
+    "birth_year": 1960,
+    "death_year": 2020,
+    "occupation": "actor",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Diego_Maradona",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q176696",
+    "name": "Francisco Jara",
+    "iso2": [
+      77,
+      88
+    ],
+    "admin1_id": "Guadalajara Municipality",
+    "birth_year": 1941,
+    "death_year": 2024,
+    "occupation": "association football player",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Francisco_Jara",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
     "qid": "Q18315",
     "name": "Fátima Bernardes",
     "iso2": [
@@ -128,6 +624,118 @@
     "status": "approved"
   },
   {
+    "qid": "Q183492",
+    "name": "Margaret Atwood",
+    "iso2": [
+      67,
+      65
+    ],
+    "admin1_id": "Ontario",
+    "birth_year": 1939,
+    "death_year": null,
+    "occupation": "inventor",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Margaret_Atwood",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q1835",
+    "name": "Zinedine Zidane",
+    "iso2": [
+      70,
+      82
+    ],
+    "admin1_id": "Marseille",
+    "birth_year": 1972,
+    "death_year": null,
+    "occupation": "association football coach",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Zinedine_Zidane",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q194997",
+    "name": "Izabella Teixeira",
+    "iso2": [
+      66,
+      82
+    ],
+    "admin1_id": "Federal District",
+    "birth_year": 1961,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Izabella_Teixeira",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q198341",
+    "name": "Jorge Fernando Castro",
+    "iso2": [
+      65,
+      82
+    ],
+    "admin1_id": "Santa Cruz Province",
+    "birth_year": 1967,
+    "death_year": 2026,
+    "occupation": "boxer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Jorge_Fernando_Castro",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q201145",
+    "name": "Miguel Ángel Virasoro",
+    "iso2": [
+      65,
+      82
+    ],
+    "admin1_id": "Argentina",
+    "birth_year": 1940,
+    "death_year": 2021,
+    "occupation": "theoretical physicist",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Miguel_%C3%81ngel_Virasoro",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q203210",
+    "name": "Carlos Gómez",
+    "iso2": [
+      77,
+      88
+    ],
+    "admin1_id": "Mexico",
+    "birth_year": 1952,
+    "death_year": 2017,
+    "occupation": "association football player",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Carlos_G%C3%B3mez_Casillas",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q208591",
+    "name": "Anna Lindh",
+    "iso2": [
+      83,
+      69
+    ],
+    "admin1_id": "Stockholm Municipality",
+    "birth_year": 1957,
+    "death_year": 2003,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Anna_Lindh",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
     "qid": "Q2190",
     "name": "Coluche",
     "iso2": [
@@ -139,6 +747,70 @@
     "death_year": 1986,
     "occupation": "politician",
     "wikipedia_url": "https://es.wikipedia.org/wiki/Michel_Colucci",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q225378",
+    "name": "Héctor Sanabria",
+    "iso2": [
+      77,
+      88
+    ],
+    "admin1_id": "Mexico",
+    "birth_year": 1945,
+    "death_year": 2024,
+    "occupation": "association football coach",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/H%C3%A9ctor_Sanabria_Mascare%C3%B1o",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q23880",
+    "name": "Lila Downs",
+    "iso2": [
+      77,
+      88
+    ],
+    "admin1_id": "Heroica Ciudad de Tlaxiaco Municipality",
+    "birth_year": 1968,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Lila_Downs",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q271229",
+    "name": "Åsa Sandell",
+    "iso2": [
+      83,
+      69
+    ],
+    "admin1_id": "Örebro Municipality",
+    "birth_year": 1967,
+    "death_year": null,
+    "occupation": "boxer",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/%C3%85sa_Sandell",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q274064",
+    "name": "Viviane Senna",
+    "iso2": [
+      66,
+      82
+    ],
+    "admin1_id": "São Paulo",
+    "birth_year": 1957,
+    "death_year": null,
+    "occupation": "psychologist",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Viviane_Senna",
     "reviewer": "ndres",
     "review_date": "2026-12-16",
     "status": "approved"
@@ -192,6 +864,134 @@
     "status": "approved"
   },
   {
+    "qid": "Q28487",
+    "name": "Bérénice Bejo",
+    "iso2": [
+      65,
+      82
+    ],
+    "admin1_id": "Argentina",
+    "birth_year": 1976,
+    "death_year": null,
+    "occupation": "actor",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/B%C3%A9r%C3%A9nice_Bejo",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q292146",
+    "name": "Beth Brant",
+    "iso2": [
+      67,
+      65
+    ],
+    "admin1_id": "Wayne County",
+    "birth_year": 1941,
+    "death_year": 2015,
+    "occupation": "essayist",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Beth_Brant",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q303",
+    "name": "Elvis Presley",
+    "iso2": [
+      85,
+      83
+    ],
+    "admin1_id": "Lee County",
+    "birth_year": 1935,
+    "death_year": 1977,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Elvis_Presley",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q326405",
+    "name": "Horacio Serpa Uribe",
+    "iso2": [
+      67,
+      79
+    ],
+    "admin1_id": "Santander Department",
+    "birth_year": 1943,
+    "death_year": 2020,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Horacio_Serpa",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q329",
+    "name": "Nicolas Sarkozy",
+    "iso2": [
+      70,
+      82
+    ],
+    "admin1_id": "Grand Paris",
+    "birth_year": 1955,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Nicolas_Sarkozy",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q32965",
+    "name": "Jacquin Strouss Lucena",
+    "iso2": [
+      67,
+      79
+    ],
+    "admin1_id": "Antioquia",
+    "birth_year": 1953,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Jacquin_Strouss_Lucena",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q329973",
+    "name": "Abraham Escudero Montoya",
+    "iso2": [
+      67,
+      79
+    ],
+    "admin1_id": "Antioquia",
+    "birth_year": 1940,
+    "death_year": 2009,
+    "occupation": "Catholic priest",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Abraham_Escudero_Montoya",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q34424",
+    "name": "Shakira",
+    "iso2": [
+      67,
+      79
+    ],
+    "admin1_id": "Atlántico Department",
+    "birth_year": 1977,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Shakira",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
     "qid": "Q38794",
     "name": "Rildo da Costa Menezes",
     "iso2": [
@@ -203,6 +1003,38 @@
     "death_year": 2021,
     "occupation": "association football coach",
     "wikipedia_url": "https://es.wikipedia.org/wiki/Rildo",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q39803",
+    "name": "Mario Vargas Llosa",
+    "iso2": [
+      69,
+      83
+    ],
+    "admin1_id": "Arequipa Province",
+    "birth_year": 1936,
+    "death_year": 2025,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Mario_Vargas_Llosa",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q40649",
+    "name": "Cristina Fernández de Kirchner",
+    "iso2": [
+      65,
+      82
+    ],
+    "admin1_id": "La Plata Partido",
+    "birth_year": 1953,
+    "death_year": null,
+    "occupation": "lawyer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Cristina_Fern%C3%A1ndez_de_Kirchner",
     "reviewer": "ndres",
     "review_date": "2026-12-16",
     "status": "approved"
@@ -224,6 +1056,38 @@
     "status": "approved"
   },
   {
+    "qid": "Q44529",
+    "name": "Leonardo Favio",
+    "iso2": [
+      65,
+      82
+    ],
+    "admin1_id": "Santa Rosa",
+    "birth_year": 1938,
+    "death_year": 2012,
+    "occupation": "film actor",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Leonardo_Favio",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q466819",
+    "name": "Josefina Vázquez Mota",
+    "iso2": [
+      77,
+      88
+    ],
+    "admin1_id": "Mexico",
+    "birth_year": 1961,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Josefina_V%C3%A1zquez_Mota",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
     "qid": "Q49422",
     "name": "Shigeru Inoda",
     "iso2": [
@@ -235,6 +1099,22 @@
     "death_year": 2008,
     "occupation": "amateur astronomer",
     "wikipedia_url": "https://es.wikipedia.org/wiki/Shigeru_Inoda",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q49474",
+    "name": "Kana Asumi",
+    "iso2": [
+      74,
+      80
+    ],
+    "admin1_id": "Japan",
+    "birth_year": 1983,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Kana_Asumi",
     "reviewer": "ndres",
     "review_date": "2026-12-16",
     "status": "approved"
@@ -256,6 +1136,102 @@
     "status": "approved"
   },
   {
+    "qid": "Q49547",
+    "name": "Fumiko Orikasa",
+    "iso2": [
+      74,
+      80
+    ],
+    "admin1_id": "Tokyo",
+    "birth_year": 1974,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Fumiko_Orikasa",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q509547",
+    "name": "Gloria Guevara",
+    "iso2": [
+      77,
+      88
+    ],
+    "admin1_id": "Guadalajara Municipality",
+    "birth_year": 1967,
+    "death_year": null,
+    "occupation": "computer scientist",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Gloria_Guevara_Manzo",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q515605",
+    "name": "Mónica Vergara",
+    "iso2": [
+      77,
+      88
+    ],
+    "admin1_id": "Guadalajara Municipality",
+    "birth_year": 1983,
+    "death_year": null,
+    "occupation": "association football coach",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/M%C3%B3nica_Vergara",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q530",
+    "name": "Ingemar Stenmark",
+    "iso2": [
+      83,
+      69
+    ],
+    "admin1_id": "Storuman Municipality",
+    "birth_year": 1956,
+    "death_year": null,
+    "occupation": "alpine skier",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Ingemar_Stenmark",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q555",
+    "name": "Rachel Maddow",
+    "iso2": [
+      85,
+      83
+    ],
+    "admin1_id": "Alameda County",
+    "birth_year": 1973,
+    "death_year": null,
+    "occupation": "journalist",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Rachel_Maddow",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q557",
+    "name": "Patti Smith",
+    "iso2": [
+      85,
+      83
+    ],
+    "admin1_id": "Cook County",
+    "birth_year": 1946,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Patti_Smith",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
     "qid": "Q563",
     "name": "Brigitte Fontaine",
     "iso2": [
@@ -272,6 +1248,70 @@
     "status": "approved"
   },
   {
+    "qid": "Q6294",
+    "name": "Hillary Clinton",
+    "iso2": [
+      85,
+      83
+    ],
+    "admin1_id": "Chicago",
+    "birth_year": 1947,
+    "death_year": null,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Hillary_Clinton",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q65913",
+    "name": "Peter Duesberg",
+    "iso2": [
+      85,
+      83
+    ],
+    "admin1_id": "Münster Government Region",
+    "birth_year": 1936,
+    "death_year": 2026,
+    "occupation": "chemist",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Peter_Duesberg",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q66893",
+    "name": "Esther Vilar",
+    "iso2": [
+      65,
+      82
+    ],
+    "admin1_id": "Argentina",
+    "birth_year": 1935,
+    "death_year": null,
+    "occupation": "actor",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Esther_Vilar",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q70294",
+    "name": "Ingrid Caven",
+    "iso2": [
+      70,
+      82
+    ],
+    "admin1_id": "Regionalverband Saarbrücken",
+    "birth_year": 1938,
+    "death_year": null,
+    "occupation": "singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Ingrid_Caven",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
     "qid": "Q73158",
     "name": "Melanie Robillard",
     "iso2": [
@@ -283,6 +1323,182 @@
     "death_year": null,
     "occupation": "curler",
     "wikipedia_url": "https://es.wikipedia.org/wiki/Melanie_Robillard",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q73428",
+    "name": "Natalie Choquette",
+    "iso2": [
+      67,
+      65
+    ],
+    "admin1_id": "Tokyo",
+    "birth_year": 1959,
+    "death_year": null,
+    "occupation": "opera singer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Natalie_Choquette",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q73566",
+    "name": "Niamh Wilson",
+    "iso2": [
+      67,
+      65
+    ],
+    "admin1_id": "Regional Municipality of Halton",
+    "birth_year": 1997,
+    "death_year": null,
+    "occupation": "film director",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Niamh_Wilson",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q73864",
+    "name": "MyAnna Buring",
+    "iso2": [
+      83,
+      69
+    ],
+    "admin1_id": "Sundsvall Municipality",
+    "birth_year": 1979,
+    "death_year": null,
+    "occupation": "film actor",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/MyAnna_Buring",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q76170",
+    "name": "Manfred Gnadinger",
+    "iso2": [
+      69,
+      83
+    ],
+    "admin1_id": "Konstanz",
+    "birth_year": 1936,
+    "death_year": 2002,
+    "occupation": "hermit",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Manfred_Gn%C3%A4dinger",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q76789",
+    "name": "Ángeles Balbiani",
+    "iso2": [
+      65,
+      82
+    ],
+    "admin1_id": "Argentina",
+    "birth_year": 1981,
+    "death_year": null,
+    "occupation": "actor",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/%C3%81ngeles_Balbiani",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q77027",
+    "name": "Anke Engelke",
+    "iso2": [
+      67,
+      65
+    ],
+    "admin1_id": "Greater Montreal",
+    "birth_year": 1965,
+    "death_year": null,
+    "occupation": "entertainer",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Anke_Engelke",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q80095",
+    "name": "Kenzaburō Ōe",
+    "iso2": [
+      74,
+      80
+    ],
+    "admin1_id": "Kita district",
+    "birth_year": 1935,
+    "death_year": 2023,
+    "occupation": "narrator",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Kenzabur%C5%8D_%C5%8Ce",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q80310",
+    "name": "Ángel Otaegui",
+    "iso2": [
+      69,
+      83
+    ],
+    "admin1_id": "Urola Kosta",
+    "birth_year": 1942,
+    "death_year": 1975,
+    "occupation": "politician",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/%C3%81ngel_Otaegui",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q86126",
+    "name": "Ricardo José Weberberger",
+    "iso2": [
+      66,
+      82
+    ],
+    "admin1_id": "Urfahr-Umgebung District",
+    "birth_year": 1939,
+    "death_year": 2010,
+    "occupation": "Catholic bishop",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Ricardo_Jos%C3%A9_Weberberger",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q862",
+    "name": "Joseph Brodsky",
+    "iso2": [
+      85,
+      83
+    ],
+    "admin1_id": "Russia",
+    "birth_year": 1940,
+    "death_year": 1996,
+    "occupation": "playwright",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Joseph_Brodsky",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q88732",
+    "name": "Elia Barceló",
+    "iso2": [
+      69,
+      83
+    ],
+    "admin1_id": "Province of Alicante",
+    "birth_year": 1957,
+    "death_year": null,
+    "occupation": "docent",
+    "wikipedia_url": "https://es.wikipedia.org/wiki/Elia_Barcel%C3%B3",
     "reviewer": "ndres",
     "review_date": "2026-12-16",
     "status": "approved"
@@ -315,6 +1531,38 @@
     "death_year": 2006,
     "occupation": "computer scientist",
     "wikipedia_url": "https://es.wikipedia.org/wiki/Chris_McKinstry",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q93836",
+    "name": "Jenny Hansson",
+    "iso2": [
+      83,
+      69
+    ],
+    "admin1_id": "Gällivare Municipality",
+    "birth_year": 1980,
+    "death_year": null,
+    "occupation": "cross-country skier",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Jenny_Hansson",
+    "reviewer": "ndres",
+    "review_date": "2026-12-16",
+    "status": "approved"
+  },
+  {
+    "qid": "Q96674",
+    "name": "Reinaldo Pünder",
+    "iso2": [
+      66,
+      82
+    ],
+    "admin1_id": "Germany",
+    "birth_year": 1939,
+    "death_year": 2011,
+    "occupation": "Catholic priest",
+    "wikipedia_url": "https://en.wikipedia.org/wiki/Reinaldo_P%C3%BCnder",
     "reviewer": "ndres",
     "review_date": "2026-12-16",
     "status": "approved"

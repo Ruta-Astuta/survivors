@@ -7,9 +7,9 @@ human explicitly approves it in `data/curation/notables_approved.csv`.
 
 | File | Purpose |
 | :--- | :--- |
-| `data/curation/notables_approved.csv` | Human-approval ledger: **20 approved rows** (owner review `ndres`, 2026-12-16) for the initial lean queue; changes/removals follow the 7-day SLA. |
+| `data/curation/notables_approved.csv` | Human-approval ledger: **98 approved rows** (owner review `ndres`, 2026-12-16: initial 20 + expanded 78); changes/removals follow the 7-day SLA. |
 | `data/curation/notables_candidates.csv` | Review queue: 98 rows all `pending` (initial 20 + expanded batch of 78 from a second real Wikidata SPARQL snapshot 2026-12-16; `Q187447` Pablo Escobar permanently excluded). |
-| `data/curation/notables_approved_pool.json` | Fail-closed compiled output of `compile-approved` for the 20 approved peers (zero cause-of-death fields/bytes, no thumbnails). |
+| `data/curation/notables_approved_pool.json` | Fail-closed compiled output of `compile-approved` for the 98 approved peers (zero cause-of-death fields/bytes, no thumbnails). |
 | `data/curation/notables_README.md` | This schema, workflow and regeneration guide. |
 
 ## Fail-Closed Rules
@@ -99,9 +99,10 @@ no date bounds are hardcoded. `--per-country` accepts `1..=8` (default `2`).
    20-entry queue (10 target countries × 2, living + deceased, gender/field balanced) and approved
    all 20 with **no exclusions**. **Expanded batch (2026-12-17):** 78 additional pending candidates
    were fetched from Wikidata SPARQL (8 per target country before deduplication against the initial
-   20; all stay `pending` until human review). Note: `admin1_id` values remain the unreviewed
-   Wikidata `P131` fallback (some are foreign birthplaces or empty) and some multi-occupation peers
-   have arbitrary field buckets; reviewers should verify these before approving the new batch.
+   78; reviewed and approved by the owner `ndres` on 2026-12-16 with no exclusions; all 98 are now
+   approved in the ledger/pool). Note: `admin1_id` values remain the unreviewed Wikidata `P131`
+   fallback (some are foreign birthplaces or empty) and some multi-occupation peers have arbitrary
+   field buckets; corrections/removals follow the 7-day SLA.
 2. Ledger rows are recorded in `data/curation/notables_approved.csv` with reviewer `ndres`, date
    `2026-12-16`, and fail-closed compiler output is in `data/curation/notables_approved_pool.json`.
    Future additions/removals need one ledger row per candidate (`approved` or `rejected`).
