@@ -421,6 +421,21 @@ test.describe("Seguimos aquí preview", () => {
     await expect(page.locator("#timeline-panel")).not.toHaveClass(/is-expanded/);
   });
 
+  test("notables rail uses the 98 human-approved peers (living + deceased) and hides under 21", async ({ page }) => {
+    await page.goto("/?lang=es&c=CO&y=1950");
+    await page.locator("#tab-notables").click();
+    await expect(page.locator("#notables-policy")).toContainText("98 pares");
+    await expect(page.locator("#living-list")).toContainText("Carolina Barco");
+    await expect(page.locator("#deceased-list")).toContainText("Ricardo Londoño");
+    // Old illustrative-only sample peers are no longer shown.
+    await expect(page.locator("#panel-notables")).not.toContainText("Laura Restrepo");
+    // Under-21 cohorts hide the rail with the calm explanation.
+    await page.goto("/?lang=es&c=CO&y=2010");
+    await page.locator("#tab-notables").click();
+    await expect(page.locator("#notables-under21")).toBeVisible();
+    await expect(page.locator("#notables-groups")).toBeHidden();
+  });
+
   test("history mind map shows sourced pilot events, collapse and event drilldown", async ({ page }) => {
     await page.goto("/?lang=es&c=CO&y=1950");
     await page.locator("#tab-history").click();

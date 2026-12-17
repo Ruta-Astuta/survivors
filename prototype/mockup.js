@@ -112,7 +112,7 @@
         `De cada ${fmt(n, "es")} personas nacidas en ${place} en ${yr}, entre A y B siguen aquí en ${REF_YEAR} (cálculo regional/pre-1950 pendiente de validación).`,
       sublineAge5: (s5, n) => `En esa misma generación, aproximadamente ${fmt(s5, "es")} de cada ${fmt(n, "es")} llegaron a cumplir 5 años.`,
       under21: "La sección de memoria compartida se muestra a partir de los 21 años para evitar listar fallecimientos infantiles o juveniles.",
-      notablesPolicy: "Selección ilustrativa de prueba (revisada por personas, equilibrada en género y oficios). Muestra tanto a quienes siguen aquí como a quienes ya partieron a partir de los 21 años, sin mostrar nunca causas de muerte.",
+      notablesPolicy: (n) => `Selección aprobada por revisión humana (${n} pares; 21+). Muestra tanto a quienes siguen aquí como a quienes ya partieron, sin mostrar nunca causas de muerte.`,
       livingHead: "Siguen aquí contigo",
       deceasedHead: "Ya partieron (21+ años)",
       reportBtn: "Reportar",
@@ -221,7 +221,7 @@
         `De cada ${fmt(n, "pt")} pessoas nascidas em ${place} em ${yr}, entre A e B continuam aqui em ${REF_YEAR} (cálculo regional/pré-1950 pendente de validação).`,
       sublineAge5: (s5, n) => `Nessa mesma geração, aproximadamente ${fmt(s5, "pt")} de cada ${fmt(n, "pt")} chegaram aos 5 anos de idade.`,
       under21: "A seção de memória compartilhada aparece a partir dos 21 anos para evitar listar mortes infantis ou juvenis.",
-      notablesPolicy: "Seleção ilustrativa de teste (revisada por humanos, equilibrada em gênero e áreas). Mostra quem segue aqui e quem partiu após os 21 anos, sem nunca exibir causa da morte.",
+      notablesPolicy: (n) => `Seleção aprovada por revisão humana (${n} pares; 21+). Mostra quem segue aqui e quem partiu, sem nunca exibir causa da morte.`,
       livingHead: "Seguem aqui com você",
       deceasedHead: "Já partiram (21+ anos)",
       reportBtn: "Reportar",
@@ -330,7 +330,7 @@
         `Of every ${fmt(n, "en")} people born in ${place} in ${yr}, between A and B are still here in ${REF_YEAR} (regional / pre-1950 estimate pending validation).`,
       sublineAge5: (s5, n) => `In that same cohort, roughly ${fmt(s5, "en")} of every ${fmt(n, "en")} reached age 5.`,
       under21: "Shared memory appears at age 21+ to avoid listing childhood or youth deaths.",
-      notablesPolicy: "Illustrative prototype sample (human-reviewed, balanced across gender and fields). Shows both peers still alive and those who died at 21+, never displaying cause of death.",
+      notablesPolicy: (n) => `Human-reviewed approved selection (${n} peers; 21+). Shows both peers still alive and those who died, never displaying cause of death.`,
       livingHead: "Still here with you",
       deceasedHead: "No longer here (age 21+)",
       reportBtn: "Report",
@@ -853,31 +853,8 @@
     US: ["Entire country (UN WPP 2024)", "California (Wave 2)", "New York (Wave 2)", "Texas (Wave 2)"],
   };
 
-  // Curated Phase 0 illustrative sample peers (both living & deceased 21+, ZERO cause of death)
-  const SAMPLE_NOTABLES = [
-    { name: "Laura Restrepo", initials: "LR", field: "Escritora", country: "CO", region: "Bogotá D.C.", birth: 1950, living: true, wiki: "https://es.wikipedia.org/wiki/Laura_Restrepo" },
-    { name: "Darío Gómez", initials: "DG", field: "Cantautor", country: "CO", region: "Antioquia", birth: 1951, living: false, death: 2022, age: 71, wiki: "https://es.wikipedia.org/wiki/Dar%C3%ADo_G%C3%B3mez" },
-    { name: "Toto la Momposina", initials: "TM", field: "Cantante tradicional", country: "CO", region: "Bolívar", birth: 1940, living: true, wiki: "https://es.wikipedia.org/wiki/Tot%C3%B3_la_Momposina" },
-    { name: "Carlos Vives", initials: "CV", field: "Músico", country: "CO", region: "Magdalena", birth: 1961, living: true, wiki: "https://es.wikipedia.org/wiki/Carlos_Vives" },
-    { name: "Mariana Pajón", initials: "MP", field: "Ciclista olímpica", country: "CO", region: "Antioquia", birth: 1991, living: true, wiki: "https://es.wikipedia.org/wiki/Mariana_Paj%C3%B3n" },
-    { name: "Djavan", initials: "DJ", field: "Músico", country: "BR", region: "Alagoas", birth: 1949, living: true, wiki: "https://pt.wikipedia.org/wiki/Djavan" },
-    { name: "Gal Costa", initials: "GC", field: "Cantora", country: "BR", region: "Bahia", birth: 1945, living: false, death: 2022, age: 77, wiki: "https://pt.wikipedia.org/wiki/Gal_Costa" },
-    { name: "Ayrton Senna", initials: "AS", field: "Piloto", country: "BR", region: "São Paulo", birth: 1960, living: false, death: 1994, age: 34, wiki: "https://pt.wikipedia.org/wiki/Ayrton_Senna" },
-    { name: "Marta Vieira", initials: "MV", field: "Futebolista", country: "BR", region: "Alagoas", birth: 1986, living: true, wiki: "https://pt.wikipedia.org/wiki/Marta_(futebolista)" },
-    { name: "Elena Poniatowska", initials: "EP", field: "Escritora", country: "MX", region: "CDMX", birth: 1932, living: true, wiki: "https://es.wikipedia.org/wiki/Elena_Poniatowska" },
-    { name: "Juan Gabriel", initials: "JG", field: "Cantautor", country: "MX", region: "Michoacán", birth: 1950, living: false, death: 2016, age: 66, wiki: "https://es.wikipedia.org/wiki/Juan_Gabriel" },
-    { name: "Natalia Lafourcade", initials: "NL", field: "Cantautora", country: "MX", region: "CDMX", birth: 1984, living: true, wiki: "https://es.wikipedia.org/wiki/Natalia_Lafourcade" },
-    { name: "Pedro Almodóvar", initials: "PA", field: "Cineasta", country: "ES", region: "Castilla-La Mancha", birth: 1949, living: true, wiki: "https://es.wikipedia.org/wiki/Pedro_Almod%C3%B3var" },
-    { name: "Almudena Grandes", initials: "AG", field: "Escritora", country: "ES", region: "Madrid", birth: 1960, living: false, death: 2021, age: 61, wiki: "https://es.wikipedia.org/wiki/Almudena_Grandes" },
-    { name: "Haruki Murakami", initials: "HM", field: "Novelist", country: "JP", region: "Kyoto", birth: 1949, living: true, wiki: "https://en.wikipedia.org/wiki/Haruki_Murakami" },
-    { name: "Ryuichi Sakamoto", initials: "RS", field: "Composer", country: "JP", region: "Tokyo", birth: 1952, living: false, death: 2023, age: 71, wiki: "https://en.wikipedia.org/wiki/Ryuichi_Sakamoto" },
-    { name: "Stevie Wonder", initials: "SW", field: "Musician", country: "US", region: "Michigan", birth: 1950, living: true, wiki: "https://en.wikipedia.org/wiki/Stevie_Wonder" },
-    { name: "Sally Ride", initials: "SR", field: "Astronaut & physicist", country: "US", region: "California", birth: 1951, living: false, death: 2012, age: 61, wiki: "https://en.wikipedia.org/wiki/Sally_Ride" },
-    { name: "Agnetha Fältskog", initials: "AF", field: "Singer", country: "SE", region: "Jönköping", birth: 1950, living: true, wiki: "https://en.wikipedia.org/wiki/Agnetha_F%C3%A4ltskog" },
-    { name: "Charly García", initials: "CG", field: "Músico", country: "AR", region: "Buenos Aires", birth: 1951, living: true, wiki: "https://es.wikipedia.org/wiki/Charly_Garc%C3%ADa" },
-    { name: "Mercedes Sosa", initials: "MS", field: "Cantante", country: "AR", region: "Tucumán", birth: 1935, living: false, death: 2009, age: 74, wiki: "https://es.wikipedia.org/wiki/Mercedes_Sosa" },
-  ];
-
+  // Fail-closed approved notables pool (generated by scripts/build_notables_prototype.py)
+  const SAMPLE_NOTABLES = Array.isArray(window.SURVIVORS_NOTABLES) ? window.SURVIVORS_NOTABLES : [];
   // Sourced historical shocks (health & demographic citations only)
   const SHOCKS = [
     { year: 1960, label_es: "Expansión vacunas e higiene (1950–75 · ONU/OMS)", label_pt: "Expansão de vacinas e saneamento (1950–75 · ONU/OMS)", label_en: "Vaccines & sanitation expansion (1950–75 · UN/WHO)" },
@@ -2259,7 +2236,7 @@
 
   function renderNotables() {
     const tr = I18N[state.lang];
-    document.getElementById("notables-policy").textContent = tr.notablesPolicy;
+    document.getElementById("notables-policy").textContent = tr.notablesPolicy(SAMPLE_NOTABLES.length);
     document.getElementById("lbl-living-peers").textContent = tr.livingHead;
     document.getElementById("lbl-deceased-peers").textContent = tr.deceasedHead;
 
