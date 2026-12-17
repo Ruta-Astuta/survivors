@@ -38,6 +38,18 @@ test.describe("Seguimos aquí preview", () => {
     const logoGif = await page.request.get("/brand-logo.gif");
     expect(logoGif.status()).toBe(200);
     expect(logoGif.headers()["content-type"]).toContain("image/gif");
+    const sitemap = await page.request.get("/sitemap.xml");
+    expect(sitemap.status()).toBe(200);
+    expect(sitemap.headers()["content-type"]).toMatch(/xml/);
+    const sitemapText = await sitemap.text();
+    expect(sitemapText).toContain("https://ruta-astuta.github.io/survivors/?lang=es");
+    expect(sitemapText).toContain('hreflang="pt"');
+    expect(sitemapText).toContain('hreflang="x-default"');
+    const robots = await page.request.get("/robots.txt");
+    expect(robots.status()).toBe(200);
+    expect(await robots.text()).toContain("Sitemap: https://ruta-astuta.github.io/survivors/sitemap.xml");
+    await expect(page.locator("#canonical-link")).toHaveAttribute("href", /\?lang=es$/);
+    await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(4);
     const brandColor = await page.locator("#brand-title").evaluate((el) => getComputedStyle(el).color);
     expect(brandColor).toBe("rgb(20, 20, 19)");
     await expect(page.locator("#footer-gate-note")).toContainText("Gate S");

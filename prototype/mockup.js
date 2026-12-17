@@ -2521,6 +2521,14 @@
     const tr = I18N[state.lang];
     document.documentElement.lang = state.lang;
     document.title = tr.pageTitle;
+    const canonicalLink = document.getElementById("canonical-link");
+    if (canonicalLink) {
+      const base = canonicalLink.dataset.base || "https://ruta-astuta.github.io/survivors/";
+      const canonicalHref = `${base}?lang=${state.lang}`;
+      canonicalLink.setAttribute("href", canonicalHref);
+      const ogUrlMeta = document.querySelector('meta[property="og:url"]');
+      if (ogUrlMeta) ogUrlMeta.setAttribute("content", canonicalHref);
+    }
     if (!state.customBrand) {
       document.getElementById("brand-title").textContent = tr.brandName;
     }

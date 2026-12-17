@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ruta-astuta.github.io/survivors/sitemap.xml

@@ -54,3 +54,4 @@ jobs:
         run: |
           python3 scripts/test_review_feedback.py
           python3 scripts/test_externalize_trunk_bootstrap.py
+          python3 scripts/test_generate_sitemap.py
