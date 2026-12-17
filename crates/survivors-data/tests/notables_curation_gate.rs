@@ -315,7 +315,7 @@ fn curation_blocks_unapproved_and_strips_cause_of_death() {
             ));
         }
     }
-    assert!(queue.iter().all(|c| c.qid != "Q2374"));
+    assert!(queue.iter().all(|c| c.qid != "Q2374" && c.qid != "Q187447"));
     assert!(queue.iter().all(|c| c.qid != "Q900010"));
     assert!(
         co.iter()

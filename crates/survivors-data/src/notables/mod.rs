@@ -25,9 +25,10 @@ pub const MIN_NOTABLE_AGE: u16 = 21;
 
 /// Permanent editorial exclusion list (never offered in the queue and never compiled).
 ///
-/// `Q2374` is Pablo Escobar (Rionegro, 1949–1993): an unapproved notorious figure whose
-/// inclusion would cause real reputational and victim harm.
-pub const EXCLUDED_QIDS: &[&str] = &["Q2374"];
+/// `Q187447` is the real Wikidata QID for Pablo Escobar (Rionegro, 1949–1993), an unapproved
+/// notorious figure whose inclusion would cause real reputational and victim harm. `Q2374`
+/// (not Escobar; a video game) is retained as a pinned adversarial-test exclusion alias.
+pub const EXCLUDED_QIDS: &[&str] = &["Q187447", "Q2374"];
 
 /// Target launch countries and their Wikidata country QIDs.
 pub const TARGET_COUNTRIES: [(&str, &str); 10] = [

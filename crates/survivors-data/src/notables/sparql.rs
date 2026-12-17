@@ -39,7 +39,8 @@ pub fn build_country_query(
         wdt:P27 wd:{country_qid};
         wdt:P569 ?birth;
         wdt:P106 ?occupation.
-  FILTER(?item != wd:Q2374)
+  FILTER(?item NOT IN (wd:Q187447, wd:Q2374))
+  FILTER NOT EXISTS {{ ?item wdt:P106 wd:Q488111. }}
   FILTER(YEAR(?birth) >= {min_birth_year} && YEAR(?birth) <= {max_birth_year})
   OPTIONAL {{ ?item wdt:P570 ?death. }}
   OPTIONAL {{ ?item wdt:P21 ?gender. }}

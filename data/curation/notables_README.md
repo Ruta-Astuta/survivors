@@ -8,7 +8,7 @@ human explicitly approves it in `data/curation/notables_approved.csv`.
 | File | Purpose |
 | :--- | :--- |
 | `data/curation/notables_approved.csv` | Human-approval ledger: **20 approved rows** (owner review `ndres`, 2026-12-16) for the initial lean queue; changes/removals follow the 7-day SLA. |
-| `data/curation/notables_candidates.csv` | Review queue generated from a real Wikidata SPARQL snapshot (2026-12-16), all rows `pending`. |
+| `data/curation/notables_candidates.csv` | Review queue: 98 rows all `pending` (initial 20 + expanded batch of 78 from a second real Wikidata SPARQL snapshot 2026-12-16; `Q187447` Pablo Escobar permanently excluded). |
 | `data/curation/notables_approved_pool.json` | Fail-closed compiled output of `compile-approved` for the 20 approved peers (zero cause-of-death fields/bytes, no thumbnails). |
 | `data/curation/notables_README.md` | This schema, workflow and regeneration guide. |
 
@@ -26,11 +26,14 @@ human explicitly approves it in `data/curation/notables_approved.csv`.
 4. **No hotlinked thumbnails:** only `https://<lang>.wikipedia.org/wiki/...` article URLs are
    accepted; `upload.wikimedia.org` thumbnails, `Special:FilePath` links and non-Wikipedia URLs are
    rejected. The query does not fetch `P18`.
-5. **Exclusion list:** `Q2374` (Pablo Escobar, Rionegro 1949–1993) is permanently excluded in
+5. **Exclusion list:** `Q187447` (Pablo Escobar, Rionegro 1949–1993) is permanently excluded in
    `survivors_data::notables::EXCLUDED_QIDS` — never offered in the queue and never compiled even
-   if a ledger row attempts to approve it. Ledger `rejected` rows exclude any other candidate.
-   The loader also skips occupations with violent/criminal/adult labels (`drug lord`, `criminal`,
-   `partisan`, `guerrilla`, `pornographic`, `av idol`, `adult performer`, etc.).
+   if a ledger row attempts to approve it. (`Q2374`, a video game QID used in an earlier fixture,
+   is kept as an exclusion alias; real QID `Q187447` is the effective one.) Ledger `rejected` rows
+   exclude any other candidate. The loader also skips occupations with violent/criminal/adult
+   labels (`drug lord`, `criminal`, `partisan`, `guerrilla`, `pornographic`, `av idol`,
+   `adult performer`, etc.) and the canonical SPARQL query filters `P106 wd:Q488111` (pornographic
+   film actor).
 6. **No auto-approval:** `candidate-queue` always writes `status=pending` with empty
    `reviewer`/`review_date`; `compile-approved` refuses candidate CSVs that contain non-pending rows.
 7. **Balanced queue:** per country the selector targets equal living/deceased and female/non-female
@@ -92,11 +95,13 @@ no date bounds are hardcoded. `--per-country` accepts `1..=8` (default `2`).
 
 ## Human Review Workflow & Removal SLA
 
-1. **Initial review complete (2026-12-16):** the project owner (`ndres`) reviewed the 20-entry
-   queue (10 target countries × 2, living + deceased, gender/field balanced) and approved all 20
-   with **no exclusions**. Note: `admin1_id` values remain the unreviewed Wikidata `P131` fallback
-   (some are foreign birthplaces or empty) and should be corrected via the normal removal/correction
-   process if needed.
+1. **Initial review complete (2026-12-16):** the project owner (`ndres`) reviewed the initial
+   20-entry queue (10 target countries × 2, living + deceased, gender/field balanced) and approved
+   all 20 with **no exclusions**. **Expanded batch (2026-12-17):** 78 additional pending candidates
+   were fetched from Wikidata SPARQL (8 per target country before deduplication against the initial
+   20; all stay `pending` until human review). Note: `admin1_id` values remain the unreviewed
+   Wikidata `P131` fallback (some are foreign birthplaces or empty) and some multi-occupation peers
+   have arbitrary field buckets; reviewers should verify these before approving the new batch.
 2. Ledger rows are recorded in `data/curation/notables_approved.csv` with reviewer `ndres`, date
    `2026-12-16`, and fail-closed compiler output is in `data/curation/notables_approved_pool.json`.
    Future additions/removals need one ledger row per candidate (`approved` or `rejected`).
@@ -132,7 +137,8 @@ Query template (replace `{iso2}`, `{country_qid}`, year bounds and limit):
 SELECT ?item ?name ?birth ?death ?gender ?occupationLabel ?admin1 ?coord ?article ?iso2 WHERE {
   BIND("{iso2}" AS ?iso2)
   ?item wdt:P31 wd:Q5; wdt:P27 wd:{country_qid}; wdt:P569 ?birth; wdt:P106 ?occupation.
-  FILTER(?item != wd:Q2374)
+  FILTER(?item NOT IN (wd:Q187447, wd:Q2374))
+  FILTER NOT EXISTS { ?item wdt:P106 wd:Q488111. }
   FILTER(YEAR(?birth) >= 1935 && YEAR(?birth) <= 2005)
   OPTIONAL { ?item wdt:P570 ?death. }
   OPTIONAL { ?item wdt:P21 ?gender. }
