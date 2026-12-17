@@ -35,3 +35,11 @@ python3 scripts/generate_sitemap.py --base-url "https://<canonical-domain>/" --o
 ```
 
 and include the missing path routes (`/{lang}/`, `/{lang}/whats-new`, validated cohort hubs) in the generator; commit the generic generator first, not a domain-guessed XML file.
+
+## 4. Decision (2026-12-17)
+
+User approved the static-shells recommendation. The implementation plan (`docs/plans/2026-12-16-survivors-implementation-plan.md`) was reviewed and updated:
+- **Task 5** now includes the build-time static HTML shells generator for `/es/`, `/pt/`, `/en/`, `/{lang}/whats-new` and selected high-value cohort routes (canonical/hreflang/OG/`<noscript>`, zero inline scripts/styles), one shared route manifest/table feeding shells + `sitemap.xml`/`robots.txt` + canonical/hreflang + the tiny edge Worker dynamic OG/meta (pointing at pre-rendered R2 cards), bounded hub routes only (Cloudflare Pages Free 20k-file cap), and ADR 0008 to record the generator choice (plain build-time generator vs Leptos SSR `render_to_string`, no full SSR runtime).
+- **Task 6** wires canonical/hreflang and Support modal to verified channels only.
+- **Task 7** generates and verifies the production sitemap/robots from the final validated route manifest + confirmed canonical domain.
+- Full Leptos SSR remains **not adopted**; revisit only with an ADR measuring CSP/CPU/bundle/file-count impact.
