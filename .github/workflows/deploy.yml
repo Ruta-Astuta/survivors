@@ -26,7 +26,7 @@ jobs:
             echo "Skipping Cloudflare Pages deploy (secrets not configured on this repo/fork)."
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: steps.creds.outputs.enabled == 'true'
 
       - uses: dtolnay/rust-toolchain@1.100.0
