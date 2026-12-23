@@ -19,7 +19,7 @@ jobs:
           python3 scripts/check_docs.py --self-test
           python3 scripts/check_docs.py
 
-      - uses: dtolnay/rust-toolchain@1.100.0
+      - uses: dtolnay/rust-toolchain@1.120.0
         with:
           targets: wasm32-unknown-unknown
           components: rustfmt, clippy
